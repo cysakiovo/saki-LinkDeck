@@ -22,8 +22,9 @@ class DisclaimerContentTest {
 
     @Test
     fun bumpRequiresReconsent() {
+        // 文案从 vN 升到 v(N+1) 后：只同意过 vN 的用户必须重新确认，已同意 v(N+1) 的不用。
         val nextVersion = DisclaimerContent.CURRENT_VERSION + 1
-        assertTrue(DisclaimerContent.needsConsent(nextVersion - 1))
-        assertFalse(DisclaimerContent.needsConsent(nextVersion))
+        assertTrue(DisclaimerContent.needsConsent(DisclaimerContent.CURRENT_VERSION, nextVersion))
+        assertFalse(DisclaimerContent.needsConsent(nextVersion, nextVersion))
     }
 }

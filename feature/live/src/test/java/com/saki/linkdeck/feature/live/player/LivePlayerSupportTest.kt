@@ -6,6 +6,7 @@ import com.saki.linkdeck.feature.live.platform.PlayUrl
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
@@ -54,16 +55,15 @@ class LivePlayerSupportTest {
     }
 
     @Test
-    fun hlsMediaItemCarriesLowLatencyConfiguration() {
-        val hls = try {
-            LivePlayerSupport.mediaItem(url(null, LiveProtocol.HLS))
-        } catch (error: RuntimeException) {
-            // 纯 JVM 单测里 android.jar 是 stub，Uri.parse 会抛 "Stub!"；真机/模拟器上会真正断言。
-            if (error.message?.contains("Stub!") == true) return
-            throw error
-        }
-        assertNotNull(hls.liveConfiguration)
-        assertEquals(3000L, hls.liveConfiguration!!.targetOffsetMs)
-        assertEquals(1.0f, hls.liveConfiguration!!.minPlaybackSpeed, 0.0f)
+    fun hlsTuningCarriesLowLatencyConfiguration() {
+        // MediaItem 需要 android.net.Uri，纯 JVM 单测里是 stub，所以断言抽出来的纯参数。
+        val hls = LivePlayerSupport.tuning(LiveProtocol.HLS)
+        assertNotNull(hls)
+        assertEquals(3000L, hls!!.targetOffsetMs)
+        assertEquals(1500L, hls.minOffsetMs)
+        assertEquals(6000L, hls.maxOffsetMs)
+        assertEquals(1.0f, hls.minPlaybackSpeed, 0.0f)
+        assertEquals(1.1f, hls.maxPlaybackSpeed, 0.0f)
+        assertNull(LivePlayerSupport.tuning(LiveProtocol.FLV))
     }
 }

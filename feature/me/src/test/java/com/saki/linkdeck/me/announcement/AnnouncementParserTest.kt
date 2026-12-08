@@ -46,10 +46,15 @@ class AnnouncementParserTest {
     @Test
     fun filterByVersionKeepsOnlyInRange() {
         val items = AnnouncementParser.parse(json)!!
+        // a1 区间 [1.0.0, ∞)，a2 区间 (-∞, 0.9.9]，边界含等号，两段不重叠。
         val visible = AnnouncementParser.filterByVersion(items, "1.0.0")
         assertEquals(1, visible.size)
         assertEquals("a1", visible[0].id)
-        assertEquals(0, AnnouncementParser.filterByVersion(items, "0.9.0").size)
+        val older = AnnouncementParser.filterByVersion(items, "0.9.0")
+        assertEquals(1, older.size)
+        assertEquals("a2", older[0].id)
+        assertEquals(1, AnnouncementParser.filterByVersion(items, "0.9.9").size)
+        assertEquals(1, AnnouncementParser.filterByVersion(items, "2.0.0").size)
     }
 
     @Test

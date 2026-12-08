@@ -14,7 +14,9 @@ object DisclaimerContent {
     const val CURRENT_VERSION = 2
     const val ASSET_NAME = "disclaimer_v2.md"
 
-    fun needsConsent(acceptedVersion: Int): Boolean = acceptedVersion < CURRENT_VERSION
+    /** currentVersion 可显式传入，便于单测验证「文案升级后必须重新确认」的语义。 */
+    fun needsConsent(acceptedVersion: Int, currentVersion: Int = CURRENT_VERSION): Boolean =
+        acceptedVersion < currentVersion
 
     fun loadText(): String? = runCatching {
         templateApp.assets.open(ASSET_NAME).bufferedReader().use { it.readText() }

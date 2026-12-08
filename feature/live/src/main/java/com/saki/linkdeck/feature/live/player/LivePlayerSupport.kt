@@ -19,9 +19,33 @@ import java.net.UnknownHostException
 /** 断流原因分类：网络断开 / 地址过期 / 主播下播。 */
 enum class PlaybackFailure { NETWORK, EXPIRED, ENDED, UNKNOWN }
 
+/**
+ * HLS 低延迟播放参数（纯数据，不碰 android.net.Uri，便于纯 JVM 单测）。
+ * mediaItem() 用它构造 MediaItem.LiveConfiguration。
+ */
+data class LiveTuning(
+    val targetOffsetMs: Long,
+    val minOffsetMs: Long,
+    val maxOffsetMs: Long,
+    val minPlaybackSpeed: Float,
+    val maxPlaybackSpeed: Float,
+)
+
 object LivePlayerSupport {
 
     private const val EXPIRE_MARGIN_MS = 60_000L
+
+    /** HLS 直播的低延迟参数；FLV 不设 LiveConfiguration。 */
+    val HLS_TUNING = LiveTuning(
+        targetOffsetMs = 3_000,
+        minOffsetMs = 1_500,
+        maxOffsetMs = 6_000,
+        minPlaybackSpeed = 1.0f,
+        maxPlaybackSpeed = 1.1f,
+    )
+
+    fun tuning(protocol: LiveProtocol): LiveTuning? =
+        if (protocol == LiveProtocol.HLS) HLS_TUNING else null
 
     fun dataSourceFactory(): DataSource.Factory = DefaultHttpDataSource.Factory()
         .setUserAgent(LiveHttp.USER_AGENT_WEB)
@@ -31,14 +55,14 @@ object LivePlayerSupport {
 
     fun mediaItem(url: PlayUrl): MediaItem {
         val builder = MediaItem.Builder().setUri(url.url)
-        if (url.protocol == LiveProtocol.HLS) {
+        tuning(url.protocol)?.let { t ->
             builder.setLiveConfiguration(
                 MediaItem.LiveConfiguration.Builder()
-                    .setTargetOffsetMs(3_000)
-                    .setMinOffsetMs(1_500)
-                    .setMaxOffsetMs(6_000)
-                    .setMinPlaybackSpeed(1.0f)
-                    .setMaxPlaybackSpeed(1.1f)
+                    .setTargetOffsetMs(t.targetOffsetMs)
+                    .setMinOffsetMs(t.minOffsetMs)
+                    .setMaxOffsetMs(t.maxOffsetMs)
+                    .setMinPlaybackSpeed(t.minPlaybackSpeed)
+                    .setMaxPlaybackSpeed(t.maxPlaybackSpeed)
                     .build(),
             )
         }
