@@ -32,6 +32,14 @@ object MarkupGeometry {
     /** 文字宽度估算（归一化）。 */
     fun textWidth(text: String, size: Float): Float = text.length * size * TEXT_WIDTH_FACTOR
 
+    /** 归一化线宽换算成像素：stroke × 位图短边，至少 1 像素。 */
+    fun strokePx(stroke: Float, width: Float, height: Float): Float =
+        max(1f, stroke * min(width, height))
+
+    /** 归一化字号换算成像素：size × 位图短边，至少 8 像素。 */
+    fun textSizePx(size: Float, width: Float, height: Float): Float =
+        max(8f, size * min(width, height))
+
     /** 包围盒（含线宽外扩；文字按基线与字号估算）。 */
     fun bounds(layer: MarkupLayer): NormalizedRect = when (layer) {
         is MarkupLayer.Stroke -> {
