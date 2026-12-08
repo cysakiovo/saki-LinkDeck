@@ -90,6 +90,57 @@ def find_member(zf, name_pattern, version_regex=None):
     return None, None
 
 
+def dist_info_version(zf, pkg):
+    """从 <pkg>-<ver>.dist-info/METADATA 读 Version 字段，返回 (成员路径, 版本)。"""
+    pat = re.compile(r"^" + re.escape(pkg) + r"-[^/]+\.dist-info/METADATA$")
+    for info in zf.infolist():
+        name = info.filename
+        if pat.match(name):
+            try:
+                text = zf.read(name).decode("utf-8", "replace")
+                m = re.search(r"^Version:\s*(\S+)", text, re.M)
+                return name, (m.group(1) if m else None)
+            except Exception:
+                return name, None
+        if name.endswith((".zip", ".imy")):
+            try:
+                nested = zipfile.ZipFile(io.BytesIO(zf.read(name)))
+            except Exception:
+                continue
+            sub, version = dist_info_version(nested, pkg)
+            if sub:
+                return name + "!" + sub, version
+    return None, None
+
+
+def container_summary(zf, top_limit=30, sample_limit=6):
+    """列出 APK 内 .imy / assets 下 .zip 容器的成员构成。"""
+    rows = []
+    for info in zf.infolist():
+        name = info.filename
+        if not (name.endswith(".imy") or (name.startswith("assets/") and name.endswith(".zip"))):
+            continue
+        try:
+            nested = zipfile.ZipFile(io.BytesIO(zf.read(name)))
+        except Exception as exc:
+            rows.append({"name": name, "error": str(exc)})
+            continue
+        names = nested.namelist()
+        tops = sorted({n.split("/")[0] for n in names if "/" in n})
+        rows.append({
+            "name": name,
+            "members": len(names),
+            "py": sum(1 for n in names if n.endswith(".py")),
+            "pyc": sum(1 for n in names if n.endswith(".pyc")),
+            "tops": tops[:top_limit],
+            "top_total": len(tops),
+            "yt_dlp_hits": sum(1 for n in names if "yt_dlp" in n),
+            "yt_dlp_samples": [n for n in names if "yt_dlp" in n][:sample_limit],
+            "has_probe": any("spike_probe" in n for n in names),
+        })
+    return rows
+
+
 def human(n):
     return "%.2f MB" % (n / 1048576.0)
 
@@ -110,12 +161,15 @@ def analyze_apk(path):
         if palign < PAGE_16K:
             offenders.append((name, palign))
     attr_re = re.compile(
-        r"^lib/[^/]+/(libpython3\.\d+\.so|libchaquopy_java\.so|libc\+\+_shared\.so)$"
+        r"^lib/[^/]+/(libpython3\.\d+\.so|libchaquopy_java\.so|libc\+\+_shared\.so"
+        r"|libcrypto_python\.so|libssl_python\.so|libsqlite3_python\.so)$"
         r"|^assets/chaquopy/"
     )
     attr = [(i.filename, i.compress_size, i.file_size) for i in infos if attr_re.match(i.filename)]
-    ytdlp = find_member(zf, r"yt_dlp/version\.py$", r"__version__\s*=\s*['\"]([^'\"]+)['\"]")
-    ejs = find_member(zf, r"yt_dlp_ejs", r"__version__\s*=\s*['\"]([^'\"]+)['\"]")
+    ytdlp_src = find_member(zf, r"yt_dlp/version\.pyc?$",
+                            r"__version__\s*=\s*['\"]([^'\"]+)['\"]")
+    ytdlp_meta = dist_info_version(zf, "yt_dlp")
+    ejs_meta = dist_info_version(zf, "yt_dlp_ejs")
     return {
         "path": path,
         "total": total,
@@ -123,8 +177,10 @@ def analyze_apk(path):
         "so_checked": so_checked,
         "offenders": offenders,
         "attr": attr,
-        "ytdlp": ytdlp,
-        "ejs": ejs,
+        "ytdlp_src": ytdlp_src,
+        "ytdlp_meta": ytdlp_meta,
+        "ejs_meta": ejs_meta,
+        "containers": container_summary(zf),
         "names": {i.filename: i.compress_size for i in infos},
     }
 
@@ -139,6 +195,12 @@ def failure_excerpt(text, max_lines=60):
     if start is None:
         start = max(0, len(lines) - max_lines)
     return lines[start:start + max_lines]
+
+
+def chaquopy_log_lines(text, limit=40):
+    pat = re.compile(r"(?i)(chaquo|yt[-_]dlp|pip install|requirement|app\.imy|python3\.13)")
+    hits = [ln.rstrip() for ln in text.splitlines() if pat.search(ln)]
+    return hits[:limit]
 
 
 def build_report(apk_path, baseline_path, build_log_path):
@@ -176,6 +238,14 @@ def build_report(apk_path, baseline_path, build_log_path):
         w("### 日志末尾 20 行")
         w("```")
         for line in log_text.splitlines()[-20:]:
+            w(line)
+        w("```")
+    hits = chaquopy_log_lines(log_text)
+    if hits:
+        w("")
+        w("### 构建日志中 Chaquopy / pip / yt-dlp 相关行（前 %d 条）" % len(hits))
+        w("```")
+        for line in hits:
             w(line)
         w("```")
     w("")
@@ -239,21 +309,42 @@ def build_report(apk_path, baseline_path, build_log_path):
     else:
         comp = sum(x[1] for x in apk["attr"])
         uncomp = sum(x[2] for x in apk["attr"])
-        w("- Chaquopy 相关条目（assets/chaquopy/**、lib/*/libpython3.x.so、libchaquopy_java.so、libc++_shared.so）: "
+        w("- Chaquopy 相关条目（assets/chaquopy/**、lib/*/libpython3.x.so、libchaquopy_java.so、"
+          "libc++_shared.so、libcrypto_python.so、libssl_python.so、libsqlite3_python.so）: "
           "%d 个，压缩后 %d bytes（%s），未压缩 %d bytes（%s）"
           % (len(apk["attr"]), comp, human(comp), uncomp, human(uncomp)))
         w("```")
         for name, csize, usize in sorted(apk["attr"], key=lambda x: -x[1])[:15]:
             w("%12d  %12d  %s" % (csize, usize, name))
         w("```")
-        if apk["ytdlp"][0]:
-            w("- APK 内 yt-dlp: 版本 %s（成员 %s）" % (apk["ytdlp"][1] or "未解析到", apk["ytdlp"][0]))
+        if apk["ytdlp_meta"][0]:
+            w("- APK 内 yt-dlp（dist-info）: 版本 %s（成员 %s）"
+              % (apk["ytdlp_meta"][1] or "未解析到", apk["ytdlp_meta"][0]))
         else:
-            w("- APK 内未找到 yt_dlp/version.py")
-        if apk["ejs"][0]:
-            w("- APK 内 yt-dlp-ejs: 成员 %s，版本 %s" % (apk["ejs"][0], apk["ejs"][1] or "未解析到"))
+            w("- APK 内未找到 yt_dlp-*.dist-info/METADATA")
+        if apk["ytdlp_src"][0]:
+            w("- APK 内 yt_dlp/version.py(c): 成员 %s，__version__ = %s"
+              % (apk["ytdlp_src"][0], apk["ytdlp_src"][1] or "未解析到"))
         else:
-            w("- APK 内未找到 yt_dlp_ejs 成员")
+            w("- APK 内未找到 yt_dlp/version.py 或 .pyc")
+        if apk["ejs_meta"][0]:
+            w("- APK 内 yt-dlp-ejs（dist-info）: 版本 %s（成员 %s）"
+              % (apk["ejs_meta"][1] or "未解析到", apk["ejs_meta"][0]))
+        else:
+            w("- APK 内未找到 yt_dlp_ejs-*.dist-info/METADATA")
+        w("")
+        w("### 容器明细（.imy / assets 下的 .zip）")
+        for row in apk["containers"]:
+            if "error" in row:
+                w("- %s: 打开失败 %s" % (row["name"], row["error"]))
+                continue
+            w("- %s: 成员 %d，.py %d，.pyc %d，含 yt_dlp 的成员 %d，含 spike_probe: %s"
+              % (row["name"], row["members"], row["py"], row["pyc"],
+                 row["yt_dlp_hits"], "是" if row["has_probe"] else "否"))
+            w("  - 顶层目录（共 %d，显示前 %d）: %s"
+              % (row["top_total"], len(row["tops"]), ", ".join(row["tops"])))
+            if row["yt_dlp_samples"]:
+                w("  - yt_dlp 成员样例: " + ", ".join(row["yt_dlp_samples"]))
     w("")
 
     w("## 5. 说明")
