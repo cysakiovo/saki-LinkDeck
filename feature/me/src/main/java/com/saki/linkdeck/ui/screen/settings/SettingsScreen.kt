@@ -206,6 +206,10 @@ internal fun SettingsContent(
     }
 
     val cacheRow: @Composable () -> Unit = {
+        val clearTitle = stringResource(MeR.string.me_settings_cache_clear_title)
+        val clearMessage = stringResource(MeR.string.me_settings_cache_clear_message)
+        val confirmText = stringResource(MeR.string.me_common_confirm)
+        val cancelText = stringResource(MeR.string.me_common_cancel)
         MeListItem(
             title = stringResource(MeR.string.me_settings_cache),
             summary = if (uiState.cacheTotalBytes < 0L) {
@@ -224,15 +228,19 @@ internal fun SettingsContent(
             onClick = {
                 pending.value = actions.onClearCache
                 confirmDialog.showConfirm(
-                    title = stringResource(MeR.string.me_settings_cache_clear_title),
-                    content = stringResource(MeR.string.me_settings_cache_clear_message),
-                    confirm = stringResource(MeR.string.me_common_confirm),
-                    dismiss = stringResource(MeR.string.me_common_cancel),
+                    title = clearTitle,
+                    content = clearMessage,
+                    confirm = confirmText,
+                    dismiss = cancelText,
                 )
             },
         )
     }
     val historyRow: @Composable () -> Unit = {
+        val clearTitle = stringResource(MeR.string.me_settings_history_clear_title)
+        val clearMessage = stringResource(MeR.string.me_settings_history_clear_message)
+        val confirmText = stringResource(MeR.string.me_common_confirm)
+        val cancelText = stringResource(MeR.string.me_common_cancel)
         MeListItem(
             title = stringResource(MeR.string.me_settings_history),
             summary = stringResource(MeR.string.me_settings_history_summary, uiState.historyCount),
@@ -241,10 +249,10 @@ internal fun SettingsContent(
             onClick = {
                 pending.value = actions.onClearHistory
                 confirmDialog.showConfirm(
-                    title = stringResource(MeR.string.me_settings_history_clear_title),
-                    content = stringResource(MeR.string.me_settings_history_clear_message),
-                    confirm = stringResource(MeR.string.me_common_confirm),
-                    dismiss = stringResource(MeR.string.me_common_cancel),
+                    title = clearTitle,
+                    content = clearMessage,
+                    confirm = confirmText,
+                    dismiss = cancelText,
                 )
             },
         )

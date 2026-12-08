@@ -186,7 +186,7 @@ fun MeListItem(
                         )
                     }
                 },
-                onClick = if (enabled) onClick else { },
+                onClick = { if (enabled) onClick() },
             )
             if (badge) MeRedDot(modifier = Modifier.align(Alignment.TopEnd))
         }
