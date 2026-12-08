@@ -61,3 +61,16 @@
 4. 文件头注释：5 个 Apache-2.0 文件保留上游来源与许可标识；全部取自 kit 的源文件带 `Modified by saki-LinkDeck, 2026-12-08: ...` 修改说明。
 5. CI 校验：`scripts/check-license-headers.sh`，由 `.github/workflows/build.yml` 的「检查许可证文件头」步骤执行。
 6. 应用内「关于」页：M6 计划加入开源许可列表；当前仍显示上游 kit 的仓库链接（见 `docs/OPEN_QUESTIONS.md`）。
+## 6. M5 媒体工具新增依赖（2026-12-08，feature/tools/media）
+
+| 组件 | 版本 | 许可 | 保留义务落点 | 来源 |
+|---|---|---|---|---|
+| androidx.media3:media3-common | 1.11.1 | Apache-2.0 | 本文件 + docs/PROVENANCE.md | https://developer.android.com/jetpack/androidx/releases/media3 |
+| androidx.media3:media3-effect | 1.11.1 | Apache-2.0 | 本文件 + docs/PROVENANCE.md | https://developer.android.com/jetpack/androidx/releases/media3 |
+| androidx.media3:media3-transformer | 1.11.1 | Apache-2.0 | 本文件 + docs/PROVENANCE.md | https://developer.android.com/jetpack/androidx/releases/media3 |
+| androidx.media3:media3-inspector | 1.11.1 | Apache-2.0 | 本文件 + docs/PROVENANCE.md | https://developer.android.com/jetpack/androidx/releases/media3 |
+| androidx.media3:media3-inspector-frame | 1.11.1 | Apache-2.0 | 本文件 + docs/PROVENANCE.md | https://developer.android.com/jetpack/androidx/releases/media3 |
+
+- 以上均为二进制依赖（Maven 坐标），未复制任何上游源码；传递引入的 media3-exoplayer、media3-extractor、media3-muxer、media3-datasource、media3-container、media3-decoder、media3-database 同为 1.11.1 / Apache-2.0。
+- Media3 传递引入 com.google.guava:guava（Apache-2.0）与 androidx.concurrent:concurrent-futures（Apache-2.0）；guava 在本模块仅通过 ListenableFuture 类型使用，随 APK 分发。
+- androidx.activity:activity-compose 与 androidx.compose.material:material-icons-extended 已在仓库既有依赖中，本模块只是显式声明，未新增版本。

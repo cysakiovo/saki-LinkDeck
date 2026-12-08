@@ -254,3 +254,18 @@
 | lib/gesture/src/main/java/com/t8rin/gesture/PointerMotionModifier.kt | feature/photo/src/main/java/com/saki/linkdeck/photo/gesture/PointerMotionModifier.kt | feature/photo | Apache-2.0 | 是 | 包名 com.t8rin.gesture -> com.saki.linkdeck.photo.gesture | 9c3833ae0251748a44d4c9a38b8ea908897b61cbf82429f86584d566a68406f3 | b0c3240175e7f53c0dc3b4e7d81c0aefafaed96f92d6ecbab46ced25b15aace4 |
 | lib/gesture/src/main/java/com/t8rin/gesture/TransformGesture.kt | feature/photo/src/main/java/com/saki/linkdeck/photo/gesture/TransformGesture.kt | feature/photo | Apache-2.0 | 是 | 包名 com.t8rin.gesture -> com.saki.linkdeck.photo.gesture | de24d0d28794a1aea2beaf30c40353d4cf038697deb47ccbb4aa0931d4557e7a | 91a00bea54737a788189b3cc4af37843c9f45b939e090769ddf59bde937fd24e |
 
+
+## M5 媒体工具（feature/tools/media）来源登记
+
+- 登记日期：2026-12-08；分支 m5-media。
+- 本模块全部 Kotlin 源码为项目自研，未取自任何上游仓库，未复制旧项目 /root/app开发/saki-videocut 的代码；因此本节不产生逐文件取用登记。
+- 处理逻辑参考（只参考、未复制）：旧项目 saki-videocut 的裁剪 / 调色 / 变速 / 水印 / 拼接 / 导出路径划分思路。
+- 实现依据：AndroidX Media3 1.11.1 公开 API（Apache-2.0），仅通过 Maven 二进制依赖引入。
+
+| 组件 | 版本 | 许可 | 来源 | 引入方式 |
+|---|---|---|---|---|
+| androidx.media3:media3-common | 1.11.1 | Apache-2.0 | Google Maven | Maven 二进制依赖 |
+| androidx.media3:media3-effect | 1.11.1 | Apache-2.0 | Google Maven | Maven 二进制依赖 |
+| androidx.media3:media3-transformer | 1.11.1 | Apache-2.0 | Google Maven | Maven 二进制依赖 |
+| androidx.media3:media3-inspector | 1.11.1 | Apache-2.0 | Google Maven | Maven 二进制依赖 |
+| androidx.media3:media3-inspector-frame | 1.11.1 | Apache-2.0 | Google Maven | Maven 二进制依赖 |

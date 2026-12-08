@@ -140,3 +140,14 @@
 - 现状：旋转 / 翻转用 `Matrix` 烘焙进像素，导出时不写 ORIENTATION 标签（`ExifTools` 的黑名单里含 ORIENTATION）；源图的 EXIF 方向在解码时由解码器处理。
 - 选项：A 保持现状（像素即真相，任何查看器都一致）；B 保留原 ORIENTATION 并在旋转后同步改写（需要额外维护方向与像素的一致性）。
 - 影响：A 最简单且不会出错，但「保留 EXIF」时 ORIENTATION 这一项会被丢掉，EXIF 面板应明确不展示它（本片已把它列入不复制标签）。
+
+## M5 媒体工具（feature/tools/media，m5-media 分支）待决问题
+
+1. A09 提取音频：Media3 1.11.1 不含 MP3 编码器，当前只输出 AAC/m4a 并在 UI 明示。是否接受该限制，或允许后续引入第三方 MP3 编码（需另行评估许可）？
+2. A10 无损封装转换：Media3 默认 muxer 只能写 MP4，输出容器固定 MP4（可无损去掉不兼容的源容器）。是否需要 MKV / WebM 输出？如需要，需评估 media3-muxer 之外的方案。
+3. Media3 版本固定 1.11.1（最新稳定版），1.12.0-rc01 未采用。是否在 v1.0.0 冻结前允许升级？
+4. 无损裁剪依赖 Transformer 的实验性开关（experimentalSetMp4EditListTrimEnabled / experimentalSetTrimOptimizationEnabled），只在单段 MP4 上可能生效；结果页会回报实际路径与 optimizationResult。是否接受实验性 API 带来的播放器兼容性风险（部分播放器不认 edit list，会从裁剪起点前的关键帧开始播）？
+5. 截帧与完整性校验使用 media3-inspector-frame 与 media3-inspector（UnstableApi）。是否接受在 v1.0.0 使用 UnstableApi？
+6. A11 完整性校验不覆盖 AVI / ASF / RealMedia（Media3 Extractor 不支持），已在 UI 明示。是否需要额外覆盖，或维持明示即可？
+7. 单测已写（src/test），但 CI 当前只跑 :app:assembleDebug，不编译 test 源码，本 Slice 单测未执行。是否需要新增 test job（.github/workflows/** 在本任务禁区内，未改动）？
+8. media3-transformer 的调试/诊断开关（setUsePlatformDiagnostics）未开启；如真机排查导出问题需要，是否允许在 debug 构建开启？
