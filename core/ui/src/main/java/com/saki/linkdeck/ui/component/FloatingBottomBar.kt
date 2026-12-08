@@ -56,6 +56,9 @@ import androidx.compose.ui.util.lerp
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.border
+import com.saki.linkdeck.core.theme.LocalBgPalette
+import com.saki.linkdeck.core.theme.LocalGlassParams
 import com.saki.linkdeck.ui.component.liquid.InnerShadow
 import com.saki.linkdeck.ui.component.liquid.innerShadow
 import com.saki.linkdeck.ui.component.liquid.lens
@@ -64,6 +67,7 @@ import com.saki.linkdeck.ui.component.liquid.vibrancy
 import com.saki.linkdeck.ui.component.miuix.animation.DampedDragAnimation
 import com.saki.linkdeck.ui.component.miuix.animation.InteractiveHighlight
 import com.saki.linkdeck.ui.theme.isInDarkTheme
+import top.yukonga.miuix.kmp.shader.isRenderEffectSupported
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.blur
 import top.yukonga.miuix.kmp.blur.drawBackdrop
@@ -185,11 +189,14 @@ fun FloatingBottomBar(
     isBlurEnabled: Boolean = true,
     content: @Composable RowScope.() -> Unit
 ) {
-    val isInDark = isInDarkTheme()
+    val glass = LocalGlassParams.current
+    val palette = LocalBgPalette.current
+    val isInDark = if (palette.isSpecified) palette.isDark else isInDarkTheme()
     val pillShape = remember { CircleShape }
     val accentColor = MiuixTheme.colorScheme.primary
     val surfaceContainer = MiuixTheme.colorScheme.surfaceContainer
-    val containerColor = if (isBlurEnabled) surfaceContainer.copy(0.4f) else surfaceContainer
+    val useBackdrop = isBlurEnabled && glass.usesBackdrop && isRenderEffectSupported()
+    val containerColor = if (useBackdrop) surfaceContainer.copy(alpha = glass.surfaceTintAlpha) else surfaceContainer
 
     val tabsBackdrop = rememberLayerBackdrop()
     val density = LocalDensity.current
@@ -319,17 +326,27 @@ fun FloatingBottomBar(
                     onClick = {}
                 )
                 .then(
-                    if (isBlurEnabled) {
+                    if (useBackdrop) {
                         Modifier.drawBackdrop(
                             backdrop = backdrop,
                             shape = { pillShape },
                             effects = {
-                                vibrancy()
-                                blur(4.dp.toPx(), 4.dp.toPx())
-                                lens(
-                                    refractionHeight = 24.dp.toPx(),
-                                    refractionAmount = 24.dp.toPx(),
-                                )
+
+                                if (glass.vibrancy) vibrancy()
+
+                                if (glass.blurSigma > 0.dp) blur(glass.blurSigma.toPx(), glass.blurSigma.toPx())
+
+                                if (glass.refractionHeight > 0.dp) {
+
+                                    lens(
+
+                                        refractionHeight = glass.refractionHeight.toPx(),
+
+                                        refractionAmount = glass.refractionAmount.toPx(),
+
+                                    )
+
+                                }
                             },
                             highlight = { baseHighlight.copy(alpha = 0.75f) },
                             layerBlock = {
@@ -341,17 +358,29 @@ fun FloatingBottomBar(
                             onDrawSurface = { drawRect(containerColor) },
                         )
                     } else {
-                        Modifier.background(containerColor, pillShape)
+                        Modifier
+                            .background(containerColor, pillShape)
+                            .then(
+                                if (glass.borderAlpha > 0f) {
+                                    Modifier.border(
+                                        width = 1.dp,
+                                        color = MiuixTheme.colorScheme.outline.copy(alpha = glass.borderAlpha),
+                                        shape = pillShape,
+                                    )
+                                } else {
+                                    Modifier
+                                }
+                            )
                     }
                 )
-                .then(if (isBlurEnabled) interactiveHighlight.modifier else Modifier)
+                .then(if (useBackdrop) interactiveHighlight.modifier else Modifier)
                 .height(64.dp)
                 .padding(4.dp),
             verticalAlignment = Alignment.CenterVertically,
             content = content
         )
 
-        if (isBlurEnabled) {
+        if (useBackdrop) {
             CompositionLocalProvider(
                 LocalFloatingBottomBarTabScale provides {
                     lerp(1f, 1.2f, dampedDragAnimation.pressProgress)
@@ -367,12 +396,22 @@ fun FloatingBottomBar(
                             backdrop = backdrop,
                             shape = { pillShape },
                             effects = {
-                                vibrancy()
-                                blur(4.dp.toPx(), 4.dp.toPx())
-                                lens(
-                                    refractionHeight = 24.dp.toPx(),
-                                    refractionAmount = 24.dp.toPx(),
-                                )
+
+                                if (glass.vibrancy) vibrancy()
+
+                                if (glass.blurSigma > 0.dp) blur(glass.blurSigma.toPx(), glass.blurSigma.toPx())
+
+                                if (glass.refractionHeight > 0.dp) {
+
+                                    lens(
+
+                                        refractionHeight = glass.refractionHeight.toPx(),
+
+                                        refractionAmount = glass.refractionAmount.toPx(),
+
+                                    )
+
+                                }
                             },
                             onDrawSurface = { drawRect(containerColor) },
                         )
@@ -388,7 +427,7 @@ fun FloatingBottomBar(
 
         if (tabWidthPx > 0f) {
             val tabWidthDp = with(density) { tabWidthPx.toDp() }
-            if (isBlurEnabled) {
+            if (useBackdrop) {
                 Box(
                     Modifier
                         .padding(horizontal = 4.dp)
@@ -403,12 +442,16 @@ fun FloatingBottomBar(
                             shape = { pillShape },
                             effects = {
                                 val progress = dampedDragAnimation.pressProgress
-                                lens(
-                                    refractionHeight = 10.dp.toPx() * progress,
-                                    refractionAmount = 14.dp.toPx() * progress,
-                                    depthEffect = true,
-                                    chromaticAberration = 0.5f,
-                                )
+                                if (glass.refractionHeight > 0.dp) {
+                                    lens(
+                                        refractionHeight = 10.dp.toPx() * progress,
+                                        refractionAmount = 14.dp.toPx() * progress,
+                                        depthEffect = glass.depthEffect,
+                                        chromaticAberration = glass.chromaticAberration,
+                                    )
+                                } else if (glass.blurSigma > 0.dp) {
+                                    blur(glass.blurSigma.toPx(), glass.blurSigma.toPx())
+                                }
                             },
                             highlight = { pillHighlight.copy(alpha = dampedDragAnimation.pressProgress) },
                             layerBlock = {
@@ -429,7 +472,7 @@ fun FloatingBottomBar(
                         )
                         .innerShadow(shape = pillShape) {
                             InnerShadow(
-                                radius = 8.dp * dampedDragAnimation.pressProgress,
+                                radius = glass.innerShadowRadius * dampedDragAnimation.pressProgress,
                                 color = Color.Black.copy(alpha = 0.15f),
                                 alpha = dampedDragAnimation.pressProgress,
                             )

@@ -25,6 +25,7 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
@@ -76,6 +77,7 @@ private data class MeScreenActions(
     val onAbout: () -> Unit,
     val onColorPalette: () -> Unit,
     val onPermissions: () -> Unit,
+    val onPersonalize: () -> Unit,
 )
 
 /**
@@ -95,6 +97,7 @@ fun MeScreen() {
         onAbout = dropUnlessResumed { navigator.push(Route.About) },
         onColorPalette = dropUnlessResumed { navigator.push(Route.ColorPalette) },
         onPermissions = dropUnlessResumed { navigator.push(Route.Permissions) },
+        onPersonalize = dropUnlessResumed { navigator.push(Route.Personalize) },
     )
     when (LocalUiMode.current) {
         UiMode.Miuix -> MeScreenMiuix(actions)
@@ -212,6 +215,14 @@ private fun MeScreenMiuix(actions: MeScreenActions) {
                             onClick = actions.onPermissions,
                         )
                     }
+                    {
+                        MeItemMiuix(
+                            titleRes = R.string.me_personalize,
+                            summaryRes = R.string.me_personalize_summary,
+                            icon = Icons.Rounded.Tune,
+                            onClick = actions.onPersonalize,
+                        )
+                    }
                 }
             }
         }
@@ -324,6 +335,14 @@ private fun MeScreenMaterial(actions: MeScreenActions) {
                                 summaryRes = R.string.me_permission_summary,
                                 icon = Icons.Rounded.Security,
                                 onClick = actions.onPermissions,
+                            )
+                        },
+                        {
+                            MeItemMaterial(
+                                titleRes = R.string.me_personalize,
+                                summaryRes = R.string.me_personalize_summary,
+                                icon = Icons.Rounded.Tune,
+                                onClick = actions.onPersonalize,
                             )
                         },
                     ),
