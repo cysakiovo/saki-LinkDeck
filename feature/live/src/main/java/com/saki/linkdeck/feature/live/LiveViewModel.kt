@@ -182,7 +182,8 @@ class LiveViewModel : ViewModel() {
         val target = platform ?: return
         val url = _uiState.value.customUrl.trim()
         if (url.isBlank()) return
-        openRoom(LiveRoom(platformId = target.id, id = url, title = url, ownerName = "自定义地址"))
+        val host = url.substringAfter("//").substringBefore("/")
+        openRoom(LiveRoom(platformId = target.id, id = url, title = host, ownerName = "自定义地址"))
     }
 
     fun openRoom(room: LiveRoom) {

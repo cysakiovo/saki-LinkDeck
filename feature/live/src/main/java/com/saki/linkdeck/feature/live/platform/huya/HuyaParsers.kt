@@ -142,6 +142,7 @@ internal object HuyaParsers {
                 for (rate in rates) {
                     val bitrate = rate.long("iBitRate") ?: 0L
                     val name = rate.str("sDisplayName").orEmpty()
+                    // 含 wsTime / wsSecret 签名：只允许留在内存，禁止写入日志、诊断报告或任何持久化
                     val url = if (bitrate > 0 && !https.contains("ratio=")) "$https&ratio=$bitrate" else https
                     out += PlayUrl(
                         url = url,

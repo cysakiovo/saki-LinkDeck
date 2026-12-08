@@ -4,6 +4,7 @@ package com.saki.linkdeck.me.diagnostics
 import android.app.ActivityManager
 import android.content.Context
 import android.os.Build
+import android.os.Process
 import android.os.StatFs
 import com.saki.linkdeck.core.common.BuildConfig
 import kotlinx.coroutines.Dispatchers
@@ -21,10 +22,12 @@ import java.util.Locale
 object DiagnosticsCollector {
     private const val LOG_LINES = 400
     private val REDACTIONS: List<Pair<Regex, String>> = listOf(
-        Regex("(?i)(authorization|token|api[_-]?key|secret|password|passwd|cookie|bearer)\\s*[:=]\\s*\\S+") to "$1=<redacted>",
+        // 整段抹掉 URL 查询串，只保留 scheme://host/path：签名、wbi、ttwid、wsSecret 等都藏在查询串里
+        Regex("(?i)(https?://[^\\s?#]+)\\?[^\\s\"'<>]+") to "$1?<redacted>",
+        Regex("(?i)\\b(authorization|token|api[_-]?key|secret|password|passwd|cookie|bearer|sign|signature|a_bogus|x_bogus|wbi|wssecret|wsauth|ttwid|key)[\"']?\\s*[:=]\\s*\\S+") to "$1=<redacted>",
         Regex("gh[pousr]_[A-Za-z0-9]{16,}") to "<redacted>",
         Regex("(?i)Bearer\\s+[A-Za-z0-9._\\-]{16,}") to "Bearer <redacted>",
-        Regex("[A-Za-z0-9_\\-]{40,}") to "<redacted>",
+        Regex("[A-Za-z0-9_\\-]{24,}") to "<redacted>",
     )
 
     fun redact(text: String): String {
@@ -78,7 +81,9 @@ object DiagnosticsCollector {
 
     private fun readRecentErrors(): String {
         val process = runCatching {
-            ProcessBuilder("logcat", "-d", "-v", "time", "-t", LOG_LINES.toString())
+            ProcessBuilder(
+                "logcat", "-d", "-v", "time", "--pid=${Process.myPid()}", "-t", LOG_LINES.toString()
+            )
                 .redirectErrorStream(true)
                 .start()
         }.getOrNull() ?: return "(logcat unavailable)"

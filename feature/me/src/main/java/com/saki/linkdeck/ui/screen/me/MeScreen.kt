@@ -240,9 +240,9 @@ private fun MeScreenMiuix(actions: MeScreenActions) {
                         )
                     }
                 }
-            }
-            item {
-                PromotionSection()
+                item {
+                    PromotionSection()
+                }
             }
         }
     }

@@ -10,6 +10,7 @@ import android.util.Log
 import android.view.MotionEvent
 import android.view.View
 import android.webkit.JavascriptInterface
+import android.webkit.CookieManager
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -196,7 +197,7 @@ private fun MarkdownWebView(
                         offscreenPreRaster = true
                         javaScriptEnabled = true
                         domStorageEnabled = true
-                        mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+                        mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
                         allowContentAccess = false
                         allowFileAccess = false
                         cacheMode = WebSettings.LOAD_CACHE_ELSE_NETWORK
@@ -204,6 +205,10 @@ private fun MarkdownWebView(
                         setSupportZoom(false)
                         setGeolocationEnabled(false)
                     }
+                    // 渲染的是公开的 Release 说明：不需要也不允许任何 Cookie
+                    val cookieManager = CookieManager.getInstance()
+                    cookieManager.setAcceptCookie(false)
+                    cookieManager.setAcceptThirdPartyCookies(this, false)
                     layoutParams = FrameLayout.LayoutParams(
                         FrameLayout.LayoutParams.MATCH_PARENT,
                         FrameLayout.LayoutParams.WRAP_CONTENT
@@ -301,7 +306,7 @@ private fun MarkdownWebView(
                                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                 context.startActivity(intent)
                             } catch (_: ActivityNotFoundException) {
-                                Log.w("GithubMarkdown", "No activity to handle: ${request.url}")
+                                Log.w("GithubMarkdown", "No activity to handle host: ${request.url.host}")
                             }
                             return true
                         }
@@ -321,7 +326,14 @@ private fun MarkdownWebView(
                                 Request.Builder()
                                     .url(request.url.toString())
                                     .method(request.method, null)
-                                    .headers(request.requestHeaders.toHeaders())
+                                    .headers(
+                                        request.requestHeaders
+                                            .filterKeys { key ->
+                                                !key.equals("Cookie", ignoreCase = true) &&
+                                                    !key.equals("Authorization", ignoreCase = true)
+                                            }
+                                            .toHeaders()
+                                    )
                                     .build()
                             )
                             return try {
@@ -332,10 +344,10 @@ private fun MarkdownWebView(
                                 val charset = contentTypes.getOrNull(1)?.split(EQUALS_SPLIT)?.getOrNull(1) ?: "utf-8"
                                 WebResourceResponse(mimeType, charset, reply.body.byteStream())
                             } catch (e: IOException) {
-                                Log.e("GithubMarkdown", "Resource load failed", e)
+                                Log.e("GithubMarkdown", "Resource load failed: ${e.javaClass.simpleName}")
                                 WebResourceResponse(
                                     "text/html", "utf-8",
-                                    ByteArrayInputStream(Log.getStackTraceString(e).toByteArray())
+                                    ByteArrayInputStream("<p>资源加载失败</p>".toByteArray())
                                 )
                             }
                         }

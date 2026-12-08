@@ -289,7 +289,7 @@ private class ConfirmDialogHandleImpl(
                 it.visuals
             },
             restore = {
-                Log.d(TAG, "ConfirmDialog restore, visuals: $it")
+                Log.d(TAG, "ConfirmDialog restore, visuals: ${it.javaClass.simpleName}")
                 ConfirmDialogHandleImpl(visible, coroutineScope, callback, it, resultChannel)
             }
         )

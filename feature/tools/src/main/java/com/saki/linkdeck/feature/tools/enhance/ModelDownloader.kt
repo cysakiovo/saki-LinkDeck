@@ -140,11 +140,11 @@ object ModelDownloader {
             if (existing > 0L) builder.header("Range", "bytes=" + existing + "-")
             builder.build()
         } catch (t: Throwable) {
-            throw ModelDownloadException("下载地址不合法：" + url, t)
+            throw ModelDownloadException("下载地址不合法：" + url.substringBefore("?"), t)
         }
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) {
-                throw ModelDownloadException("HTTP " + response.code + "（" + url + "）")
+                throw ModelDownloadException("HTTP " + response.code + "（" + url.substringBefore("?") + "）")
             }
             val append = existing > 0L && response.code == 206
             if (existing > 0L && response.code != 206) {

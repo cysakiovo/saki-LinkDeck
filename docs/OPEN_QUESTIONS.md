@@ -447,3 +447,8 @@
 - 现状：计划书 DoD 要求「Release 由 CI 签名」，需要仓库配置 4 个签名 secrets。
 - 决定（主人 2026-12-08）：v1.0.0 由维护者用本地密钥库 `/root/work/_apps/_keystore/saki-release.jks`（别名 `saki`，与旧版 saki-VideoCut 同一证书）签名 CI 产出的未签名 Release APK；`release.yml` 的标签门禁从「未配置签名即失败」改为「warning 并跳过创建 Release」，签名后手动上传到 GitHub Release。步骤见 `docs/RELEASE.md` 第 6 节。
 - 影响：DoD 第 1 条「Release 由 CI 签名」对 v1.0.0 不成立，改为本地签名 + `SHA256SUMS`；配置 secrets 后 CI 签名路径仍可用。
+
+### Q88 网盘任务 JSON 明文保存分享链接密钥（接受现状，1.1 整改）
+- 现状：`feature/files/src/main/java/com/saki/linkdeck/feature/files/data/TaskStore.kt:84-94` 把 Mega 分享链接（fragment 即密钥）、passcode、`nodeMeta` 里的 key 以明文 JSON 写入 `filesDir/downloads/tasks`，用于断点续传与任务列表恢复。备份与设备转移已排除（`core/ui/src/main/res/xml/backup_rules.xml:14-15`、`core/ui/src/main/res/xml/data_extraction_rules.xml:9-15`），只有取得 root 或应用数据目录可读时才能拿到。
+- 决定（2026-12-08）：v1.0.0 接受现状并在 README「已知限制」写明；改动需同时改 `TaskStore` / `TaskModels` 与旧任务迁移，回归风险大于收益。
+- 影响：1.1 用 Android Keystore 做字段级加密（密钥只存 Keystore，密文落盘），迁移时对旧任务一次性解密重写；加密后若 Keystore 丢失则任务不可恢复，需在 UI 提示「清除任务列表」。
