@@ -32,4 +32,5 @@ include(
     ":feature:tools",
     ":feature:photo",
     ":feature:me",
+    ":native:enhance",
 )
