@@ -19,6 +19,9 @@
 | HiddenApiBypass | 6.1 | Apache-2.0 | 保留 LICENSE | https://github.com/LSPosed/HiddenApiBypass |
 | AndroidX（activity、compose、lifecycle、navigationevent、webkit、core） | 见 `gradle/libs.versions.toml` | Apache-2.0 | 保留 LICENSE | https://github.com/androidx/androidx |
 | JetBrains Kotlin / kotlinx-coroutines / kotlinx-serialization | 2.4.20 / 1.11.0 / 1.11.0 | Apache-2.0 | 保留 LICENSE | https://github.com/JetBrains/kotlin |
+| ImageToolbox lib/cropper（34 个 .kt，裁剪组件，vendored 到 feature/photo 的 com.saki.linkdeck.photo.crop） | 取用快照 commit 665b25bf7801cca57291e3be2ff9dcf7d3c6ceaf（2026-12-08） | Apache-2.0 | 原 19 行 Apache 文件头原样保留，每文件追加一行 Modified by saki-LinkDeck, 2026-12-08 修改声明；许可全文 third_party/licenses/Apache-2.0.txt（sha256 c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4）；逐文件登记见 docs/PROVENANCE.md | https://github.com/T8RIN/ImageToolbox |
+| ImageToolbox lib/gesture（3 个 .kt，手势检测，vendored 到 feature/photo 的 com.saki.linkdeck.photo.gesture） | 同上 | Apache-2.0 | 同上 | 同上 |
+| androidx.exifinterface（EXIF 读写） | 1.4.2 | Apache-2.0 | 仅作为 Gradle 依赖解析，不随源码分发；许可全文见 https://github.com/androidx/androidx/blob/androidx-main/LICENSE.txt | https://dl.google.com/dl/android/maven2/androidx/exifinterface/exifinterface/1.4.2/exifinterface-1.4.2.aar |
 
 说明：上表各组件的许可文本随其 Maven 产物（AAR/JAR 元数据与 LICENSE 文件）分发；本文件只做汇总与登记，不替代各组件的许可全文。
 

@@ -1,16 +1,13 @@
-// Modified by saki-LinkDeck, 2026-12-08: 新增模块
+// Modified by saki-LinkDeck, 2026-12-08: 新增模块；接入修图编辑器
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (c) 2026 saki-LinkDeck contributors
 package com.saki.linkdeck.feature.photo
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.Dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.saki.linkdeck.ui.screen.placeholder.PlaceholderPager
+import com.saki.linkdeck.feature.photo.ui.PhotoEditor
 
 @Composable
 fun PhotoScreen(bottomInnerPadding: Dp) {
-    val viewModel: PhotoViewModel = viewModel()
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    PlaceholderPager(titleRes = uiState.titleRes, bottomInnerPadding = bottomInnerPadding)
+    PhotoEditor(bottomInnerPadding = bottomInnerPadding)
 }

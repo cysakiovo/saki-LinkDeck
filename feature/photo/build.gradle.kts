@@ -1,4 +1,4 @@
-// Modified by saki-LinkDeck, 2026-12-08: 新增模块
+// Modified by saki-LinkDeck, 2026-12-08: 新增模块；追加 Photo Picker / FileProvider / 图标 / EXIF 依赖
 @file:Suppress("UnstableApiUsage")
 
 plugins {
@@ -51,9 +51,13 @@ dependencies {
     implementation(project(":core:ui"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.material.icons.extended)
+    implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.androidx.exifinterface)
     testImplementation(libs.junit)
 }
