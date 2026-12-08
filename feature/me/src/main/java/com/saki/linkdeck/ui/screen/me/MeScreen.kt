@@ -214,8 +214,6 @@ private fun MeScreenMiuix(actions: MeScreenActions) {
                             icon = Icons.Rounded.Security,
                             onClick = actions.onPermissions,
                         )
-                    }
-                    {
                         MeItemMiuix(
                             titleRes = R.string.me_personalize,
                             summaryRes = R.string.me_personalize_summary,
