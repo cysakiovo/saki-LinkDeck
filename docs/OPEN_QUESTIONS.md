@@ -140,3 +140,47 @@
 - 现状：旋转 / 翻转用 `Matrix` 烘焙进像素，导出时不写 ORIENTATION 标签（`ExifTools` 的黑名单里含 ORIENTATION）；源图的 EXIF 方向在解码时由解码器处理。
 - 选项：A 保持现状（像素即真相，任何查看器都一致）；B 保留原 ORIENTATION 并在旋转后同步改写（需要额外维护方向与像素的一致性）。
 - 影响：A 最简单且不会出错，但「保留 EXIF」时 ORIENTATION 这一项会被丢掉，EXIF 面板应明确不展示它（本片已把它列入不复制标签）。
+### Q26 是否把 ABI 过滤到只剩 arm64-v8a
+- 现状：Chaquopy 强制要求 `ndk.abiFilters`，Python 3.13 只提供 `arm64-v8a` 与 `x86_64`（`armeabi-v7a` / `x86` 仅 Python 3.11 及更早提供），M2 按这两个 ABI 构建；APK 内 `lib/` 两个 ABI 各 9 个条目、合计 42 个 `.so`，`PT_LOAD` 的 `p_align` 最小 0x4000（16 KB 就绪）。
+- 影响：x86_64 一路占 7,310,758 B（`lib/x86_64/` 5,105,731 B + `assets/chaquopy/*x86_64*` 2,205,027 B）；去掉后 x86_64 模拟器装不上。
+- 选项：A 保留两个 ABI（现状）；B 只留 `arm64-v8a`。
+- 决定：待用户拍板，M2 保持 A。
+
+### Q27 quickjs-ng 未打包，YouTube 部分格式可能解析失败
+- 现状：yt-dlp 2026.12.6 的 YouTube 签名挑战需要外部 JS 运行时可执行文件（`quickjs` / `quickjs-ng` / `deno`）；pip 的 `quickjs` 包是 C 扩展绑定、不提供可执行文件，Chaquopy 的 PyPI 索引里也没有 `quickjs` / `quickjs-ng`，M2 未打包任何 JS 运行时。
+- 影响：YouTube 的部分格式可能解析失败或拿不到全部清晰度；其它站点不受影响。
+- 选项：A 接受限制（现状）；B 用 NDK 自建 quickjs-ng 可执行文件并打进 `lib/`（需 16 KB 对齐核验）；C 改用带内置 JS 引擎的提取器。
+- 决定：M2 取 A，按任务要求记为已知限制。
+
+### Q28 Media3 Transformer 合并与 HLS 转 MP4 未经真机验证
+- 现状：音视频分离格式用 `androidx.media3.transformer` 1.11.1 的 Composition 合并，HLS/TS 用单序列 transmux 转 MP4；CI 没有设备，未跑过真实流。
+- 影响：某类流若 Media3 处理不了，任务会落到「合并失败」错误态；按任务要求不临时去编 ffmpeg。
+- 选项：A 保持零 ffmpeg 并把失败记为已知限制（现状）；B 后续引入 ffmpeg（需 LGPL 合规与 16 KB 对齐核验）。
+- 决定：M2 取 A；验证步骤见 `docs/VERIFY-m2-video.md`。
+
+### Q29 yt-dlp extras 的取舍
+- 现状：只打包纯 Python 的 `certifi==2026.11.20`（MPL-2.0）；`brotli`、`pycryptodomex`、`mutagen`、`urllib3`、`requests`、`websockets`、`curl-cffi` 都没有打包。
+- 影响：缺 brotli → 部分站点的压缩响应回落 gzip/deflate；缺 pycryptodomex → AES 解密走 yt-dlp 的纯 Python 回退（只有 RSA 路径受影响，登录不在 M2 范围）；缺 mutagen → 不能写封面/元数据；缺 urllib3/requests → 只影响备用后端；缺 websockets → twitcasting 等个别站点不可用；缺 curl-cffi → 无法 impersonate，部分站点可能 403。体积上 `requirements-common.imy` 为 5,843,010 B（含 yt-dlp、yt-dlp-ejs、certifi）。
+- 选项：A 保持最小集合（现状）；B 按真机实测的失败站点逐个补。
+- 决定：M2 取 A；补包前先在真机复现缺失症状。
+
+### Q30 播放列表与合集只解析第一条
+- 现状：probe 固定 `noplaylist` + `playlistend=1`，`VideoInfo.playlistCount` 只用于提示。
+- 影响：合集链接只能下第一条，选集 UI 推迟。
+- 决定：M2 不做选集，记入推迟清单。
+
+### Q31 下载队列不持久化
+- 现状：`VideoDownloadManager` 的任务只在内存里；`install()` 扫描 `filesDir/video` 恢复「已完成」历史（最多 50 条），排队/暂停中的任务在进程被杀后不恢复。
+- 影响：杀进程会丢进行中的任务（已落盘分片还在，重新解析后下载会续传）。
+- 选项：A 保持现状；B 用 DataStore/Room 持久化队列（与 M1 起的替换计划合并）。
+- 决定：M2 取 A。
+
+### Q32 CI workflow 增加了 setup-python 3.13
+- 现状：`.github/workflows/build.yml` 在「安装 JDK 21」之后新增 `actions/setup-python@v5`（`python-version: "3.13"`），因为 Chaquopy 的 `buildPython("python3.13")` 要求构建机 Python 次版本一致。
+- 影响：该文件不在 M2 任务的「可改」清单内，属必要的最小增量；与并行分支合并时若也改了 workflow，需要保留这一步。
+- 决定：已执行，请 lead 在合并时确认。
+
+### Q33 yt-dlp-ejs 的许可是复合表达式
+- 现状：`yt_dlp_ejs-0.9.0.dist-info/METADATA` 的 `License-Expression` 为 `Unlicense AND MIT AND ISC`；包内 `dist-info/licenses/LICENSE`（1,212 B）只有 Unlicense 全文，MIT 与 ISC 的版权声明内嵌在 `yt_dlp_ejs/yt/solver/lib.min.js` 文件头（David Bonnet，MIT；KFlash and others，ISC）。
+- 影响：保留义务靠 APK 内随包文件满足；台账必须同时登记两处落点，只写 Unlicense 会漏掉 MIT/ISC 段。
+- 决定：已在 `THIRD_PARTY_NOTICES.md` §1 登记两处落点；后续升级 ejs 时重新核对文件头。

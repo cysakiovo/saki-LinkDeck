@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by saki-LinkDeck, 2026-12-08: 新增（M2 视频下载前台服务通知） -->
+<resources>
+    <string name="video_notification_channel">视频下载</string>
+    <string name="video_notification_title">正在下载视频</string>
+    <string name="video_notification_text">进行中的任务：%1$d</string>
+</resources>

@@ -8,8 +8,11 @@ M0 可量化基线，供后续里程碑（M1–M6）对比。采集日期：2026
 | --- | --- | --- | --- | --- | --- |
 | 阶段 1 单模块 | `164bdee6294e23dd1f6677b667d2541a1a7b7ed8` | 47985503365 | `out/phase1/saki-LinkDeck_v1.0.0_1-debug.apk` | 23,886,583 | 22.78 |
 | 阶段 2 模块化 | `b4a7db1378a8cad96223ec65a20baa704cfd5e0b` | 47989703383 | `out/phase2/saki-LinkDeck_v1.0.0_1-debug.apk` | 23,837,916 | 22.73 |
+| M2 视频下载 | `622aa59239ccc303589b400ef19cd08f0b151610` | 47998966511 | `out/m2/saki-LinkDeck_v1.0.0_1-debug.apk` | 52,527,098 | 50.09 |
 
 两阶段 applicationId、versionCode、versionName 相同，APK 文件名相同；`out/` 下按 `phase1/`、`phase2/` 分目录存放，避免覆盖。阶段 2 比阶段 1 小 48,667 B（-0.20%）。
+
+M2（视频下载）在阶段 2 基线上加入 Chaquopy + yt-dlp 内核：APK 52,527,098 B，比 M0 基线 23,837,916 B 大 28,689,182 B（+120.35%）。按 APK 条目压缩后大小拆分：classes*.dex 26,978,895 B；Chaquopy 资产（`assets/chaquopy/`，含 `requirements-common.imy` 5,843,010 B、`stdlib-common.imy` 4,334,436 B、两个 ABI 的 stdlib、`cacert.pem` 137,047 B）15,278,642 B；原生库（`lib/arm64-v8a/` 4,886,018 B + `lib/x86_64/` 5,105,731 B）9,991,749 B；其余 234,396 B。同一源码重复构建会有几百字节抖动（`requirements-common.imy` 内 .pyc 头部时间戳不同：run 47997243876 为 52,527,750 B，run 47998966511 为 52,527,098 B），本表记录 `out/m2/` 中实际保留的那一份。
 
 ## 2. 资产与原生库
 
@@ -47,6 +50,7 @@ M0 可量化基线，供后续里程碑（M1–M6）对比。采集日期：2026
 | --- | --- | --- |
 | 阶段 1 | 约 2 分 27 秒 | 18 个 task，单模块 |
 | 阶段 2 | 2 分 47 秒（job 全程 3 分 23 秒） | 12 个模块，run 47989703383 |
+| M2 | 1 分 05 秒（job 全程 1 分 53 秒） | Chaquopy pip 安装 + 2 个 ABI，run 47998966511；同分支前一轮 run 47997243876 为 3 分 23 秒 |
 
 构建命令固定为 `./gradlew :app:assembleDebug --no-daemon --console=plain`，debug 构建未开启混淆与资源压缩。
 

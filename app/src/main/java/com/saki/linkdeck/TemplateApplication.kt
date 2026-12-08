@@ -9,6 +9,13 @@ import androidx.lifecycle.ViewModelStoreOwner
 import com.saki.linkdeck.core.common.BackInvokedCompat
 import com.saki.linkdeck.core.common.templateApp
 import org.lsposed.hiddenapibypass.HiddenApiBypass
+import com.saki.linkdeck.core.common.video.VideoDownloadManager
+import com.saki.linkdeck.core.common.video.VideoEngineLocator
+import com.saki.linkdeck.video.ChaquopyVideoEngine
+import com.saki.linkdeck.video.Media3VideoMerger
+import com.saki.linkdeck.video.VideoFileOpenerImpl
+import com.saki.linkdeck.video.VideoPythonRuntime
+import com.saki.linkdeck.video.VideoServiceHostImpl
 
 class TemplateApplication : Application(), ViewModelStoreOwner {
 
@@ -20,6 +27,11 @@ class TemplateApplication : Application(), ViewModelStoreOwner {
     override fun onCreate() {
         super.onCreate()
         templateApp = this
+        VideoDownloadManager.install(this)
+        VideoEngineLocator.install(ChaquopyVideoEngine(this), Media3VideoMerger(this))
+        VideoEngineLocator.installServiceHost(VideoServiceHostImpl(this))
+        VideoEngineLocator.installFileOpener(VideoFileOpenerImpl())
+        VideoPythonRuntime.start(this)
 
         if (!isUserUnlocked()) {
             return

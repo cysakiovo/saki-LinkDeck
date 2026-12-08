@@ -7,6 +7,8 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.lsplugin.apksign)
     id("kotlin-parcelize")
+    // Modified by saki-LinkDeck, 2026-12-08: M2 视频内核（Chaquopy + yt-dlp）
+    id("com.chaquo.python")
 }
 
 val androidCompileSdkVersion = rootProject.extra["androidCompileSdkVersion"] as Int
@@ -24,6 +26,23 @@ apksign {
     storePasswordProperty = "KEYSTORE_PASSWORD"
     keyAliasProperty = "KEY_ALIAS"
     keyPasswordProperty = "KEY_PASSWORD"
+}
+
+// Modified by saki-LinkDeck, 2026-12-08: M2 视频内核（Chaquopy + yt-dlp）
+// 说明：插件只应用在 :app；Python 源码在 app/src/main/python/。
+// 只打包纯 Python 的 certifi（保证 yt-dlp 的 SSL 校验有可用 CA 包）。
+// brotli / pycryptodomex / mutagen / urllib3 / websockets / curl-cffi 不打包：
+// Must 站点不依赖它们，缺失影响与体积见 docs/OPEN_QUESTIONS.md。
+chaquopy {
+    defaultConfig {
+        version = "3.13"
+        buildPython("python3.13")
+        pip {
+            install("yt-dlp==2026.12.6")
+            install("yt-dlp-ejs==0.9.0")
+            install("certifi==2026.11.20")
+        }
+    }
 }
 
 android {
@@ -82,6 +101,13 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("boolean", "IS_PR_BUILD", isPrBuild.toString())
+
+        // Chaquopy 强制要求 abiFilters（Python 解释器是原生组件）。
+        // Python 3.13 只提供 arm64-v8a 与 x86_64（armeabi-v7a / x86 仅 Python 3.11 及更早提供），
+        // 因此这是不排除任何现行设备/模拟器的最大集合；是否只留 arm64-v8a 待用户拍板。
+        ndk {
+            abiFilters += listOf("arm64-v8a", "x86_64")
+        }
     }
 
     lint {
@@ -158,6 +184,9 @@ dependencies {
     implementation(libs.okhttp)
 
     implementation(libs.material.kolor)
+    // Modified by saki-LinkDeck, 2026-12-08: M2 视频合并（零 ffmpeg）
+    implementation(libs.androidx.media3.transformer)
+    implementation(libs.androidx.media3.exoplayer)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

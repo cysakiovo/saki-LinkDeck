@@ -34,6 +34,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.kotlinx.coroutines.core)
     implementation(project(":core:common"))
     implementation(platform(libs.okhttp.bom))
     implementation(libs.okhttp)

@@ -15,6 +15,8 @@ dependencyResolutionManagement {
         google()
         mavenCentral()
         maven("https://jitpack.io")
+        // Modified by saki-LinkDeck, 2026-12-08: Chaquopy 的 Python 包仓库（M2 视频内核）
+        maven("https://chaquo.com/pypi-13.1/")
     }
 }
 

@@ -46,6 +46,13 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      # Modified by saki-LinkDeck, 2026-12-08: Chaquopy 的 buildPython("python3.13") 要求与本机 Python 次版本一致
+      - name: 安装 Python 3.13（Chaquopy buildPython）
+        if: steps.probe.outputs.has_project == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
       - name: 定位预装 Android SDK 的 sdkmanager
         if: steps.probe.outputs.has_project == 'true'
         run: |

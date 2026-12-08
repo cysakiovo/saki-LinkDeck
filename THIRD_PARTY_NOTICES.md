@@ -22,6 +22,14 @@
 | ImageToolbox lib/cropper（34 个 .kt，裁剪组件，vendored 到 feature/photo 的 com.saki.linkdeck.photo.crop） | 取用快照 commit 665b25bf7801cca57291e3be2ff9dcf7d3c6ceaf（2026-12-08） | Apache-2.0 | 原 19 行 Apache 文件头原样保留，每文件追加一行 Modified by saki-LinkDeck, 2026-12-08 修改声明；许可全文 third_party/licenses/Apache-2.0.txt（sha256 c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4）；逐文件登记见 docs/PROVENANCE.md | https://github.com/T8RIN/ImageToolbox |
 | ImageToolbox lib/gesture（3 个 .kt，手势检测，vendored 到 feature/photo 的 com.saki.linkdeck.photo.gesture） | 同上 | Apache-2.0 | 同上 | 同上 |
 | androidx.exifinterface（EXIF 读写） | 1.4.2 | Apache-2.0 | 仅作为 Gradle 依赖解析，不随源码分发；许可全文见 https://github.com/androidx/androidx/blob/androidx-main/LICENSE.txt | https://dl.google.com/dl/android/maven2/androidx/exifinterface/exifinterface/1.4.2/exifinterface-1.4.2.aar |
+| Chaquopy（Gradle 插件 + Android 运行时） | 17.2.0 | MIT | 上游 `LICENSE.txt` 全文见 `docs/licenses/chaquopy-17.2.0-MIT.txt`；APK 内未随附许可文本 | https://github.com/chaquo/chaquopy |
+| Python（CPython 解释器与标准库，由 Chaquopy 构建） | 3.13 | PSF-2.0 | 上游 `LICENSE` 全文见 `docs/licenses/python-3.13-PSF-2.0.txt`；`stdlib-*.imy` 内只有 `.pyc`，未随附许可文本 | https://www.python.org/ |
+| yt-dlp | 2026.12.6 | Unlicense | 无保留义务；许可文本随 APK：`assets/chaquopy/requirements-common.imy` 内 `yt_dlp-2026.12.6.dist-info/licenses/LICENSE` | https://github.com/yt-dlp/yt-dlp |
+| yt-dlp-ejs | 0.9.0 | Unlicense AND MIT AND ISC | 许可文本随 APK：`requirements-common.imy` 内 `yt_dlp_ejs-0.9.0.dist-info/licenses/LICENSE`（Unlicense 全文）与 `yt_dlp_ejs/yt/solver/lib.min.js` 文件头（MIT：Copyright (c) 2015, David Bonnet；ISC：Copyright (c) 2019 and later, KFlash and others） | https://github.com/yt-dlp/ejs |
+| certifi | 2026.11.20 | MPL-2.0 | 许可文本随 APK：`requirements-common.imy` 内 `certifi-2026.11.20.dist-info/licenses/LICENSE`；未修改上游文件 | https://github.com/certifi/python-certifi |
+| setuptools（Chaquopy bootstrap 内） | 68.2.2 | MIT | 许可文本随 APK：`assets/chaquopy/bootstrap.imy` 内 `setuptools-68.2.2.dist-info/LICENSE` | https://github.com/pypa/setuptools |
+| pyelftools（Chaquopy bootstrap 内，`java/_vendor`） | 0.26 | Public domain | `METADATA` 声明 `License: Public domain`，无保留义务；`LICENSE.txt` 随 `bootstrap.imy` | https://github.com/eliben/pyelftools |
+| Media3（transformer / exoplayer / common） | 1.11.1 | Apache-2.0 | AAR 与 APK 内均未随附许可文本，全文见 `docs/licenses/media3-1.11.1-Apache-2.0.txt` | https://github.com/androidx/media |
 
 说明：上表各组件的许可文本随其 Maven 产物（AAR/JAR 元数据与 LICENSE 文件）分发；本文件只做汇总与登记，不替代各组件的许可全文。
 
@@ -36,7 +44,6 @@
 | Real-ESRGAN-ncnn-vulkan | MIT | 超分封装 |
 | ONNX Runtime | MIT | 须保留 LICENSE 与仓库根 `ThirdPartyNotices.txt`（>100 KB，M1 引入时逐条核对） |
 | Coil | Apache-2.0 | 图片加载 |
-| Media3 ExoPlayer | Apache-2.0 | 播放 |
 | ZXing | Apache-2.0 | 同一 LICENSE 尾部附 jai-imageio 段，必须整份保留 |
 | haze | Apache-2.0 | 模糊背景 |
 | AndroidLiquidGlass | Apache-2.0 | 本项目已在 `liquid/*` 文件头标注片段来源 |

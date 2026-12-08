@@ -4,6 +4,8 @@ plugins {
     alias(libs.plugins.agp.library) apply false
     alias(libs.plugins.kotlin) apply false
     alias(libs.plugins.compose.compiler) apply false
+    // Modified by saki-LinkDeck, 2026-12-08: M2 视频内核（Chaquopy + yt-dlp）
+    id("com.chaquo.python") version "17.2.0" apply false
 }
 
 extra["androidMinSdkVersion"] = 31
