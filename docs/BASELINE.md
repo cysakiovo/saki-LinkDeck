@@ -1,0 +1,67 @@
+# 基线（BASELINE）
+
+M0 可量化基线，供后续里程碑（M1–M6）对比。采集日期：2026-12-08。
+
+## 1. Debug APK 体积
+
+| 阶段 | commit | CI run | APK 路径 | 字节数 | MiB |
+| --- | --- | --- | --- | --- | --- |
+| 阶段 1 单模块 | `164bdee6294e23dd1f6677b667d2541a1a7b7ed8` | 47985503365 | `out/phase1/saki-LinkDeck_v1.0.0_1-debug.apk` | 23,886,583 | 22.78 |
+| 阶段 2 模块化 | `b4a7db1378a8cad96223ec65a20baa704cfd5e0b` | 47989703383 | `out/phase2/saki-LinkDeck_v1.0.0_1-debug.apk` | 23,837,916 | 22.73 |
+
+两阶段 applicationId、versionCode、versionName 相同，APK 文件名相同；`out/` 下按 `phase1/`、`phase2/` 分目录存放，避免覆盖。阶段 2 比阶段 1 小 48,667 B（-0.20%）。
+
+## 2. 资产与原生库
+
+| 项 | 数值 | 说明 |
+| --- | --- | --- |
+| 源码 assets | 10 个文件 / 58,270 B | `core/ui/src/main/assets/webview/`（markdown 模板、样式、脚本） |
+| APK 内 assets/ | 11 条 / 压缩 64,887 B / 未压缩 182,815 B | `webview/` 10 个文件（压缩 15,918 B）+ `PublicSuffixDatabase.list`（webkit 自带，压缩 48,969 B）；两阶段相同 |
+| APK 内 lib/ | 0 条 | 当前无原生库；`packaging.excludes` 已排除 `lib/*/libandroidx.graphics.path.so` |
+| APK 内 classes*.dex | 阶段 1：16 条 / 压缩 23,661,418 B；阶段 2：19 条 / 压缩 23,612,442 B | 拆模块后各模块独立 dex，条目增加、总量略降 |
+| APK 条目总数 | 阶段 1：157；阶段 2：160 | 压缩后合计：阶段 1 23,856,828 B；阶段 2 23,807,852 B |
+
+## 3. 源码规模
+
+只统计 `src/`（含 test 与 androidTest）下的 `.kt`。
+
+| 模块 | 文件数 | 行数 |
+| --- | --- | --- |
+| `:app` | 4 | 560 |
+| `:core:common` | 9 | 426 |
+| `:core:network` | 4 | 102 |
+| `:core:data` | 3 | 149 |
+| `:core:theme` | 3 | 84 |
+| `:core:ui` | 66 | 7,530 |
+| `:feature:me` | 19 | 3,855 |
+| `:feature:video` | 2 | 34 |
+| `:feature:files` | 2 | 34 |
+| `:feature:live` | 2 | 34 |
+| `:feature:tools` | 2 | 34 |
+| `:feature:photo` | 2 | 34 |
+| 合计 | 118 | 12,876 |
+
+## 4. 构建耗时（GitHub Actions）
+
+| 阶段 | 构建步骤耗时 | 备注 |
+| --- | --- | --- |
+| 阶段 1 | 约 2 分 27 秒 | 18 个 task，单模块 |
+| 阶段 2 | 2 分 47 秒（job 全程 3 分 23 秒） | 12 个模块，run 47989703383 |
+
+构建命令固定为 `./gradlew :app:assembleDebug --no-daemon --console=plain`，debug 构建未开启混淆与资源压缩。
+
+## 5. 真机性能（待填）
+
+需要真机或模拟器采集，M0 未采集。下表为表头，数值留空待补。
+
+| 指标 | 设备 | 数值 | 采集方式 |
+| --- | --- | --- | --- |
+| 冷启动耗时（首帧） | | | `adb shell am start -W` |
+| 首屏帧耗时 P50 / P95 | | | `adb shell dumpsys gfxinfo` |
+| 底栏切换帧耗时 P50 / P95 | | | `adb shell dumpsys gfxinfo` |
+| 应用内存占用（PSS） | | | `adb shell dumpsys meminfo` |
+
+## 6. 对比口径
+
+- 后续里程碑沿用同一 runner、同一构建命令、debug 变体；release 变体（混淆 + 资源压缩）体积另行记录。
+- 体积与行数用仓库内脚本复算：`find app core feature -name '*.kt' -exec cat {} + | wc -l`（文件数用 `find ... | wc -l`）。
