@@ -73,3 +73,11 @@ M2（视频下载）在阶段 2 基线上加入 Chaquopy + yt-dlp 内核：APK 5
 
 - 后续里程碑沿用同一 runner、同一构建命令、debug 变体；release 变体（混淆 + 资源压缩）体积另行记录。
 - 体积与行数用仓库内脚本复算：`find app core feature -name '*.kt' -exec cat {} + | wc -l`（文件数用 `find ... | wc -l`）。
+
+## 7. M5 修图 Slice 3（m5-photo3 分支，2026-12-08）
+| 阶段 | commit | CI run | APK 路径 | 字节数 | MiB |
+| --- | --- | --- | --- | --- | --- |
+| M5 修图 Slice 3（Must 12 + B04 + 单测） | `027d5e011728bc2b54e4e0f174457f51e8af5b91` | 48021178913 | `out/m5-photo3-slice1/saki-LinkDeck_v1.0.0_1-debug.apk` | 61,195,169 | 58.36 |
+- 相对本分支基线 `37b4f16f44465528480c1e4aa321e7155d0f42ea`（run 48012490039，61,153,357 字节）：+41,812 字节（+0.07%）。
+- 相对任务书口径（origin/integration/v1.0.0 最新一次成功 Build APK，run 48015008301 / `653df86`，61,368,835 字节）：−173,666 字节（−0.28%）。
+- 两份 APK 均由 artifact 下载解压后直接 `stat` 量得，未做二次处理；口径同 §6（同一 runner、同一构建命令、debug 变体）。
