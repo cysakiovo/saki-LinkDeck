@@ -13,6 +13,7 @@ import com.saki.linkdeck.feature.photo.ops.FormatEncoder
 import com.saki.linkdeck.feature.photo.ops.OutputFormat
 import com.saki.linkdeck.feature.photo.save.MediaSaver
 import com.saki.linkdeck.feature.photo.session.PhotoOp
+import com.saki.linkdeck.feature.photo.session.Pipeline
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -60,7 +61,7 @@ object ExportPipeline {
         )
         try {
             onProgress(0.15f, "处理")
-            val result = BitmapOps.applyAll(decoded.bitmap, request.ops, { p ->
+            val result = BitmapOps.applyAll(decoded.bitmap, Pipeline.renderable(request.ops), { p ->
                 onProgress(0.15f + p * 0.45f, "处理")
             })
             val width = result.width

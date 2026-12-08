@@ -29,10 +29,15 @@ object BitmapOps {
             is PhotoOp.Rotate -> rotate(source, op.degrees, onProgress)
             is PhotoOp.Flip -> flip(source, op.horizontal, op.vertical, onProgress)
             is PhotoOp.Resize -> resize(source, op.width, op.height, onProgress)
+            is PhotoOp.Tone -> ToneRenderer.render(source, ToneProgram.compile(listOf(op)), onProgress)
+            is PhotoOp.Markup -> MarkupRenderer.render(source, op.layer, onProgress)
+            is PhotoOp.EditTone, is PhotoOp.RemoveStep, is PhotoOp.MoveStep -> source
         }
 
     /**
      * 按日志顺序重放全部 op。
+     *
+     * 相邻的调色步合并成一次全图遍历（见 [ToneProgram]），被关掉的调色步直接跳过。
      *
      * @param recycleSource 为 true 时，若结果不是 [source] 本身则回收 source（仅导出管线用）。
      */
@@ -42,11 +47,20 @@ object BitmapOps {
         onProgress: (Float) -> Unit = {},
         recycleSource: Boolean = false
     ): Bitmap {
+        val batches = batch(ops)
         var current = source
         var owned = false
-        val total = ops.size.coerceAtLeast(1)
-        ops.forEachIndexed { index, op ->
-            val next = apply(current, op) { step -> onProgress((index + step) / total) }
+        val total = batches.size.coerceAtLeast(1)
+        batches.forEachIndexed { index, item ->
+            val next = when (item) {
+                is Batch.Single -> apply(current, item.op) { step ->
+                    onProgress((index + step) / total)
+                }
+                is Batch.ToneChain -> ToneRenderer.render(
+                    current,
+                    ToneProgram.compile(item.steps)
+                ) { step -> onProgress((index + step) / total) }
+            }
             val replaced = next !== current
             if (owned && replaced) current.recycle()
             if (replaced) owned = true
@@ -56,6 +70,29 @@ object BitmapOps {
         onProgress(1f)
         if (recycleSource && current !== source) source.recycle()
         return current
+    }
+
+    private sealed interface Batch {
+        class Single(val op: PhotoOp) : Batch
+        class ToneChain(val steps: List<PhotoOp.Tone>) : Batch
+    }
+
+    private fun batch(ops: List<PhotoOp>): List<Batch> {
+        val out = ArrayList<Batch>()
+        var chain = ArrayList<PhotoOp.Tone>()
+        for (op in ops) {
+            if (op is PhotoOp.Tone) {
+                if (op.enabled) chain.add(op)
+                continue
+            }
+            if (chain.isNotEmpty()) {
+                out.add(Batch.ToneChain(chain))
+                chain = ArrayList()
+            }
+            out.add(Batch.Single(op))
+        }
+        if (chain.isNotEmpty()) out.add(Batch.ToneChain(chain))
+        return out
     }
 
     suspend fun crop(source: Bitmap, rect: NormalizedRect, onProgress: (Float) -> Unit = {}): Bitmap {

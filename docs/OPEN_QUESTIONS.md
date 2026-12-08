@@ -307,3 +307,15 @@
 - 现状：.github/workflows/build.yml 只执行 :app:assembleDebug，不执行任何 test 任务；M3 的 15 个测试类 / 68 个用例由本机 kotlinc + JUnitCore 验证通过。
 - 影响：后续改动可能让单测编译或断言失效而不被 CI 发现。
 - 选项：A 后续里程碑给 CI 加 test 任务（需 lead 决定是否改 workflow）；B 保持现状，测试仅作本机自证。
+### Q64 标记层恒排在渲染链最后，几何操作不作用于标记
+- 现状：Pipeline.steps 把标记层拼到 base 之后，保证调色不改标记颜色；代价是标记之后的裁剪 / 旋转 / 翻转 / 调整尺寸不会变换已画的标记。PhotoViewModel.applyOp 目前在已有标记层时拒绝新的几何操作并提示。
+- 选项：A 保持拒绝（当前，输出不会错，但用户必须先删标记）；B 给 MarkupGeometry 加随几何变换的坐标映射，让标记跟着裁剪 / 旋转；C 把标记改为按顺序渲染（调色会作用到标记像素上）。
+- 影响：B 最符合直觉，但要重写归一化坐标的变换（含旋转后的矩形 / 箭头朝向）；C 会让黑白滤镜把红色标记也变灰。
+### Q65 调色 / 滤镜与标记层没有自动化测试
+- 现状：ToneProgram、ColorMatrixMath、Lut3D、LutFilters、Pipeline、MarkupGeometry 都是纯 Kotlin，但 CI 不跑单测（见 Q24），本片只由 CI 编译覆盖；本机禁止跑 Gradle，无法自证。
+- 选项：A 由 lead 在 workflow 加 :feature:photo:testDebugUnitTest 后补断言；B 等 M6 统一补测试任务。
+- 影响：矩阵 / LUT 的数值正确性、色温方向、强度混合、标记归一化坐标都只有真机目视验证。
+### Q66 「应用到全部」把标记层套到长宽比不同的图片上会变形
+- 现状：标记坐标按宽高分别归一化，线宽按 min(w, h) 缩放；批量套到长宽比不同的图片时，圆 / 箭头 / 文字会按比例拉伸，位置相对不变。
+- 选项：A 保持（与主流修图 App 的批量行为一致）；B 批量时只应用调色链，跳过标记层；C 用等比缩放 + 居中映射。
+- 影响：A 零改动；B 需要在 applyToAll 里过滤 Markup 步骤；C 需要在 MarkupGeometry 增加目标尺寸参数。

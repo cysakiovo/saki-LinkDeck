@@ -6,14 +6,19 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
@@ -48,7 +54,7 @@ import com.saki.linkdeck.photo.crop.settings.CropDefaults
 import com.saki.linkdeck.photo.crop.settings.CropOutlineProperty
 import com.saki.linkdeck.photo.crop.settings.CropType
 
-private enum class EditorPanel { Crop, Transform, Resize, Format, Exif }
+private enum class EditorPanel { Crop, Transform, Resize, Tone, Markup, Format, Exif }
 
 /** 修图编辑器入口：选图 -> 预览 -> 工具 -> 导出。 */
 @Composable
@@ -57,6 +63,8 @@ fun PhotoEditor(bottomInnerPadding: Dp, modifier: Modifier = Modifier) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var panel by remember { mutableStateOf<EditorPanel?>(null) }
+    val markupTool = remember { MarkupToolState() }
+    val draft = remember { MarkupDraft() }
 
     val pickLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickMultipleVisualMedia()
@@ -156,17 +164,73 @@ fun PhotoEditor(bottomInnerPadding: Dp, modifier: Modifier = Modifier) {
             )
         }
 
-        Box(
+        BoxWithConstraints(
             modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 8.dp),
             contentAlignment = Alignment.Center
         ) {
             if (result != null) {
-                Image(
-                    bitmap = result,
-                    contentDescription = null,
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                val ratio = result.width.toFloat() / result.height.toFloat().coerceAtLeast(1f)
+                val boxW = maxWidth
+                val boxH = maxHeight
+                val imageW: Dp
+                val imageH: Dp
+                if (boxW / ratio <= boxH) {
+                    imageW = boxW
+                    imageH = boxW / ratio
+                } else {
+                    imageH = boxH
+                    imageW = boxH * ratio
+                }
+                val markupActive = panel == EditorPanel.Markup &&
+                    markupTool.tool != MarkupTool.Browse && !state.busy
+                Box(modifier = Modifier.size(imageW, imageH)) {
+                    Image(
+                        bitmap = result,
+                        contentDescription = null,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                    if (panel == EditorPanel.Markup) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .pointerInput(markupActive, markupTool.tool) {
+                                    if (!markupActive) return@pointerInput
+                                    fun commit() {
+                                        val layer = buildMarkupLayer(
+                                            markupTool,
+                                            draft,
+                                            size.width.toFloat(),
+                                            size.height.toFloat()
+                                        )
+                                        draft.end()
+                                        if (layer != null) viewModel.addMarkup(context, layer)
+                                    }
+                                    if (markupTool.tool == MarkupTool.Text) {
+                                        detectTapGestures { offset ->
+                                            draft.begin(offset)
+                                            commit()
+                                        }
+                                    } else {
+                                        detectDragGestures(
+                                            onDragStart = { offset -> draft.begin(offset) },
+                                            onDrag = { change, _ ->
+                                                draft.extend(change.position)
+                                            },
+                                            onDragEnd = { commit() },
+                                            onDragCancel = { draft.end() }
+                                        )
+                                    }
+                                }
+                        ) {
+                            MarkupOverlay(
+                                tool = markupTool,
+                                draft = draft,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
+                    }
+                }
             } else {
                 Text("点「选图」添加照片", style = MaterialTheme.typography.bodyMedium)
             }
@@ -216,6 +280,20 @@ fun PhotoEditor(bottomInnerPadding: Dp, modifier: Modifier = Modifier) {
                 panel = if (panel == EditorPanel.Exif) null else EditorPanel.Exif
             }
         }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            PhotoChip(text = "调色滤镜", selected = panel == EditorPanel.Tone) {
+                panel = if (panel == EditorPanel.Tone) null else EditorPanel.Tone
+            }
+            PhotoChip(text = "标记", selected = panel == EditorPanel.Markup) {
+                panel = if (panel == EditorPanel.Markup) null else EditorPanel.Markup
+            }
+            if (state.queue.size > 1) {
+                PhotoChip(text = "应用到全部") { viewModel.applyToAll(context) }
+            }
+        }
 
         val currentPanel = panel
         if (currentPanel != null && currentPanel != EditorPanel.Crop) {
@@ -256,6 +334,27 @@ fun PhotoEditor(bottomInnerPadding: Dp, modifier: Modifier = Modifier) {
                         onOverride = { tag, value -> viewModel.setExifOverride(tag, value) },
                         onRemove = { tag -> viewModel.markExifRemoved(tag) },
                         onRestore = { tag -> viewModel.restoreExif(tag) }
+                    )
+                }
+                if (currentPanel == EditorPanel.Tone) {
+                    TonePanel(
+                        steps = state.toneSteps,
+                        busy = state.busy,
+                        onAdd = { spec -> viewModel.addTone(context, spec) },
+                        onUpdate = { id, spec, enabled ->
+                            viewModel.updateTone(context, id, spec, enabled)
+                        },
+                        onRemove = { id -> viewModel.removeStep(context, id) },
+                        onMove = { id, delta -> viewModel.moveStep(context, id, delta) }
+                    )
+                }
+                if (currentPanel == EditorPanel.Markup) {
+                    MarkupPanel(
+                        tool = markupTool,
+                        layers = state.markups,
+                        busy = state.busy,
+                        onRemove = { id -> viewModel.removeStep(context, id) },
+                        onMove = { id, delta -> viewModel.moveStep(context, id, delta) }
                     )
                 }
             }

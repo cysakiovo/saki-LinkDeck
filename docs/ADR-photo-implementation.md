@@ -120,3 +120,26 @@
 
 - Slice 2（调色 / 滤镜 / 标记层）只需新增 `PhotoOp` 子类并在 `BitmapOps` 补算子；日志、重放、导出、撤销重做不需要改。
 - Must 12（设为 App 背景）需要一个「把导出结果交给 M1 背景层」的出口，建议复用 `ExportResult.file` + `MediaSaver`。
+
+## 12. Slice 2：调色 / 滤镜链与标记层（2026-12-08）
+
+### 12.1 操作类型与重放
+- 新增 PhotoOp.Tone(id, spec, enabled)、PhotoOp.EditTone(id, spec?, enabled?)、PhotoOp.RemoveStep(id)、PhotoOp.MoveStep(id, delta)、PhotoOp.Markup(id, layer)。编辑类操作不参与渲染，由 Pipeline 折叠成有效的 Tone / Markup 序列。
+- Pipeline.steps 把几何 + 调色放进 base、标记层单独收集后拼到末尾（标记永远画在调色之后，调色不会改变标记颜色）；renderable 再滤掉被禁用的调色步。
+- 连续拖动同一个调色步时 PhotoViewModel.updateTone 用 OpLog.replaceLast 合并历史，避免撤销栈被滑杆刷爆；仍走 applied / undone 双栈重放，不做全量位图快照。
+
+### 12.2 调色与滤镜（Must 7）
+- ToneSpec.Adjust 7 项：亮度 / 对比度 / 饱和度 / 色相 / 曝光 / 色温 / 色调，全部自写 4x5 ColorMatrix（ColorMatrixMath）。
+- FilterPreset 18 个预设：16 个矩阵（黑白 / 复古 / 冷调 / 暖调 / 鲜艳 / 柔和 / 胶片 / 反差 / 褪色 / 负片 / 怀旧 / 日落 / 森林 / 夜拍 / 泛黄 / 青橙）+ 2 个 3D LUT（交叉冲印 / 双色调，Lut3D + LutFilters，纯 Kotlin 生成，无任何外部 LUT 资产）；每个预设带 intensity。
+- ToneProgram.compile 把相邻矩阵步合并成一次遍历，LUT 步按 intensity 混入；ToneRenderer 逐行 getPixels / setPixels（ROWS_PER_CHUNK = 32），可取消、带进度。
+- 预览走 PreviewEngine（分块重放，最多 2 个检查点位图，且只在可用堆 >= 2 倍位图字节时存检查点）；导出走 ExportPipeline 全分辨率重放，受 MemoryBudget 约束。
+- 批量：PhotoViewModel.applyToAll 把当前日志（含调色链与标记层）套到队列里全部选中图片并逐张导出，进度前缀「第 i/n 张 」。
+
+### 12.3 标记层（Must 8）
+- MarkupLayer 几何用归一化坐标（MarkupGeometry），预览用 MarkupOverlay 叠加，导出由 MarkupRenderer 按全分辨率重绘；线宽 = stroke * min(w, h)，马赛克块 = 短边 * strength / 8。
+- 工具：涂鸦（粗细 / 颜色 / 不透明度）、文字（Typeface.create(family, bold)，只用系统字体）、形状（直线 / 矩形 / 圆 / 箭头，可填充）、马赛克（像素化 / 模糊，强度可调）。
+- 标记层恒排在渲染链最后，因此几何操作不会作用于已画的标记；PhotoViewModel.applyOp 在已有标记层时拒绝新的裁剪 / 旋转 / 翻转 / 调整尺寸并给出提示（见 Q26）。
+
+### 12.4 接线
+- ui/PhotoEditor.kt：新增「调色滤镜」「标记」两个 chip 与对应面板；预览区改为 BoxWithConstraints 计算图片实际显示尺寸，标记面板打开时在其上叠加手势层（detectDragGestures / detectTapGestures）与 MarkupOverlay。
+- 未新增任何依赖、字体、图片或模型资产。

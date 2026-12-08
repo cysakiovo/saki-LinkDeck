@@ -21,11 +21,14 @@ import com.saki.linkdeck.feature.photo.exif.ExifTools
 import com.saki.linkdeck.feature.photo.export.ExportPipeline
 import com.saki.linkdeck.feature.photo.export.ExportRequest
 import com.saki.linkdeck.feature.photo.export.ExportResult
-import com.saki.linkdeck.feature.photo.ops.BitmapOps
 import com.saki.linkdeck.feature.photo.ops.OutputFormat
+import com.saki.linkdeck.feature.photo.ops.PreviewEngine
 import com.saki.linkdeck.feature.photo.save.MediaSaver
+import com.saki.linkdeck.feature.photo.session.MarkupLayer
 import com.saki.linkdeck.feature.photo.session.OpLog
 import com.saki.linkdeck.feature.photo.session.PhotoOp
+import com.saki.linkdeck.feature.photo.session.Pipeline
+import com.saki.linkdeck.feature.photo.session.ToneSpec
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -49,6 +52,8 @@ data class PhotoUiState(
     val downsampled: Boolean = false,
     val result: ImageBitmap? = null,
     val ops: List<PhotoOp> = emptyList(),
+    val toneSteps: List<PhotoOp.Tone> = emptyList(),
+    val markups: List<PhotoOp.Markup> = emptyList(),
     val canUndo: Boolean = false,
     val canRedo: Boolean = false,
     val exif: List<ExifEntry> = emptyList(),
@@ -78,6 +83,8 @@ class PhotoViewModel : ViewModel() {
     val uiState: StateFlow<PhotoUiState> = _uiState.asStateFlow()
 
     private val log = OpLog()
+    private val engine = PreviewEngine()
+    private var nextId = 1L
     private var sourceBitmap: Bitmap? = null
     private var job: Job? = null
     private var generation = 0
@@ -107,6 +114,8 @@ class PhotoViewModel : ViewModel() {
             val gps = withContext(Dispatchers.IO) { ExifTools.hasGps(app, uri) }
             sourceBitmap = decoded.bitmap
             log.clear()
+            engine.invalidate()
+            nextId = 1L
             val note = when {
                 decoded.downsampled && MemoryBudget.isLowRamDevice(app) -> "低内存设备：已降采样预览"
                 decoded.downsampled -> "大图：预览已降采样，导出仍按原图分辨率"
@@ -120,6 +129,8 @@ class PhotoViewModel : ViewModel() {
                 downsampled = decoded.downsampled,
                 result = decoded.bitmap.asImageBitmap(),
                 ops = emptyList(),
+                toneSteps = emptyList(),
+                markups = emptyList(),
                 canUndo = false,
                 canRedo = false,
                 exif = exif,
@@ -137,6 +148,16 @@ class PhotoViewModel : ViewModel() {
 
     fun applyOp(context: Context, op: PhotoOp) {
         val source = sourceBitmap ?: return
+        // 标记层恒排在渲染链最后（见 Pipeline.steps），几何操作不会作用于已画的标记。
+        // 为避免导出时标记错位，已有标记层时拒绝新的几何操作。
+        val geometry = op is PhotoOp.Crop || op is PhotoOp.Rotate ||
+            op is PhotoOp.Flip || op is PhotoOp.Resize
+        if (geometry && log.ops.any { it is PhotoOp.Markup }) {
+            _uiState.value = _uiState.value.copy(
+                message = "已有标记层：请先撤销或删除标记，再做裁剪 / 旋转 / 调整尺寸"
+            )
+            return
+        }
         launchBusy {
             log.apply(op)
             rebuild(source)
@@ -170,13 +191,73 @@ class PhotoViewModel : ViewModel() {
         }
     }
 
+    // ---------- 调色 / 滤镜链 ----------
+
+    fun addTone(context: Context, spec: ToneSpec) {
+        val source = sourceBitmap ?: return
+        launchBusy {
+            log.apply(PhotoOp.Tone(nextId++, spec))
+            rebuild(source)
+        }
+    }
+
+    fun updateTone(context: Context, id: Long, spec: ToneSpec? = null, enabled: Boolean? = null) {
+        val source = sourceBitmap ?: return
+        if (Pipeline.toneSteps(log.ops).none { it.id == id }) return
+        launchBusy {
+            val op = PhotoOp.EditTone(id, spec, enabled)
+            val last = log.ops.lastOrNull()
+            if (last is PhotoOp.EditTone && last.id == id) {
+                log.replaceLast(op)
+            } else {
+                log.apply(op)
+            }
+            rebuild(source)
+        }
+    }
+
+    fun removeStep(context: Context, id: Long) {
+        val source = sourceBitmap ?: return
+        launchBusy {
+            log.apply(PhotoOp.RemoveStep(id))
+            rebuild(source)
+        }
+    }
+
+    fun moveStep(context: Context, id: Long, delta: Int) {
+        val source = sourceBitmap ?: return
+        launchBusy {
+            log.apply(PhotoOp.MoveStep(id, delta))
+            rebuild(source)
+        }
+    }
+
+    // ---------- 标记层 ----------
+
+    fun addMarkup(context: Context, layer: MarkupLayer) {
+        val source = sourceBitmap ?: return
+        launchBusy {
+            log.apply(PhotoOp.Markup(nextId++, layer))
+            rebuild(source)
+        }
+    }
+
     private suspend fun rebuild(source: Bitmap) {
         val ops = log.ops
-        val out = if (ops.isEmpty()) source else withContext(Dispatchers.Default) { BitmapOps.applyAll(source, ops) }
+        val steps = Pipeline.renderable(ops)
+        val out = if (steps.isEmpty()) {
+            source
+        } else {
+            withContext(Dispatchers.Default) {
+                engine.render(source, steps) { value -> progress(value, "渲染预览") }
+            }
+        }
         _uiState.value = _uiState.value.copy(
             result = out.asImageBitmap(),
             resultSize = ImageSize(out.width, out.height),
             ops = ops,
+            toneSteps = Pipeline.toneSteps(ops),
+            markups = Pipeline.markupLayers(ops),
             canUndo = log.canUndo,
             canRedo = log.canRedo
         )
@@ -280,9 +361,13 @@ class PhotoViewModel : ViewModel() {
         }
     }
 
-    private suspend fun export(context: Context, request: ExportRequest): ExportResult =
+    private suspend fun export(
+        context: Context,
+        request: ExportRequest,
+        prefix: String = ""
+    ): ExportResult =
         withContext(Dispatchers.IO) {
-            ExportPipeline.export(context, request) { value, label -> progress(value, label) }
+            ExportPipeline.export(context, request) { value, label -> progress(value, prefix + label) }
         }
 
     private fun buildRequest(context: Context, uri: Uri): ExportRequest {
@@ -299,6 +384,34 @@ class PhotoViewModel : ViewModel() {
             exifOverrides = overrides,
             baseName = baseName(context, uri)
         )
+    }
+
+    /** 批量：把当前操作日志（滤镜链 + 标记层）应用到队列里的全部选中图片，逐张导出到相册。 */
+    fun applyToAll(context: Context) {
+        val queue = _uiState.value.queue
+        if (queue.isEmpty() || log.ops.isEmpty()) return
+        val app = context.applicationContext
+        launchBusy {
+            var ok = 0
+            var failed = 0
+            queue.forEachIndexed { index, uri ->
+                val request = buildRequest(app, uri)
+                val result = export(app, request, "第 " + (index + 1) + "/" + queue.size + " 张 ")
+                val name = MediaSaver.defaultName(
+                    request.baseName + "_" + (index + 1),
+                    request.format.extension
+                )
+                val saved = withContext(Dispatchers.IO) {
+                    val savedUri = MediaSaver.saveToGallery(app, result.file, name, request.format.mimeType)
+                    result.file.delete()
+                    savedUri
+                }
+                if (saved != null) ok++ else failed++
+            }
+            _uiState.value = _uiState.value.copy(
+                message = "批量完成：成功 " + ok + " 张，失败 " + failed + " 张"
+            )
+        }
     }
 
     // ---------- 杂项 ----------
