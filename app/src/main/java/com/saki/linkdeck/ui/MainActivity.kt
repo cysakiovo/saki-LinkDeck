@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import com.saki.linkdeck.core.theme.BackgroundHost
 import com.saki.linkdeck.core.theme.GlassLevelResolver
 import com.saki.linkdeck.core.theme.LinkDeckThemeProvider
+import com.saki.linkdeck.core.theme.ThemeState
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -115,7 +116,7 @@ class MainActivity : ComponentActivity() {
             val viewModel = viewModel<MainActivityViewModel>()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
             val selectedMainPage by viewModel.selectedMainPage.collectAsStateWithLifecycle()
-            val themeState by ThemeModule.repository.state.collectAsStateWithLifecycle()
+            val themeState by ThemeModule.repository.state.collectAsStateWithLifecycle(initialValue = ThemeState())
             val bgPalette by ThemeModule.palette.collectAsStateWithLifecycle()
             val deviceCapability by ThemeModule.capability.collectAsStateWithLifecycle()
             val glassParams = remember(themeState.glass, deviceCapability) {
