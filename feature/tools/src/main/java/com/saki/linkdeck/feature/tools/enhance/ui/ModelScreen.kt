@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.saki.linkdeck.feature.tools.LocalToolsBottomPadding
 import com.saki.linkdeck.feature.tools.ToolsRefresh
+import com.saki.linkdeck.feature.tools.enhance.DownloadProgress
 import com.saki.linkdeck.feature.tools.enhance.ModelCatalog
 import com.saki.linkdeck.feature.tools.enhance.ModelDownloader
 import com.saki.linkdeck.feature.tools.enhance.ModelStore
@@ -54,7 +55,7 @@ fun ModelScreen(onBack: () -> Unit) {
 
     var pending by remember { mutableStateOf<ModelCatalog.Model?>(null) }
     var downloading by remember { mutableStateOf<ModelCatalog.Model?>(null) }
-    var progress by remember { mutableStateOf<ModelDownloader.DownloadProgress?>(null) }
+    var progress by remember { mutableStateOf<DownloadProgress?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     var refreshTick by remember { mutableIntStateOf(0) }
 
