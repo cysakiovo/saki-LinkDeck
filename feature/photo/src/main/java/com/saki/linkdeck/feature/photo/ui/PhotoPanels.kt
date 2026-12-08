@@ -65,16 +65,21 @@ fun PhotoProgressBar(progress: Float, label: String, onCancel: () -> Unit) {
 
 /** 轻量 chip：文字 + 背景色，不引入新的设计语言。 */
 @Composable
-fun PhotoChip(text: String, selected: Boolean = false, onClick: () -> Unit) {
+fun PhotoChip(
+    text: String,
+    selected: Boolean = false,
+    enabled: Boolean = true,
+    onClick: () -> Unit
+) {
     val background = if (selected) {
         MaterialTheme.colorScheme.primary
     } else {
         MaterialTheme.colorScheme.surfaceVariant
     }
-    val foreground = if (selected) {
-        MaterialTheme.colorScheme.onPrimary
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
+    val foreground = when {
+        !enabled -> MaterialTheme.colorScheme.outline
+        selected -> MaterialTheme.colorScheme.onPrimary
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     Text(
         text = text,
@@ -83,7 +88,7 @@ fun PhotoChip(text: String, selected: Boolean = false, onClick: () -> Unit) {
         modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
             .background(background)
-            .clickable(onClick = onClick)
+            .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp)
     )
 }

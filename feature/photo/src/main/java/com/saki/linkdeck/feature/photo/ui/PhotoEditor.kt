@@ -65,6 +65,7 @@ fun PhotoEditor(bottomInnerPadding: Dp, modifier: Modifier = Modifier) {
     var panel by remember { mutableStateOf<EditorPanel?>(null) }
     val markupTool = remember { MarkupToolState() }
     val draft = remember { MarkupDraft() }
+    var showBackgroundDialog by remember { mutableStateOf(false) }
 
     val pickLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickMultipleVisualMedia()
@@ -161,6 +162,18 @@ fun PhotoEditor(bottomInnerPadding: Dp, modifier: Modifier = Modifier) {
                 progress = state.progress,
                 label = state.progressLabel,
                 onCancel = { viewModel.cancel() }
+            )
+        }
+
+        if (showBackgroundDialog) {
+            BackgroundParamsDialog(
+                preview = result,
+                busy = state.busy,
+                onDismiss = { showBackgroundDialog = false },
+                onConfirm = { params ->
+                    showBackgroundDialog = false
+                    viewModel.setAsAppBackground(context, params)
+                }
             )
         }
 
@@ -368,6 +381,22 @@ fun PhotoEditor(bottomInnerPadding: Dp, modifier: Modifier = Modifier) {
             PhotoChip(text = "另存为") { saveLauncher.launch(viewModel.suggestedName(context)) }
             PhotoChip(text = "分享") {
                 viewModel.share(context) { intent -> context.startActivity(intent) }
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            PhotoChip(
+                text = "设为 App 背景",
+                enabled = result != null && !state.busy
+            ) { showBackgroundDialog = true }
+            if (state.canRestoreBackground) {
+                PhotoChip(
+                    text = "恢复之前的背景",
+                    enabled = !state.busy
+                ) { viewModel.restorePreviousBackground() }
             }
         }
 
