@@ -119,3 +119,14 @@ M1 起已随 APK 打包：Coil 3.6.3、AndroidX DataStore（datastore-preference
 - 以上均为二进制依赖（Maven 坐标），未复制任何上游源码；传递引入的 media3-exoplayer、media3-extractor、media3-muxer、media3-datasource、media3-container、media3-decoder、media3-database 同为 1.11.1 / Apache-2.0。
 - Media3 传递引入 com.google.guava:guava（Apache-2.0）与 androidx.concurrent:concurrent-futures（Apache-2.0）；guava 在本模块仅通过 ListenableFuture 类型使用，随 APK 分发。
 - androidx.activity:activity-compose 与 androidx.compose.material:material-icons-extended 已在仓库既有依赖中，本模块只是显式声明，未新增版本。
+## 10. M6 我的 / 更新 / 发布（分支 m6-me）
+- 本轮**未新增任何第三方依赖**：`gradle/libs.versions.toml` 未改，`docs/licenses/` 未新增文件。
+- 用到的平台 / 既有依赖 API（均为第 1 节已登记的组件或 Android 平台自带）：
+  - `java.net.HttpURLConnection`：公告双源、更新检查、APK 下载与断点续传（JDK / Android 平台自带，无第三方许可）。
+  - `java.security.MessageDigest`：SHA-256 校验（平台自带）。
+  - `androidx.core`：`NotificationCompat`、`FileProvider`、`ServiceCompat`、`ContextCompat`（Apache-2.0，经既有依赖传递提供）。
+  - `androidx.datastore:datastore-preferences` 1.3.0（Apache-2.0，第 1 节已登记）：新增 `filesDir/datastore/me.preferences_pb`。
+  - `android.app.LocaleManager`：应用内语言切换（API 33+ 平台自带）。
+  - JSON 解析为自写递归下降实现，未引入 kotlinx-serialization / Gson / Moshi。
+- 未内置任何账号、Cookie、密钥或 token；更新检查匿名调用 GitHub API；诊断报告与日志对 authorization / token / cookie / secret 等键值做脱敏。
+- 应用内「关于」页已加入第 1 节随 APK 分发组件的开源许可列表（数据内置于 `feature/me/src/main/java/com/saki/linkdeck/me/about/AboutContent.kt`，不联网）。

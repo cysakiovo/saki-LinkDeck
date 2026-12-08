@@ -101,6 +101,9 @@ import top.yukonga.miuix.kmp.utils.PagerGestureNestedScrollConnection
 import top.yukonga.miuix.kmp.utils.PagerInterceptionMode
 import top.yukonga.miuix.kmp.utils.PagerNavigationSpringSpec
 import top.yukonga.miuix.kmp.utils.pagerGestureOverride
+import com.saki.linkdeck.ui.screen.announcement.AnnouncementScreen
+import com.saki.linkdeck.ui.screen.disclaimer.DisclaimerGate
+import com.saki.linkdeck.ui.screen.disclaimer.DisclaimerScreen
 
 class MainActivity : ComponentActivity() {
 
@@ -197,24 +200,16 @@ class MainActivity : ComponentActivity() {
                             }
                             entry<Route.Me>(swipeDismiss = swipeDismiss) { MeScreen() }
                             entry<Route.Personalize>(swipeDismiss = swipeDismiss) { PersonalizeScreen() }
-                            entry<Route.Announcement>(swipeDismiss = swipeDismiss) {
-                                PlaceholderPager(
-                                    titleRes = R.string.me_announcement,
-                                    onBack = dropUnlessResumed { navigator.pop() },
-                                )
-                            }
-                            entry<Route.Disclaimer>(swipeDismiss = swipeDismiss) {
-                                PlaceholderPager(
-                                    titleRes = R.string.me_disclaimer,
-                                    onBack = dropUnlessResumed { navigator.pop() },
-                                )
-                            }
+                            entry<Route.Announcement>(swipeDismiss = swipeDismiss) { AnnouncementScreen() }
+                            entry<Route.Disclaimer>(swipeDismiss = swipeDismiss) { DisclaimerScreen() }
                         }
                     }
 
-                    when (uiMode) {
-                        UiMode.Material -> androidx.compose.material3.Scaffold { navDisplay() }
-                        UiMode.Miuix -> Scaffold { navDisplay() }
+                    DisclaimerGate {
+                        when (uiMode) {
+                            UiMode.Material -> androidx.compose.material3.Scaffold { navDisplay() }
+                            UiMode.Miuix -> Scaffold { navDisplay() }
+                        }
                     }
                 }
                 }

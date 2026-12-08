@@ -7,9 +7,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.saki.linkdeck.data.repository.SettingsRepository
 import com.saki.linkdeck.data.repository.SettingsRepositoryImpl
+import com.saki.linkdeck.data.settings.MeCacheManager
+import com.saki.linkdeck.data.settings.MePreferenceStore
+import com.saki.linkdeck.me.settings.EnhanceAvailability
+import com.saki.linkdeck.me.settings.HistoryCleaner
+import com.saki.linkdeck.me.settings.LanguageSwitcher
 import com.saki.linkdeck.ui.screen.settings.SettingsUiState
 import com.saki.linkdeck.ui.theme.ColorMode
 
@@ -26,6 +33,7 @@ class SettingsViewModel(
 
     fun refresh() {
         viewModelScope.launch {
+            refreshM6Extras()
             val checkUpdate = repo.checkUpdate
             val themeMode = repo.themeMode
             val miuixMonet = repo.miuixMonet
@@ -177,4 +185,108 @@ class SettingsViewModel(
         _uiState.update { it.copy(pageScale = scale) }
     }
 
+
+    private fun refreshM6Extras() {
+        viewModelScope.launch {
+            val notification = runCatching { MePreferenceStore.notificationEnabled() }.getOrDefault(true)
+            val language = runCatching { MePreferenceStore.languageTag() }.getOrDefault("")
+            val threads = runCatching { MePreferenceStore.enhanceThreads() }.getOrDefault(4)
+            val fp16 = runCatching { MePreferenceStore.enhanceFp16() }.getOrDefault(false)
+            val backend = runCatching { MePreferenceStore.enhanceBackend() }.getOrDefault("auto")
+            val enhanceReady = withContext(Dispatchers.IO) { EnhanceAvailability.isReady() }
+            val stats = runCatching { MeCacheManager.stats() }.getOrNull()
+            val history = runCatching { HistoryCleaner.count() }.getOrDefault(0)
+            _uiState.update {
+                it.copy(
+                    notificationEnabled = notification,
+                    languageTag = language,
+                    languageSupported = LanguageSwitcher.isSupported(),
+                    enhanceAvailable = enhanceReady,
+                    enhanceThreads = threads,
+                    enhanceFp16 = fp16,
+                    enhanceBackend = backend,
+                    cacheTotalBytes = stats?.totalBytes ?: -1L,
+                    cacheImageBytes = stats?.imageBytes ?: 0L,
+                    cacheDownloadBytes = stats?.downloadBytes ?: 0L,
+                    cacheVideoTempBytes = stats?.videoTempBytes ?: 0L,
+                    historyCount = history,
+                )
+            }
+        }
+    }
+
+    fun setNotificationEnabled(enabled: Boolean) {
+        _uiState.update { it.copy(notificationEnabled = enabled) }
+        viewModelScope.launch { runCatching { MePreferenceStore.setNotificationEnabled(enabled) } }
+    }
+
+    fun setLanguageTag(tag: String) {
+        _uiState.update { it.copy(languageTag = tag) }
+        viewModelScope.launch {
+            runCatching { MePreferenceStore.setLanguageTag(tag) }
+            runCatching { LanguageSwitcher.apply(tag) }
+        }
+    }
+
+    fun setEnhanceThreads(threads: Int) {
+        val clamped = threads.coerceIn(1, 16)
+        _uiState.update { it.copy(enhanceThreads = clamped) }
+        viewModelScope.launch { runCatching { MePreferenceStore.setEnhanceThreads(clamped) } }
+    }
+
+    fun setEnhanceFp16(enabled: Boolean) {
+        _uiState.update { it.copy(enhanceFp16 = enabled) }
+        viewModelScope.launch { runCatching { MePreferenceStore.setEnhanceFp16(enabled) } }
+    }
+
+    fun setEnhanceBackend(backend: String) {
+        _uiState.update { it.copy(enhanceBackend = backend) }
+        viewModelScope.launch { runCatching { MePreferenceStore.setEnhanceBackend(backend) } }
+    }
+
+    fun refreshCacheStats() {
+        viewModelScope.launch {
+            val stats = runCatching { MeCacheManager.stats() }.getOrNull()
+            val history = runCatching { HistoryCleaner.count() }.getOrDefault(0)
+            _uiState.update {
+                it.copy(
+                    cacheTotalBytes = stats?.totalBytes ?: -1L,
+                    cacheImageBytes = stats?.imageBytes ?: 0L,
+                    cacheDownloadBytes = stats?.downloadBytes ?: 0L,
+                    cacheVideoTempBytes = stats?.videoTempBytes ?: 0L,
+                    historyCount = history,
+                )
+            }
+        }
+    }
+
+    fun clearCache() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(busy = true) }
+            runCatching { MeCacheManager.clear() }
+            val stats = runCatching { MeCacheManager.stats() }.getOrNull()
+            _uiState.update {
+                it.copy(
+                    busy = false,
+                    cacheTotalBytes = stats?.totalBytes ?: -1L,
+                    cacheImageBytes = stats?.imageBytes ?: 0L,
+                    cacheDownloadBytes = stats?.downloadBytes ?: 0L,
+                    cacheVideoTempBytes = stats?.videoTempBytes ?: 0L,
+                )
+            }
+        }
+    }
+
+    fun clearHistory() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(busy = true) }
+            runCatching { HistoryCleaner.clear() }
+            _uiState.update {
+                it.copy(
+                    busy = false,
+                    historyCount = runCatching { HistoryCleaner.count() }.getOrDefault(0),
+                )
+            }
+        }
+    }
 }

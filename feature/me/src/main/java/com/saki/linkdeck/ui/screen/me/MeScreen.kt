@@ -44,6 +44,14 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.saki.linkdeck.me.announcement.AnnouncementRepository
 import com.saki.linkdeck.core.ui.R
 import com.saki.linkdeck.ui.LocalUiMode
 import com.saki.linkdeck.ui.UiMode
@@ -78,6 +86,7 @@ private data class MeScreenActions(
     val onColorPalette: () -> Unit,
     val onPermissions: () -> Unit,
     val onPersonalize: () -> Unit,
+    val announcementBadge: Boolean = false,
 )
 
 /**
@@ -89,6 +98,7 @@ private data class MeScreenActions(
 @Composable
 fun MeScreen() {
     val navigator = LocalNavigator.current
+    val hasUnreadImportant by AnnouncementRepository.unreadImportant.collectAsStateWithLifecycle()
     val actions = MeScreenActions(
         onBack = dropUnlessResumed { navigator.pop() },
         onAnnouncement = dropUnlessResumed { navigator.push(Route.Announcement) },
@@ -98,6 +108,7 @@ fun MeScreen() {
         onColorPalette = dropUnlessResumed { navigator.push(Route.ColorPalette) },
         onPermissions = dropUnlessResumed { navigator.push(Route.Permissions) },
         onPersonalize = dropUnlessResumed { navigator.push(Route.Personalize) },
+        announcementBadge = hasUnreadImportant,
     )
     when (LocalUiMode.current) {
         UiMode.Miuix -> MeScreenMiuix(actions)
@@ -110,18 +121,23 @@ private fun MeItemMiuix(
     @StringRes titleRes: Int,
     @StringRes summaryRes: Int,
     icon: ImageVector,
+    badge: Boolean = false,
     onClick: () -> Unit,
 ) {
     ArrowPreference(
         title = stringResource(titleRes),
         summary = stringResource(summaryRes),
         startAction = {
-            MiuixIcon(
-                imageVector = icon,
-                contentDescription = stringResource(titleRes),
-                modifier = Modifier.padding(end = 6.dp),
-                tint = MiuixTheme.colorScheme.onBackground,
-            )
+            Box(modifier = Modifier.padding(end = 6.dp)) {
+                MiuixIcon(
+                    imageVector = icon,
+                    contentDescription = stringResource(titleRes),
+                    tint = MiuixTheme.colorScheme.onBackground,
+                )
+                if (badge) {
+                    MeEntryBadge(modifier = Modifier.align(Alignment.TopEnd))
+                }
+            }
         },
         onClick = onClick,
     )
@@ -178,6 +194,7 @@ private fun MeScreenMiuix(actions: MeScreenActions) {
                             titleRes = R.string.me_announcement,
                             summaryRes = R.string.me_announcement_summary,
                             icon = Icons.Rounded.Campaign,
+                            badge = actions.announcementBadge,
                             onClick = actions.onAnnouncement,
                         )
                         MeItemMiuix(
@@ -232,6 +249,7 @@ private fun MeItemMaterial(
     @StringRes titleRes: Int,
     @StringRes summaryRes: Int,
     icon: ImageVector,
+    badge: Boolean = false,
     onClick: () -> Unit,
 ) {
     SegmentedListItem(
@@ -242,10 +260,15 @@ private fun MeItemMaterial(
             Icon(imageVector = icon, contentDescription = stringResource(titleRes))
         },
         trailingContent = {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (badge) {
+                    MeEntryBadge(modifier = Modifier.padding(end = 6.dp))
+                }
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                )
+            }
         },
     )
 }
@@ -286,6 +309,7 @@ private fun MeScreenMaterial(actions: MeScreenActions) {
                                 titleRes = R.string.me_announcement,
                                 summaryRes = R.string.me_announcement_summary,
                                 icon = Icons.Rounded.Campaign,
+                                badge = actions.announcementBadge,
                                 onClick = actions.onAnnouncement,
                             )
                         },
@@ -348,4 +372,13 @@ private fun MeScreenMaterial(actions: MeScreenActions) {
             }
         }
     }
+}
+
+@Composable
+private fun MeEntryBadge(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .size(8.dp)
+            .background(color = MaterialTheme.colorScheme.error, shape = CircleShape),
+    )
 }
