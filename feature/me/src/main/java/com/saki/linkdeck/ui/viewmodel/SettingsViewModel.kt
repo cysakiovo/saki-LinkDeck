@@ -7,7 +7,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.saki.linkdeck.data.repository.SettingsRepository
 import com.saki.linkdeck.data.repository.SettingsRepositoryImpl
 import com.saki.linkdeck.data.settings.MeCacheManager
@@ -191,6 +193,7 @@ class SettingsViewModel(
             val threads = runCatching { MePreferenceStore.enhanceThreads() }.getOrDefault(4)
             val fp16 = runCatching { MePreferenceStore.enhanceFp16() }.getOrDefault(false)
             val backend = runCatching { MePreferenceStore.enhanceBackend() }.getOrDefault("auto")
+            val enhanceReady = withContext(Dispatchers.IO) { EnhanceAvailability.isReady() }
             val stats = runCatching { MeCacheManager.stats() }.getOrNull()
             val history = runCatching { HistoryCleaner.count() }.getOrDefault(0)
             _uiState.update {
@@ -198,7 +201,7 @@ class SettingsViewModel(
                     notificationEnabled = notification,
                     languageTag = language,
                     languageSupported = LanguageSwitcher.isSupported(),
-                    enhanceAvailable = EnhanceAvailability.isAvailable(),
+                    enhanceAvailable = enhanceReady,
                     enhanceThreads = threads,
                     enhanceFp16 = fp16,
                     enhanceBackend = backend,

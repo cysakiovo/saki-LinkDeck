@@ -318,3 +318,11 @@
 - 现状：更新检查匿名调 `https://api.github.com/repos/cysakiovo/saki-LinkDeck/releases/latest`，不带任何 token；最小间隔 6 小时，用户手动「检查更新」可强制刷新。
 - 决定：限流或网络异常时回退上次缓存的 release 并显示错误，不重试、不排队。
 - 影响：同一出口 IP 下多设备共享 60 次/小时额度，强制刷新过多会暂时拿不到新版（界面已有错误提示）。
+### Q67 增强参数可用性判定已对齐 M5 native 入口（更新 Q61）
+- 现状：`origin/integration/v1.0.0` 已合入 `:native:enhance`（tip d1667d9），真实入口是 Kotlin object `com.saki.linkdeck.enhance.EnhanceNative`（`available()` / `setThreadsSafe()` / `setFp16Safe()` / `backendSafe()`），仓库里没有 `EnhanceEngine`；m6-me 的基线 6edce72 早于该合入，本分支 classpath 里没有该模块。
+- 决定：`EnhanceAvailability` 改为按 `ENGINE_CLASSES`（`EnhanceNative` → `EnhanceEngine`）反射探测类是否在，并用反射调用 `available()` 判断原生库是否真正可用（在 IO 线程调用，反射失败按可用处理）；`BACKEND_OPTIONS` 收敛为 `auto / cpu / vulkan`（当前构建 Vulkan 编译期关闭）。本分支仍判定不可用，线程数 / FP16 / 后端三项整组置灰并写明原因。
+- 影响：lead 把 m6-me 合入含 `:native:enhance` 的 integration 后，设置页会自动点亮三项；偏好值仍只写 DataStore（`enhanceThreads` / `enhanceFp16` / `enhanceBackend`），真正下发到引擎由 m5-native 负责。
+### Q68 更新 provider 用 FileProvider 子类规避清单合并冲突
+- 现状：app 已声明 authority 为应用包名加 `.fileprovider` 的 `androidx.core.content.FileProvider`（meta-data `@xml/filepaths`）；feature/me 再声明一个同名类、不同 authority 的 provider 时，清单合并器按 `android:name` 把两个 `<provider>` 当成同一元素，`:app:processDebugMainManifest` 报 `Attribute meta-data#android.support.FILE_PROVIDER_PATHS@resource value=(@xml/filepaths) ... is also present at [:feature:me] ... value=(@xml/update_file_paths)`（CI run 48011364565）。
+- 决定：feature/me 改用子类 `com.saki.linkdeck.me.update.UpdateFileProvider`（`class UpdateFileProvider : FileProvider()`），authority 仍为应用包名加 `.updateprovider`，paths 仍只暴露 `cacheDir/updates`；不动 app/**。
+- 影响：`FileProvider.getUriForFile(context, authority, file)` 按 authority 解析 provider，运行时行为不变；后续若再新增 provider，同样需要独立子类名。

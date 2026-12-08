@@ -40,7 +40,7 @@
 - 解析字段：`tag_name` / `name` / `body` / `html_url` / `published_at` / `prerelease` / `draft` / `assets[].{name, browser_download_url, size, content_type}`；取第一个 `.apk` 作为下载目标，校验文件为 `<apk>.sha256` 或同名 `.sha256`。
 - 版本比较：`VersionCompare`（去 `v` 前缀与 `+构建号`，按段数值比较，同主版本时 prerelease 更小）；`tag == ignoredTag` 时视为已是最新。
 - 下载：`UpdateService`（前台服务 `dataSync` + 通知栏渠道 `update_download`），落 `cacheDir/updates/`，`.part` 文件 + `Range: bytes=N-` 断点续传（206 追加、200 重下），有 `.sha256` 时校验（不符删除 `.part` 并报错），无校验值时界面提示「发布未提供校验值」。
-- 安装：`ACTION_VIEW` + `application/vnd.android.package-archive` + `FLAG_GRANT_READ_URI_PERMISSION`，URI 由本模块自己的 FileProvider 提供（authority 为应用包名加 `.updateprovider`，`exported=false`、`grantUriPermissions=true`，`res/xml/update_file_paths.xml` 只暴露 `cache-path updates/`）。
+- 安装：`ACTION_VIEW` + `application/vnd.android.package-archive` + `FLAG_GRANT_READ_URI_PERMISSION`，URI 由本模块自己的 FileProvider 子类 `UpdateFileProvider` 提供（同名 `androidx.core.content.FileProvider` 会被清单合并器按 android:name 合并，故用独立子类名）（authority 为应用包名加 `.updateprovider`，`exported=false`、`grantUriPermissions=true`，`res/xml/update_file_paths.xml` 只暴露 `cache-path updates/`）。
 - targetSdk 37：实现 `Service.onTimeout(startId, fgsType)`，超时后 `stopForeground(STOP_FOREGROUND_REMOVE)` 并在界面提示已降级（见 Q59）。
 - 「忽略此版本」：DataStore `updateIgnoredTag`。
 - 实现：`core/data/.../update/{Json,VersionCompare,UpdateModels,HttpFetcher,UpdateChecker,UpdatePrefs,UpdateRepository,Digest}.kt`、`me/update/{UpdateDownloader,UpdateInstaller,UpdateNotifier,UpdateController,UpdateService}.kt`、`ui/screen/update/UpdateScreen.kt`。
