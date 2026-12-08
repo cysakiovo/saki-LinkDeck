@@ -375,3 +375,14 @@
 - 现状：A12 目标帧率预设已改为 0 / 60 / 90 / 120（管线约束 ≤120）；A14 局部预览已加开关（`previewSeconds = 5`，`EnhanceService.runVideo` 已透传给 `EnhanceJob`）；A16 线程数与 FP16 已接设置页 `enhance.settings`（`EnhanceSettings` + `EnhanceSettingsScreen`，在 `EnhanceNative.init()` 前后调用 `applyTuning()`）；A20 图片与视频均提供 Photo Picker 与 SAF 两条入口；A21 视频结果已支持「保存到相册」（`MediaStoreSaver.saveVideo` → Movies/LinkDeck）与 SAF 另存为（`CreateDocument("video/mp4")`）。修图 Tab 仍未接入 `GallerySaver`（`feature/photo` 是本片禁区）。
 - 选项：A 由 lead 在修图 Tab 接入 `com.saki.linkdeck.feature.tools.save.GallerySaver`；B 保持两套落盘实现。
 - 影响：接入后图片/视频落盘逻辑可复用，避免重复实现；本片不越界修改。
+
+## M5 媒体工具（feature/tools/media，m5-media 分支）待决问题
+
+1. A09 提取音频：Media3 1.11.1 不含 MP3 编码器，当前只输出 AAC/m4a 并在 UI 明示。是否接受该限制，或允许后续引入第三方 MP3 编码（需另行评估许可）？
+2. A10 无损封装转换：Media3 默认 muxer 只能写 MP4，输出容器固定 MP4（可无损去掉不兼容的源容器）。是否需要 MKV / WebM 输出？如需要，需评估 media3-muxer 之外的方案。
+3. Media3 版本固定 1.11.1（最新稳定版），1.12.0-rc01 未采用。是否在 v1.0.0 冻结前允许升级？
+4. 无损裁剪依赖 Transformer 的实验性开关（experimentalSetMp4EditListTrimEnabled / experimentalSetTrimOptimizationEnabled），只在单段 MP4 上可能生效；结果页会回报实际路径与 optimizationResult。是否接受实验性 API 带来的播放器兼容性风险（部分播放器不认 edit list，会从裁剪起点前的关键帧开始播）？
+5. 截帧与完整性校验使用 media3-inspector-frame 与 media3-inspector（UnstableApi）。是否接受在 v1.0.0 使用 UnstableApi？
+6. A11 完整性校验不覆盖 AVI / ASF / RealMedia（Media3 Extractor 不支持），已在 UI 明示。是否需要额外覆盖，或维持明示即可？
+7. 单测已写（src/test），但 CI 当前只跑 :app:assembleDebug，不编译 test 源码，本 Slice 单测未执行。是否需要新增 test job（.github/workflows/** 在本任务禁区内，未改动）？
+8. media3-transformer 的调试/诊断开关（setUsePlatformDiagnostics）未开启；如真机排查导出问题需要，是否允许在 debug 构建开启？

@@ -107,3 +107,15 @@ M1 起已随 APK 打包：Coil 3.6.3、AndroidX DataStore（datastore-preference
 - `native/enhance/src/main/cpp/realesrgan.cpp` / `realesrgan.h` 是本工程独立精简实现（裸 RGB888 输入输出，不用 Vulkan pipeline），参考了 Real-ESRGAN-ncnn-vulkan 的分块思路，未复制其代码。
 - 事实差异（只记录，不下结论）：`native/enhance/src/main/cpp/THIRD_PARTY_LICENSES.md`（随旧项目迁入）把 Real-ESRGAN 权重记为 BSD-3-Clause；而上游 README 无 License 段、训练数据（DIV2K / Flickr2K / OST）许可未核，因此本文件与模型清单都记为「未核对」。
 - 许可全文汇总另见 `native/enhance/src/main/cpp/THIRD_PARTY_LICENSES.md`。
+## 9. M5 媒体工具新增依赖（2026-12-08，feature/tools/media）
+
+|---|---|---|---|---|
+| androidx.media3:media3-common | 1.11.1 | Apache-2.0 | 本文件 + docs/PROVENANCE.md | https://developer.android.com/jetpack/androidx/releases/media3 |
+| androidx.media3:media3-effect | 1.11.1 | Apache-2.0 | 本文件 + docs/PROVENANCE.md | https://developer.android.com/jetpack/androidx/releases/media3 |
+| androidx.media3:media3-transformer | 1.11.1 | Apache-2.0 | 本文件 + docs/PROVENANCE.md | https://developer.android.com/jetpack/androidx/releases/media3 |
+| androidx.media3:media3-inspector | 1.11.1 | Apache-2.0 | 本文件 + docs/PROVENANCE.md | https://developer.android.com/jetpack/androidx/releases/media3 |
+| androidx.media3:media3-inspector-frame | 1.11.1 | Apache-2.0 | 本文件 + docs/PROVENANCE.md | https://developer.android.com/jetpack/androidx/releases/media3 |
+
+- 以上均为二进制依赖（Maven 坐标），未复制任何上游源码；传递引入的 media3-exoplayer、media3-extractor、media3-muxer、media3-datasource、media3-container、media3-decoder、media3-database 同为 1.11.1 / Apache-2.0。
+- Media3 传递引入 com.google.guava:guava（Apache-2.0）与 androidx.concurrent:concurrent-futures（Apache-2.0）；guava 在本模块仅通过 ListenableFuture 类型使用，随 APK 分发。
+- androidx.activity:activity-compose 与 androidx.compose.material:material-icons-extended 已在仓库既有依赖中，本模块只是显式声明，未新增版本。

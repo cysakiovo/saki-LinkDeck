@@ -304,3 +304,17 @@
 | Real-ESRGAN-ncnn-vulkan | 无（仅参考分块思路） | MIT | 否 | 未复制代码 |
 | Practical-RIFE 权重 `rife-v4.6` | 按需下载到 `context.filesDir/models/rife-v4.6/` | MIT | 否 | 不随 APK 分发 |
 | Real-ESRGAN 权重 `realesr-general-x4v3` | 按需下载到 `context.filesDir/models/realesr-general-x4v3/` | 未核对（NOASSERTION） | 否 | 不随 APK 分发；见 docs/OPEN_QUESTIONS.md Q26 |
+## M5 媒体工具（feature/tools/media）来源登记
+
+- 登记日期：2026-12-08；分支 m5-media。
+- 本模块全部 Kotlin 源码为项目自研，未取自任何上游仓库，未复制旧项目 /root/app开发/saki-videocut 的代码；因此本节不产生逐文件取用登记。
+- 处理逻辑参考（只参考、未复制）：旧项目 saki-videocut 的裁剪 / 调色 / 变速 / 水印 / 拼接 / 导出路径划分思路。
+- 实现依据：AndroidX Media3 1.11.1 公开 API（Apache-2.0），仅通过 Maven 二进制依赖引入。
+
+| 组件 | 版本 | 许可 | 来源 | 引入方式 |
+|---|---|---|---|---|
+| androidx.media3:media3-common | 1.11.1 | Apache-2.0 | Google Maven | Maven 二进制依赖 |
+| androidx.media3:media3-effect | 1.11.1 | Apache-2.0 | Google Maven | Maven 二进制依赖 |
+| androidx.media3:media3-transformer | 1.11.1 | Apache-2.0 | Google Maven | Maven 二进制依赖 |
+| androidx.media3:media3-inspector | 1.11.1 | Apache-2.0 | Google Maven | Maven 二进制依赖 |
+| androidx.media3:media3-inspector-frame | 1.11.1 | Apache-2.0 | Google Maven | Maven 二进制依赖 |
