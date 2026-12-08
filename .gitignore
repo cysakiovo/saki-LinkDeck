@@ -1,0 +1,28 @@
+# Gradle
+.gradle/
+build/
+local.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# 产物
+*.apk
+*.aab
+*.ap_
+*.dex
+out/
+dist/
+
+# 签名
+*.jks
+*.keystore
+sign.properties
+
+# 系统
+.DS_Store
+Thumbs.db
