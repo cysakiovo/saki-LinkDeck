@@ -1,0 +1,60 @@
+# 第三方许可声明（THIRD_PARTY_NOTICES）
+
+- 项目：saki-LinkDeck v1.0.0
+- 本项目自身许可：GNU General Public License v3.0（全文见根目录 `LICENSE`）
+- 汇总日期：2026-12-08
+- 依据：`docs/licenses-audit.md`（逐条核对记录，SPDX 口径）与 `docs/PROVENANCE.md`（取用文件逐条登记）
+- 保留义务口径：Apache-2.0 第 4 条（保留版权、许可、修改声明与 NOTICE）、MIT/BSD（保留版权与许可全文）、GPL-3.0 第 5/7 条（保留版权声明、标注修改、随分发提供许可全文与对应源码）
+
+## 1. 当前构建随 APK 分发的组件
+
+| 组件 | 版本 | 许可 | 保留义务落点 | 来源 |
+| --- | --- | --- | --- | --- |
+| KernelSU-Style-UI-Kit（整体，含 UI 组件、主题、导航、WebView 资产） | 取用快照 commit `6fbf3d6b68440aa3881d59f1da617ff237f51042`（本仓库 `probe/kit-toolchain`） | GPL-3.0-only | 根 `LICENSE` 全文；逐文件登记见 `docs/PROVENANCE.md`；全部取用文件带 `Modified by saki-LinkDeck, 2026-12-08` 说明 | https://github.com/chenaizhang/KernelSU-Style-UI-Kit |
+| kit 内 5 个文件：`FloatingBottomBar.kt`、`liquid/CombinedBackdrop.kt`、`liquid/InnerShadow.kt`、`liquid/Lens.kt`、`liquid/Vibrancy.kt` | 同上 | Apache-2.0（上游文件头声明，另带 kit 整体 GPL-3.0） | 必须保留文件头的上游来源注释、许可标识与本项目修改说明；CI 由 `scripts/check-license-headers.sh` 校验 | 同上；片段上游为 compose-miuix-ui 示例与 https://github.com/Kyant0/AndroidLiquidGlass |
+| Gradle Wrapper（`gradlew`、`gradlew.bat`、`gradle/wrapper/*`） | Gradle 9.7.1 | Apache-2.0 | 保留文件内 SPDX-License-Identifier 行 | https://github.com/gradle/gradle |
+| miuix（ui / icons / nav / preference / blur） | 0.9.4 | Apache-2.0 | 保留上游 LICENSE（随 AAR 元数据分发） | https://github.com/miuix-kotlin-multiplatform/miuix |
+| materialKolor | 5.0.1 | MIT | 保留 MIT 版权声明与许可全文 | https://github.com/jordond/materialkolor |
+| OkHttp | 5.5.0 | Apache-2.0 | 保留 LICENSE.txt | https://github.com/square/okhttp |
+| HiddenApiBypass | 6.1 | Apache-2.0 | 保留 LICENSE | https://github.com/LSPosed/HiddenApiBypass |
+| AndroidX（activity、compose、lifecycle、navigationevent、webkit、core） | 见 `gradle/libs.versions.toml` | Apache-2.0 | 保留 LICENSE | https://github.com/androidx/androidx |
+| JetBrains Kotlin / kotlinx-coroutines / kotlinx-serialization | 2.4.20 / 1.11.0 / 1.11.0 | Apache-2.0 | 保留 LICENSE | https://github.com/JetBrains/kotlin |
+
+说明：上表各组件的许可文本随其 Maven 产物（AAR/JAR 元数据与 LICENSE 文件）分发；本文件只做汇总与登记，不替代各组件的许可全文。
+
+## 2. 计划引入但当前未打包的组件
+
+| 组件 | 许可 | 备注 |
+| --- | --- | --- |
+| ncnn | BSD-3-Clause | 推理运行时，M1 之后引入 |
+| Practical-RIFE（代码与权重） | MIT | 补帧模型，M5 引入 |
+| rife-ncnn-vulkan | MIT | 补帧封装，M5 引入 |
+| Real-ESRGAN（代码） | BSD-3-Clause | 超分模型代码；权重许可未单独声明，暂不打包 |
+| Real-ESRGAN-ncnn-vulkan | MIT | 超分封装 |
+| ONNX Runtime | MIT | 须保留 LICENSE 与仓库根 `ThirdPartyNotices.txt`（>100 KB，M1 引入时逐条核对） |
+| Coil | Apache-2.0 | 图片加载 |
+| Media3 ExoPlayer | Apache-2.0 | 播放 |
+| ZXing | Apache-2.0 | 同一 LICENSE 尾部附 jai-imageio 段，必须整份保留 |
+| haze | Apache-2.0 | 模糊背景 |
+| AndroidLiquidGlass | Apache-2.0 | 本项目已在 `liquid/*` 文件头标注片段来源 |
+| DataStore / WorkManager / Room | Apache-2.0 | M1 起替换 SharedPreferences 与后台任务 |
+
+## 3. 明确不取用
+
+- PureLive（AGPL-3.0）：不取任何代码或资源（`docs/licenses-audit.md` §2.3）。
+- Real-ESRGAN 权重（`*.pth` 及 ncnn 转换权重）：许可未声明，核清前不打包（`docs/licenses-audit.md` §4.1）。
+
+## 4. 待核清（已登记到 `docs/OPEN_QUESTIONS.md`）
+
+- kit 的 `assets/webview/` 10 个文件（现位于 `core/ui/src/main/assets/webview/`）：来源注释指向 primer / github-syntax-dark 等，许可未核清；M0 的 debug APK 仍包含这些资产（被 `dialog/DialogMiuix.kt`、`dialog/DialogMaterial.kt` 的 markdown 渲染引用，删除会破坏功能），核清前不要随正式版分发。
+- commonmark-java 0.30.0 及 4 个扩展（gfm-tables、gfm-strikethrough、autolink、task-list-items）：许可未在 `docs/licenses-audit.md` 中逐条核对。
+- `org.lsposed.lsplugin.apksign` 1.4：未找到官方仓库与许可声明；仅构建期 Gradle 插件，不随 APK 分发。
+
+## 5. 保留义务在本仓库的落点
+
+1. 根 `LICENSE`：GPL-3.0 全文。
+2. `THIRD_PARTY_NOTICES.md`（本文件）：第三方许可汇总。
+3. `docs/PROVENANCE.md`：取自上游 kit 的文件逐条登记（上游 URL、commit hash、取用日期、是否修改、对应本项目路径）。
+4. 文件头注释：5 个 Apache-2.0 文件保留上游来源与许可标识；全部取自 kit 的源文件带 `Modified by saki-LinkDeck, 2026-12-08: ...` 修改说明。
+5. CI 校验：`scripts/check-license-headers.sh`，由 `.github/workflows/build.yml` 的「检查许可证文件头」步骤执行。
+6. 应用内「关于」页：M6 计划加入开源许可列表；当前仍显示上游 kit 的仓库链接（见 `docs/OPEN_QUESTIONS.md`）。
