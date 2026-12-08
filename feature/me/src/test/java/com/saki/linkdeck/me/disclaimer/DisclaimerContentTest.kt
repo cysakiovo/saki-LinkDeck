@@ -9,7 +9,7 @@ import org.junit.Test
 class DisclaimerContentTest {
     @Test
     fun currentVersionMatchesAssetName() {
-        assertEquals(1, DisclaimerContent.CURRENT_VERSION)
+        assertEquals(2, DisclaimerContent.CURRENT_VERSION)
         assertEquals("disclaimer_v" + DisclaimerContent.CURRENT_VERSION + ".md", DisclaimerContent.ASSET_NAME)
     }
 

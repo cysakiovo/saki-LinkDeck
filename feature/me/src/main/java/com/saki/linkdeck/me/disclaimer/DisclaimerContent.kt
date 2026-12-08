@@ -5,14 +5,14 @@ import com.saki.linkdeck.core.common.templateApp
 import com.saki.linkdeck.data.settings.MePreferenceStore
 
 /**
- * 免责声明文案（内置 app/src/main/assets/disclaimer_v1.md）与同意状态。
+ * 免责声明文案（内置 app/src/main/assets/disclaimer_v2.md）与同意状态。
  *
  * 同意状态存 DataStore 的 disclaimerAcceptedVersion；文案版本递增时必须重新确认。
  */
 object DisclaimerContent {
-    /** 当前内置文案版本，与 assets 文件名 disclaimer_v1.md 对应。 */
-    const val CURRENT_VERSION = 1
-    const val ASSET_NAME = "disclaimer_v1.md"
+    /** 当前内置文案版本，与 assets 文件名 disclaimer_v2.md 对应。 */
+    const val CURRENT_VERSION = 2
+    const val ASSET_NAME = "disclaimer_v2.md"
 
     fun needsConsent(acceptedVersion: Int): Boolean = acceptedVersion < CURRENT_VERSION
 

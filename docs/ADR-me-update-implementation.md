@@ -11,7 +11,7 @@
 | --- | --- |
 | `feature/me/**` | 新增 `me/{announcement,disclaimer,update,diagnostics,perf,promotion,settings,about}`、`ui/screen/{announcement,disclaimer,update,perf}`、`ui/screen/me/MePageScaffold.kt`、四语言 `res/values*/strings.xml`、`res/xml/update_file_paths.xml`、`AndroidManifest.xml`；改写设置页与关于页、`MeScreen.kt`（公告红点） |
 | `core/data/src/main/java/com/saki/linkdeck/data/{update,settings}/**` | 新建（零新依赖） |
-| `app/src/main/assets/announcements.json`、`app/src/main/assets/disclaimer_v1.md` | 新建（内置回退源） |
+| `app/src/main/assets/announcements.json`、`app/src/main/assets/disclaimer_v2.md` | 新建（内置回退源） |
 | `app/src/main/java/com/saki/linkdeck/ui/MainActivity.kt` | **lead 授权的唯一 app 源文件**：公告 / 免责声明路由换成真实页面，最外层包 `DisclaimerGate` |
 | `docs/ADR-me-update-implementation.md`（本文件）、`docs/OPEN_QUESTIONS.md`、`docs/BASELINE.md`、`THIRD_PARTY_NOTICES.md` | 新建 / 追加 |
 
@@ -28,7 +28,7 @@
 
 ## 3. 免责声明
 
-- 文案：`docs/DISCLAIMER.md` 整文件复制为 `app/src/main/assets/disclaimer_v1.md`（文案版本 v1）。
+- 文案：`docs/DISCLAIMER.md` 正文（不含引用说明与变更记录）复制为 `app/src/main/assets/disclaimer_v2.md`（文案版本 v2）。
 - 同意状态：DataStore `disclaimerAcceptedVersion`（int）；`needsConsent(accepted) = accepted < CURRENT_VERSION(1)`，文案版本递增时自动要求重新确认。
 - 首次启动：`DisclaimerGate`（`ui/screen/disclaimer/DisclaimerScreen.kt`）包住 `MainActivity` 的全部内容；未同意时只显示不可取消的确认弹窗（「同意」写 DataStore，「退出」结束 Activity），同意后才渲染主界面。
 - 重看：「我的 → 免责声明」与「关于 → 免责声明」。

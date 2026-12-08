@@ -52,6 +52,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.saki.linkdeck.me.announcement.AnnouncementRepository
+import com.saki.linkdeck.me.promotion.PromotionSection
 import com.saki.linkdeck.core.ui.R
 import com.saki.linkdeck.ui.LocalUiMode
 import com.saki.linkdeck.ui.UiMode
@@ -240,6 +241,9 @@ private fun MeScreenMiuix(actions: MeScreenActions) {
                     }
                 }
             }
+            item {
+                PromotionSection()
+            }
         }
     }
 }
@@ -369,6 +373,9 @@ private fun MeScreenMaterial(actions: MeScreenActions) {
                         },
                     ),
                 )
+            }
+            item {
+                PromotionSection()
             }
         }
     }

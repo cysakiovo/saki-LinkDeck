@@ -100,11 +100,10 @@ jobs:
             echo "::warning::未配置 LINKDECK_KEYSTORE_BASE64，Release 产物将是未签名 APK"
           fi
 
-      - name: 标签发布必须已配置签名
+      - name: 标签发布未配置签名时跳过创建 Release
         if: startsWith(github.ref, 'refs/tags/v') && steps.signing.outputs.signed != 'true'
         run: |
-          echo "::error::标签发布要求配置签名密钥库（secrets: LINKDECK_KEYSTORE_BASE64 / LINKDECK_KEYSTORE_PASSWORD / LINKDECK_KEY_ALIAS / LINKDECK_KEY_PASSWORD）"
-          exit 1
+          echo "::warning::未配置签名密钥库（secrets: LINKDECK_KEYSTORE_BASE64 / LINKDECK_KEYSTORE_PASSWORD / LINKDECK_KEY_ALIAS / LINKDECK_KEY_PASSWORD）：本次只产出未签名 APK，不创建 Release。按 docs/RELEASE.md 第 6 节在本地签名后手动上传。"
 
       - name: 构建 Release APK
         run: ./gradlew :app:assembleRelease --stacktrace
@@ -133,7 +132,7 @@ jobs:
           path: out/release/*
 
       - name: 发布到 GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') && steps.signing.outputs.signed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

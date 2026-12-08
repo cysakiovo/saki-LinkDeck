@@ -417,10 +417,10 @@
 - 现状：CI 只跑 `:app:assembleDebug`，不编译 `src/test`；新增的 5 个单测文件（公告解析 / 版本过滤、免责声明版本判定、版本比较与 ETag、缓存统计）未在 CI 执行。
 - 决定：本轮只在交付报告里列出单测清单与本机可跑方式，不改 `.github/workflows/**`（禁区）。
 - 影响：单测正确性由代码审查保证；若后续要入 CI，需 lead 在 workflow 里加 `testDebugUnitTest` 任务。
-### Q81 C01 联盟推广文案与链接未提供
-- 现状：`me/promotion/Promotion.kt` 只有数据模型与列表组件，`PromotionRepository.items` 为空列表，空列表时不显示任何入口。
-- 决定：等主人提供三条推广文案 / 链接 / 来源说明后再填数据；本轮未写任何假链接或占位网址。
-- 影响：功能保留但当前不可见；填数据后需要同步 strings 与来源说明。
+### Q81 C01 联盟推广文案与链接（已关闭）
+- 现状：`me/promotion/Promotion.kt` 原本只有数据模型与列表组件，`PromotionRepository.items` 为空列表。
+- 决定（主人 2026-12-08）：复用旧版 saki-VideoCut 工具页的三条推广链接与卡片文案（GINKA API / 瑶瑶领先 / 柚子兔网络），填入 `PromotionRepository.items`；`PromotionSection` 挂到「我的」页 Miuix 与 Material 两套 UI 的末尾，点击用系统浏览器打开。
+- 影响：三条链接带推广参数，已在免责声明 v2 第 8 条声明应用不对其内容与服务负责；每条的来源说明写在 `sourceNote`。
 ### Q82 免责声明 Gate 需要 app 模块接线
 - 现状：首次启动必须弹窗并点「同意」才进主界面，`DisclaimerGate` 需包住 `MainActivity` 的全部内容。
 - 决定：已按 lead 授权只改 `app/src/main/java/com/saki/linkdeck/ui/MainActivity.kt`（公告 / 免责声明路由换成真实页面、最外层包 `DisclaimerGate`），未动 `ThemeModule.ensureInitialized()`、背景层、底栏与头像入口。
@@ -437,3 +437,13 @@
 - 现状：app 已声明 authority 为应用包名加 `.fileprovider` 的 `androidx.core.content.FileProvider`（meta-data `@xml/filepaths`）；feature/me 再声明一个同名类、不同 authority 的 provider 时，清单合并器按 `android:name` 把两个 `<provider>` 当成同一元素，`:app:processDebugMainManifest` 报 `Attribute meta-data#android.support.FILE_PROVIDER_PATHS@resource value=(@xml/filepaths) ... is also present at [:feature:me] ... value=(@xml/update_file_paths)`（CI run 48011364565）。
 - 决定：feature/me 改用子类 `com.saki.linkdeck.me.update.UpdateFileProvider`（`class UpdateFileProvider : FileProvider()`），authority 仍为应用包名加 `.updateprovider`，paths 仍只暴露 `cacheDir/updates`；不动 app/**。
 - 影响：`FileProvider.getUriForFile(context, authority, file)` 按 authority 解析 provider，运行时行为不变；后续若再新增 provider，同样需要独立子类名。
+
+### Q86 免责声明文案按旧版重置为 v2（已关闭）
+- 现状：v1 初稿未随任何版本发布；主人要求按旧版 saki-VideoCut 的「安全声明」重置一版。
+- 决定（主人 2026-12-08）：文案 v2 共 8 条（源码公开与授权 / 隐私保护 / 内容版权 / 免责声明 / 许可声明 / 提取限制 / AI 模型 / 推广链接），删去旧版专属内容（SESSDATA、鸣谢名单、PolyForm 非商用条款），许可改为本仓库的 GPL-3.0；`DisclaimerContent.CURRENT_VERSION` 升到 2，内置资产改为 `app/src/main/assets/disclaimer_v2.md`，单测同步改为断言 2。
+- 影响：已同意 v1 的安装（仅开发机上的测试包）会重新弹确认；v1 资产已删除，变更记录在 `docs/DISCLAIMER.md`。
+
+### Q87 Release 签名改为本地签名（已关闭）
+- 现状：计划书 DoD 要求「Release 由 CI 签名」，需要仓库配置 4 个签名 secrets。
+- 决定（主人 2026-12-08）：v1.0.0 由维护者用本地密钥库 `/root/work/_apps/_keystore/saki-release.jks`（别名 `saki`，与旧版 saki-VideoCut 同一证书）签名 CI 产出的未签名 Release APK；`release.yml` 的标签门禁从「未配置签名即失败」改为「warning 并跳过创建 Release」，签名后手动上传到 GitHub Release。步骤见 `docs/RELEASE.md` 第 6 节。
+- 影响：DoD 第 1 条「Release 由 CI 签名」对 v1.0.0 不成立，改为本地签名 + `SHA256SUMS`；配置 secrets 后 CI 签名路径仍可用。
