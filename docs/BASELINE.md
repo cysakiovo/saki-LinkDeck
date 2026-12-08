@@ -8,6 +8,7 @@ M0 可量化基线，供后续里程碑（M1–M6）对比。采集日期：2026
 | --- | --- | --- | --- | --- | --- |
 | 阶段 1 单模块 | `164bdee6294e23dd1f6677b667d2541a1a7b7ed8` | 47985503365 | `out/phase1/saki-LinkDeck_v1.0.0_1-debug.apk` | 23,886,583 | 22.78 |
 | 阶段 2 模块化 | `b4a7db1378a8cad96223ec65a20baa704cfd5e0b` | 47989703383 | `out/phase2/saki-LinkDeck_v1.0.0_1-debug.apk` | 23,837,916 | 22.73 |
+| M3 文件/网盘（m3-files） | `49ed2de39b90fc44f15644a28df4a9fc4aaa42c5` | 48007343562 | `out/m3-slice1/saki-LinkDeck_v1.0.0_1-debug.apk` | 24,656,739 | 23.51 |
 
 两阶段 applicationId、versionCode、versionName 相同，APK 文件名相同；`out/` 下按 `phase1/`、`phase2/` 分目录存放，避免覆盖。阶段 2 比阶段 1 小 48,667 B（-0.20%）。
 
