@@ -49,6 +49,20 @@ android {
     namespace = "com.saki.linkdeck"
     val isPrBuild = project.findProperty("IS_PR_BUILD")?.toString()?.toBoolean() ?: false
 
+    // Modified by saki-LinkDeck, 2026-12-08: CI 签名。密钥库路径与口令只从环境变量读；
+    // 未提供时不挂 signingConfig，Release 产物为未签名 APK（仅用于验证构建能否通过）。
+    val releaseKeystorePath = providers.environmentVariable("LINKDECK_KEYSTORE_PATH").orNull
+    signingConfigs {
+        create("release") {
+            if (!releaseKeystorePath.isNullOrBlank()) {
+                storeFile = file(releaseKeystorePath)
+                storePassword = providers.environmentVariable("LINKDECK_KEYSTORE_PASSWORD").orNull
+                keyAlias = providers.environmentVariable("LINKDECK_KEY_ALIAS").orNull
+                keyPassword = providers.environmentVariable("LINKDECK_KEY_PASSWORD").orNull
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
@@ -56,6 +70,9 @@ android {
             vcsInfo.include = false
             if (isPrBuild) applicationIdSuffix = ".dev"
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            if (!releaseKeystorePath.isNullOrBlank()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 

@@ -74,7 +74,7 @@ jobs:
       - name: 按需安装 NDK 与 CMake
         if: steps.probe.outputs.has_project == 'true'
         run: |
-          if [ -f app/src/main/cpp/CMakeLists.txt ] || grep -q externalNativeBuild app/build.gradle.kts; then
+          if [ -f app/src/main/cpp/CMakeLists.txt ] || grep -q externalNativeBuild app/build.gradle.kts || [ -f native/enhance/src/main/cpp/CMakeLists.txt ]; then
             "$sdkmanager" --install "ndk;26.1.10909125" "cmake;3.22.1"
           else
             echo "未检测到原生构建，跳过 NDK/CMake"
