@@ -35,10 +35,15 @@ android {
 
 dependencies {
     implementation(project(":core:common"))
-    implementation(project(":core:theme"))
+    api(project(":core:theme"))
     implementation(libs.androidx.activity.compose)
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.datastore.preferences)
     implementation(libs.material.kolor)
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.androidx.datastore.preferences)
     androidTestImplementation(libs.androidx.test.junit)
     androidTestImplementation(libs.androidx.test.runner)
 }

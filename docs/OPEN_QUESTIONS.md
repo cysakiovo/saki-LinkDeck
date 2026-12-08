@@ -184,3 +184,68 @@
 - 现状：`yt_dlp_ejs-0.9.0.dist-info/METADATA` 的 `License-Expression` 为 `Unlicense AND MIT AND ISC`；包内 `dist-info/licenses/LICENSE`（1,212 B）只有 Unlicense 全文，MIT 与 ISC 的版权声明内嵌在 `yt_dlp_ejs/yt/solver/lib.min.js` 文件头（David Bonnet，MIT；KFlash and others，ISC）。
 - 影响：保留义务靠 APK 内随包文件满足；台账必须同时登记两处落点，只写 Unlicense 会漏掉 MIT/ISC 段。
 - 决定：已在 `THIRD_PARTY_NOTICES.md` §1 登记两处落点；后续升级 ejs 时重新核对文件头。
+### Q34 ADR §2.4 的迁移映射漏了 `color_spec`
+- 现状：ADR 只映射 `color_mode` / `key_color` / `color_style` / `enable_blur`，旧键 `color_spec` 无对应新键，升级后 `ColorSpec` 设置会丢。
+- 决定：M1 增加 `color_spec` 键（`default` / `spec_2025`），迁移时一并读取。
+- 影响：与 ADR 字面有偏差，但避免升级丢设置。
+
+### Q35 迁移映射做了保外观修正
+- 现状：ADR 字面映射「非 MONET → builtin」会让旧安装升级后从系统动态色跳到内置配色。
+- 决定：非 Monet 且 `key_color == 0` 时映射为 `system_monet`（旧版 Material 实际渲染系统动态色）；`enable_blur` 由 false 同步回 true 时回到 `MANUAL + MEDIUM`。
+- 影响：升级前后外观一致；需真机确认 miuix 分支（`miuix_monet` 开关）的观感。
+
+### Q36 `ThemeState` 与 DataStore 新增了 ADR 之外的字段与键
+- 现状：ADR §2.2 / §2.4 未包含配色方案 id、ColorSpec、自动遮罩开关、内置方案 id。
+- 决定：新增 `colorSchemeId` / `colorSpec` / `autoMask` 字段与 `color_builtin_id` / `color_spec` / `bg_auto_mask` 键。
+- 影响：模型比 ADR 更宽；后续若按 ADR 严格对齐需做一次键名迁移。
+
+### Q37 默认配色方案 id 用 `TonalSpot` 而非 ADR 字面的 `tonal_spot`
+- 现状：旧调色板页用 `PaletteStyle.valueOf(color_style)` 解析，非法字符串会崩。
+- 决定：默认值与回写值统一为 materialKolor 枚举名 `TonalSpot`。
+- 影响：与 ADR 字面默认值不一致，但避免旧页崩溃。
+
+### Q38 `device_capability` 用竖线键值对而非 JSON
+- 现状：`:core:data` 没有引入序列化依赖。
+- 决定：存 `v1|runtime=1|render=1|mem=8000|gpu=MID|first=0|ts=<epochMs>`。
+- 影响：格式与 ADR 描述不同；后续若要 JSON 需迁移解析。
+
+### Q39 `firstFrameMs` 未采集、JankStats 运行时自动降档推迟
+- 现状：首帧耗时无采集手段；JankStats 掉帧监控未实现。
+- 决定：M1 的 AUTO 档只按内存 / GPU 能力 / 能力标记一次性分档，`firstFrameMs` 固定 0（视为未知，不参与降档）。
+- 影响：ADR §4.2 的运行时自动降档与 Snackbar 提示未实现。
+
+### Q40 内置壁纸 `assets/wallpapers` 未随包提供
+- 现状：M1 没有可登记来源的内置壁纸。
+- 决定：保留 `ImageSource.BuiltIn` 模型与 resolve（存在则复制进私有目录），列表为空。
+- 影响：个性化页只提供「从相册选择」。
+
+### Q41 miuix `Colors` 没有 `outlineVariant`
+- 现状：ADR Q9 要求 LOW 档描边跟 `scheme.outlineVariant` alpha 0.18；miuix 0.9.4 的 `Colors` 只有 `outline`。
+- 决定：LOW 档 1dp 描边改用 `MiuixTheme.colorScheme.outline.copy(alpha = 0.18f)`。
+- 影响：描边颜色与 ADR 描述略有差异。
+
+### Q42 个性化页统一用 Material3 实现
+- 现状：ADR §6 要求 Material 与 Miuix 两套界面。
+- 决定：M1 只做 Material3 一套（Miuix 外壳推迟）；预览卡用 `BackgroundHost` + 色调药丸近似，未复用真实玻璃组件（Q12）。
+- 影响：miuix 模式下个性化页外观与其他页不一致。
+
+### Q43 背景取色缓存的 key 不含文件 mtime
+- 现状：`PaletteBackgroundAnalyzer` 用 source 字符串做 LruCache key。
+- 影响：`SafUri` 指向的文件被替换后不会重新取色。
+
+### Q44 主题初始化入口放在 `MainActivity`
+- 现状：`TemplateApplication` 不在 M1 可改范围。
+- 决定：`ThemeModule.ensureInitialized()` 由 `MainActivity.onCreate` 调用（幂等）。
+- 影响：若有其他入口（如 widget / 服务）需要主题状态，需另行初始化。
+
+### Q45 `ShapeSpec` 未接线到渲染；图片焦点 UI 未做
+- 现状：`cornerScale` / `borderEnabled` / `shadowEnabled` 只写进状态；`focusX` / `focusY` 只有模型与渲染，无拖动 UI。
+- 影响：形状与质感分组在个性化页可改但不改变组件外观。
+
+### Q46 迁移单测未在 CI 执行
+- 现状：`core/data/src/test/java/com/saki/linkdeck/data/theme/ThemeMigrationTest.kt` 已写（7 个用例），但 CI 只跑 `:app:assembleDebug`（见 Q11）。
+- 影响：单测的正确性依赖后续 CI 增加 `testDebugUnitTest` 或本地执行。
+
+### Q47 CI 存在与代码无关的瞬时插件解析失败
+- 现状：曾出现 `Plugin [id: 'org.jetbrains.kotlin.android', version: '2.4.20'] was not found`（配置阶段 18 秒失败）；`settings.gradle.kts` 的 `pluginManagement` 只有 google / mavenCentral，且不在 M1 可改范围。
+- 影响：需重推触发新 run；installation token 无 re-run 权限。

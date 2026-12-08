@@ -38,6 +38,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.saki.linkdeck.core.theme.BackgroundHost
+import com.saki.linkdeck.core.theme.GlassLevelResolver
+import com.saki.linkdeck.core.theme.LinkDeckThemeProvider
+import com.saki.linkdeck.core.theme.ThemeState
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -52,6 +56,7 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import kotlinx.coroutines.flow.MutableStateFlow
 import com.saki.linkdeck.core.ui.R
+import com.saki.linkdeck.data.theme.ThemeModule
 import com.saki.linkdeck.feature.files.FilesScreen
 import com.saki.linkdeck.feature.live.LiveScreen
 import com.saki.linkdeck.feature.photo.PhotoScreen
@@ -72,7 +77,9 @@ import com.saki.linkdeck.ui.screen.colorpalette.ColorPaletteScreen
 import com.saki.linkdeck.ui.screen.me.MeScreen
 import com.saki.linkdeck.ui.screen.placeholder.PlaceholderPager
 import com.saki.linkdeck.ui.screen.permission.PermissionScreen
+import com.saki.linkdeck.ui.screen.personalize.PersonalizeScreen
 import com.saki.linkdeck.ui.screen.settings.SettingPager
+import com.saki.linkdeck.ui.theme.ThemeBridge
 import com.saki.linkdeck.ui.theme.TemplateTheme
 import com.saki.linkdeck.ui.theme.LocalColorMode
 import com.saki.linkdeck.ui.theme.LocalEnableBlur
@@ -103,11 +110,19 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        ThemeModule.ensureInitialized()
+
         setContent {
             val viewModel = viewModel<MainActivityViewModel>()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
             val selectedMainPage by viewModel.selectedMainPage.collectAsStateWithLifecycle()
-            val appSettings = uiState.appSettings
+            val themeState by ThemeModule.repository.state.collectAsStateWithLifecycle(initialValue = ThemeState())
+            val bgPalette by ThemeModule.palette.collectAsStateWithLifecycle()
+            val deviceCapability by ThemeModule.capability.collectAsStateWithLifecycle()
+            val glassParams = remember(themeState.glass, deviceCapability) {
+                GlassLevelResolver.resolve(themeState.glass, deviceCapability)
+            }
+            val appSettings = ThemeBridge.appSettings(themeState, bgPalette)
             val uiMode = uiState.uiMode
             val darkMode = appSettings.colorMode.isDark || (appSettings.colorMode.isSystem && isSystemInDarkTheme())
 
@@ -136,12 +151,17 @@ class MainActivity : ComponentActivity() {
                 LocalNavigator provides navigator,
                 LocalDensity provides density,
                 LocalColorMode provides appSettings.colorMode.value,
-                LocalEnableBlur provides uiState.enableBlur,
+                LocalEnableBlur provides glassParams.usesBackdrop,
                 LocalEnableFloatingBottomBar provides uiState.enableFloatingBottomBar,
                 LocalEnableFloatingBottomBarBlur provides uiState.enableFloatingBottomBarBlur,
                 LocalUiMode provides uiMode,
             ) {
-                TemplateTheme(appSettings = appSettings, uiMode = uiMode) {
+                LinkDeckThemeProvider(
+                    state = themeState,
+                    palette = bgPalette,
+                    capability = deviceCapability,
+                ) {
+                    TemplateTheme(appSettings = appSettings, uiMode = uiMode) {
                     val swipeDismiss = if (uiState.enableSwipeDismiss) {
                         if (LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) {
                             NavSwipeDirection.RightToLeft
@@ -176,6 +196,7 @@ class MainActivity : ComponentActivity() {
                                 SettingPager(navigator = navigator, bottomInnerPadding = 0.dp)
                             }
                             entry<Route.Me>(swipeDismiss = swipeDismiss) { MeScreen() }
+                            entry<Route.Personalize>(swipeDismiss = swipeDismiss) { PersonalizeScreen() }
                             entry<Route.Announcement>(swipeDismiss = swipeDismiss) {
                                 PlaceholderPager(
                                     titleRes = R.string.me_announcement,
@@ -195,6 +216,7 @@ class MainActivity : ComponentActivity() {
                         UiMode.Material -> androidx.compose.material3.Scaffold { navDisplay() }
                         UiMode.Miuix -> Scaffold { navDisplay() }
                     }
+                }
                 }
             }
         }
@@ -226,14 +248,10 @@ fun MainScreen(
     val pagerMode = PagerInterceptionMode.entries.getOrElse(pagerInterceptionMode) { PagerInterceptionMode.Native }
     val interceptPagerGestures = pagerMode == PagerInterceptionMode.CrossAxisInterceptor
     val uiMode = LocalUiMode.current
-    val surfaceColor = when (uiMode) {
-        UiMode.Material -> MaterialTheme.colorScheme.surface // Blur is not used in Material, this is just a placeholder
-        UiMode.Miuix -> MiuixTheme.colorScheme.surface
-    }
     val blurBackdrop = rememberBlurBackdrop(enableBlur)
 
     val backdrop = rememberLayerBackdrop {
-        drawRect(surfaceColor)
+        drawRect(androidx.compose.ui.graphics.Color.Transparent)
         drawContent()
     }
 
@@ -255,6 +273,10 @@ fun MainScreen(
         val contentReady = rememberContentReady()
         val pagerContent = @Composable { bottomInnerPadding: Dp ->
             Box(modifier = if (blurBackdrop != null) Modifier.layerBackdrop(blurBackdrop) else Modifier) {
+                BackgroundHost(
+                    imageLoader = ThemeModule.imageLoader,
+                    store = ThemeModule.imageStore,
+                )
                 HorizontalPager(
                     modifier = Modifier
                         .pagerGestureOverride(pagerState = mainPagerState.pagerState, mode = pagerMode)

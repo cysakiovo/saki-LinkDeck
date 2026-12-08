@@ -9,6 +9,7 @@ M0 可量化基线，供后续里程碑（M1–M6）对比。采集日期：2026
 | 阶段 1 单模块 | `164bdee6294e23dd1f6677b667d2541a1a7b7ed8` | 47985503365 | `out/phase1/saki-LinkDeck_v1.0.0_1-debug.apk` | 23,886,583 | 22.78 |
 | 阶段 2 模块化 | `b4a7db1378a8cad96223ec65a20baa704cfd5e0b` | 47989703383 | `out/phase2/saki-LinkDeck_v1.0.0_1-debug.apk` | 23,837,916 | 22.73 |
 | M2 视频下载 | `622aa59239ccc303589b400ef19cd08f0b151610` | 47998966511 | `out/m2/saki-LinkDeck_v1.0.0_1-debug.apk` | 52,527,098 | 50.09 |
+| M1 主题与背景 | `86148f5a6215780e63be4db8b3e8116eb585679c` | 47999749589 | `out/m1/saki-LinkDeck_v1.0.0_1-debug.apk` | 25,028,432 | 23.87 |
 
 两阶段 applicationId、versionCode、versionName 相同，APK 文件名相同；`out/` 下按 `phase1/`、`phase2/` 分目录存放，避免覆盖。阶段 2 比阶段 1 小 48,667 B（-0.20%）。
 
@@ -51,6 +52,7 @@ M2（视频下载）在阶段 2 基线上加入 Chaquopy + yt-dlp 内核：APK 5
 | 阶段 1 | 约 2 分 27 秒 | 18 个 task，单模块 |
 | 阶段 2 | 2 分 47 秒（job 全程 3 分 23 秒） | 12 个模块，run 47989703383 |
 | M2 | 1 分 05 秒（job 全程 1 分 53 秒） | Chaquopy pip 安装 + 2 个 ABI，run 47998966511；同分支前一轮 run 47997243876 为 3 分 23 秒 |
+| M1 主题与背景 | 2 分 31 秒（job 全程 2 分 53 秒） | 12 个模块 + Coil 3.6.3 / DataStore 1.3.0 / Palette 1.1.0，run 47999749589 |
 
 构建命令固定为 `./gradlew :app:assembleDebug --no-daemon --console=plain`，debug 构建未开启混淆与资源压缩。
 
