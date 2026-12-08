@@ -7,6 +7,8 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.lsplugin.apksign)
     id("kotlin-parcelize")
+    // Modified by saki-LinkDeck, 2026-12-08: M2 视频内核（Chaquopy + yt-dlp）
+    id("com.chaquo.python")
 }
 
 val androidCompileSdkVersion = rootProject.extra["androidCompileSdkVersion"] as Int
@@ -24,6 +26,22 @@ apksign {
     storePasswordProperty = "KEYSTORE_PASSWORD"
     keyAliasProperty = "KEY_ALIAS"
     keyPasswordProperty = "KEY_PASSWORD"
+}
+
+// Modified by saki-LinkDeck, 2026-12-08: M2 视频内核（Chaquopy + yt-dlp）
+// 说明：插件只应用在 :app；Python 源码在 app/src/main/python/。
+// 只打包纯 Python 的 certifi；brotli / pycryptodomex 缺 armeabi-v7a 与 x86 的 cp313 wheel，
+// 会让未过滤 ABI 的构建失败，因此不打包（影响见 docs/OPEN_QUESTIONS.md）。
+chaquopy {
+    defaultConfig {
+        version = "3.13"
+        buildPython("python3.13")
+        pip {
+            install("yt-dlp==2026.12.6")
+            install("yt-dlp-ejs==0.9.0")
+            install("certifi")
+        }
+    }
 }
 
 android {
@@ -158,6 +176,9 @@ dependencies {
     implementation(libs.okhttp)
 
     implementation(libs.material.kolor)
+    // Modified by saki-LinkDeck, 2026-12-08: M2 视频合并（零 ffmpeg）
+    implementation(libs.androidx.media3.transformer)
+    implementation(libs.androidx.media3.exoplayer)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

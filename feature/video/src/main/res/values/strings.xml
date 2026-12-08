@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by saki-LinkDeck, 2026-12-08: 新增（M2 视频 Tab 文案，简体中文） -->
+<resources>
+    <string name="video_title">视频</string>
+    <string name="video_url_label">视频链接</string>
+    <string name="video_url_hint">粘贴或输入视频页面链接</string>
+    <string name="video_paste">粘贴</string>
+    <string name="video_parse">解析</string>
+    <string name="video_parsing">解析中…</string>
+    <string name="video_clear">清空</string>
+    <string name="video_clipboard_hint">检测到剪贴板里的链接，点「粘贴」填入</string>
+    <string name="video_result_title">解析结果</string>
+    <string name="video_duration">时长 %1$s</string>
+    <string name="video_uploader">发布者：%1$s</string>
+    <string name="video_playlist_note">检测到播放列表，暂只解析第一条</string>
+    <string name="video_format_title">选择格式</string>
+    <string name="video_format_size">约 %1$s</string>
+    <string name="video_format_merge">需合并音视频</string>
+    <string name="video_format_hls">HLS 转 MP4</string>
+    <string name="video_format_audio_only">仅音频</string>
+    <string name="video_size_unknown">大小未知</string>
+    <string name="video_download">下载</string>
+    <string name="video_queue_title">下载队列</string>
+    <string name="video_queue_empty">队列为空</string>
+    <string name="video_done_title">已完成</string>
+    <string name="video_done_empty">还没有已完成的下载</string>
+    <string name="video_state_queued">排队中</string>
+    <string name="video_state_downloading">下载中 %1$s</string>
+    <string name="video_state_merging">合并中</string>
+    <string name="video_state_paused">已暂停</string>
+    <string name="video_state_completed">已完成</string>
+    <string name="video_state_cancelled">已取消</string>
+    <string name="video_percent">%1$d%%</string>
+    <string name="video_part_progress">分片 %1$d/%2$d</string>
+    <string name="video_action_pause">暂停</string>
+    <string name="video_action_resume">继续</string>
+    <string name="video_action_cancel">取消</string>
+    <string name="video_action_retry">重试</string>
+    <string name="video_action_open">打开</string>
+    <string name="video_action_share">分享</string>
+    <string name="video_action_delete">删除</string>
+    <string name="video_error_no_network">当前没有网络连接，请检查后重试</string>
+    <string name="video_error_unsupported_site">暂不支持该站点</string>
+    <string name="video_error_parse_failed">解析失败：%1$s</string>
+    <string name="video_error_drm">该视频有版权保护，无法下载</string>
+    <string name="video_error_login_required">该视频需要登录，暂不支持</string>
+    <string name="video_error_engine_unavailable">下载内核不可用</string>
+    <string name="video_error_merge_failed">合并失败：%1$s</string>
+    <string name="video_error_empty_url">请先输入链接</string>
+    <string name="video_error_unknown">出错了：%1$s</string>
+    <string name="video_duplicate_title">重复下载</string>
+    <string name="video_duplicate_message">「%1$s」已经在下载列表里，仍要再下载一次吗？</string>
+    <string name="video_duplicate_confirm">仍然下载</string>
+    <string name="video_duplicate_cancel">取消</string>
+    <string name="video_open_failed">无法打开文件</string>
+</resources>
