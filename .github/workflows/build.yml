@@ -19,6 +19,8 @@ jobs:
 
     steps:
       - name: 检出代码
+        uses: actions/checkout@v4
+
       - name: 检测工程是否可构建
         id: probe
         run: |
@@ -28,8 +30,6 @@ jobs:
             echo "has_project=false" >> "$GITHUB_OUTPUT"
             echo "当前分支没有 Android 工程（缺 gradlew 或 app/build.gradle.kts），跳过构建"
           fi
-
-        uses: actions/checkout@v4
 
       - name: 安装 JDK 21
         if: steps.probe.outputs.has_project == 'true'
