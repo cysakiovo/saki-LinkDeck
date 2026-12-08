@@ -282,3 +282,39 @@
 ### Q57 直播平台范围（Q3）待确认
 - 现状：抖音 / 快手 / YouTube 仅占位（capabilities 全 false），`ExternalLiveResolver` 留接口。
 - 建议：主人确认首批是否追加抖音 / 快手 / 自定义 YouTube；YouTube 推 1.1（Q15）。
+### Q58 Release 资产未附 `.sha256` 时不做完整性校验
+- 现状：应用内更新在 release 里找到 `<apk>.sha256` 或同名 `.sha256` 时才校验；找不到时照常下载并在更新页提示「发布未提供校验值」。
+- 决定：不内置签名指纹校验（签名由 CI 与系统安装器负责），保持提示即可。
+- 影响：若下载链路被劫持，App 只会提示无校验值，不会拦截；建议 release 流程固定产出 `.sha256` 资产。
+### Q59 前台服务 `onTimeout` 只覆写 2 参重载
+- 现状：targetSdk 37 要求前台服务实现超时回调；本机无 Android SDK，无法核对 API 36 新增的 3 参重载签名。
+- 决定：`UpdateService` 只覆写 `onTimeout(startId: Int, fgsType: Int)`，超时后 `stopForeground(STOP_FOREGROUND_REMOVE)` 并在更新页提示已降级为后台下载。
+- 影响：若 3 参重载不回调 2 参版本，超时降级不会触发（下载仍在协程里继续）；真机验证清单里需覆盖超长下载场景。
+### Q60 语言切换在 API 31–32 置灰
+- 现状：语言切换用 `android.app.LocaleManager.applicationLocales`（API 33+），minSdk 为 31。
+- 决定：API 31–32 时该项置灰并在摘要写明原因，不做 `AppCompatDelegate.setApplicationLocales` 回退（会引入新依赖）。
+- 影响：Android 12 及以下用户只能跟随系统语言。
+### Q61 增强参数因 `:native:enhance` 缺失整组置灰
+- 现状：`settings.gradle.kts` 没有 `:native:enhance`，`native/` 目录为空；设置页用反射探测 `com.saki.linkdeck.enhance.EnhanceEngine` 判断可用性。
+- 决定：探测不到时线程数 / FP16 / 后端三项整组置灰并写明原因；偏好值仍可写入 DataStore。
+- 影响：等 M5 native 落地并提供探测类名后，需回来更新 `EnhanceAvailability.ENGINE_CLASS` 与可用性判定。
+### Q62 缓存清理未调用 Coil 磁盘缓存 API
+- 现状：本机 Gradle 缓存里没有 coil jar，无法核对 `DiskCache` 清理接口签名。
+- 决定：清缓存只调 `ThemeModule.imageLoader.memoryCache?.clear()` 并递归删除 `cacheDir/theme_bg` 目录内容。
+- 影响：若 Coil 磁盘缓存目录与 `cacheDir/theme_bg` 不一致，图片磁盘缓存会残留（统计值可能偏小）；真机验证清单需核对清理前后目录大小。
+### Q63 M6 单测未纳入 CI
+- 现状：CI 只跑 `:app:assembleDebug`，不编译 `src/test`；新增的 5 个单测文件（公告解析 / 版本过滤、免责声明版本判定、版本比较与 ETag、缓存统计）未在 CI 执行。
+- 决定：本轮只在交付报告里列出单测清单与本机可跑方式，不改 `.github/workflows/**`（禁区）。
+- 影响：单测正确性由代码审查保证；若后续要入 CI，需 lead 在 workflow 里加 `testDebugUnitTest` 任务。
+### Q64 C01 联盟推广文案与链接未提供
+- 现状：`me/promotion/Promotion.kt` 只有数据模型与列表组件，`PromotionRepository.items` 为空列表，空列表时不显示任何入口。
+- 决定：等主人提供三条推广文案 / 链接 / 来源说明后再填数据；本轮未写任何假链接或占位网址。
+- 影响：功能保留但当前不可见；填数据后需要同步 strings 与来源说明。
+### Q65 免责声明 Gate 需要 app 模块接线
+- 现状：首次启动必须弹窗并点「同意」才进主界面，`DisclaimerGate` 需包住 `MainActivity` 的全部内容。
+- 决定：已按 lead 授权只改 `app/src/main/java/com/saki/linkdeck/ui/MainActivity.kt`（公告 / 免责声明路由换成真实页面、最外层包 `DisclaimerGate`），未动 `ThemeModule.ensureInitialized()`、背景层、底栏与头像入口。
+- 影响：若后续重构 `MainActivity` 的 NavDisplay 外层结构，需保持 `DisclaimerGate` 仍在最外层，否则会绕过同意流程。
+### Q66 GitHub 匿名 API 限流与 6 小时检查间隔
+- 现状：更新检查匿名调 `https://api.github.com/repos/cysakiovo/saki-LinkDeck/releases/latest`，不带任何 token；最小间隔 6 小时，用户手动「检查更新」可强制刷新。
+- 决定：限流或网络异常时回退上次缓存的 release 并显示错误，不重试、不排队。
+- 影响：同一出口 IP 下多设备共享 60 次/小时额度，强制刷新过多会暂时拿不到新版（界面已有错误提示）。
