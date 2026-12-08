@@ -19,15 +19,27 @@ jobs:
 
     steps:
       - name: 检出代码
+      - name: 检测工程是否可构建
+        id: probe
+        run: |
+          if [ -f gradlew ] && [ -f app/build.gradle.kts ]; then
+            echo "has_project=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_project=false" >> "$GITHUB_OUTPUT"
+            echo "当前分支没有 Android 工程（缺 gradlew 或 app/build.gradle.kts），跳过构建"
+          fi
+
         uses: actions/checkout@v4
 
       - name: 安装 JDK 21
+        if: steps.probe.outputs.has_project == 'true'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "21"
 
       - name: 定位预装 Android SDK 的 sdkmanager
+        if: steps.probe.outputs.has_project == 'true'
         run: |
           SDKMANAGER="$(command -v sdkmanager || true)"
           if [ -z "$SDKMANAGER" ]; then
@@ -39,11 +51,13 @@ jobs:
           "$SDKMANAGER" --version
 
       - name: 安装 SDK 平台与构建工具
+        if: steps.probe.outputs.has_project == 'true'
         run: |
           yes | "$sdkmanager" --licenses > /dev/null || true
           "$sdkmanager" --install "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
 
       - name: 按需安装 NDK 与 CMake
+        if: steps.probe.outputs.has_project == 'true'
         run: |
           if [ -f app/src/main/cpp/CMakeLists.txt ] || grep -q externalNativeBuild app/build.gradle.kts; then
             "$sdkmanager" --install "ndk;26.1.10909125" "cmake;3.22.1"
@@ -52,6 +66,7 @@ jobs:
           fi
 
       - name: 缓存 Gradle
+        if: steps.probe.outputs.has_project == 'true'
         uses: actions/cache@v4
         with:
           path: |
@@ -62,9 +77,11 @@ jobs:
             ${{ runner.os }}-gradle-
 
       - name: 构建 Debug APK
+        if: steps.probe.outputs.has_project == 'true'
         run: ./gradlew :app:assembleDebug --no-daemon --console=plain
 
       - name: 上传 APK
+        if: steps.probe.outputs.has_project == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: saki-LinkDeck-debug-${{ github.sha }}
