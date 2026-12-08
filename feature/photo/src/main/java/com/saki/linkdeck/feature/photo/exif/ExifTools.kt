@@ -5,7 +5,7 @@ package com.saki.linkdeck.feature.photo.exif
 import android.content.Context
 import android.net.Uri
 import com.saki.linkdeck.feature.photo.decode.ImageSizeProbe
-import com.t8rin.exif.ExifInterface
+import androidx.exifinterface.media.ExifInterface
 import java.io.File
 
 /** 一条可展示的 EXIF 记录。[editable] 为 false 的标签（位置）不在编辑器里开放改写。 */
@@ -21,11 +21,13 @@ enum class ExifPolicy(val label: String) {
 /**
  * EXIF 查看 / 编辑 / 清除。
  *
- * 依赖上游 exif 8.4.4 AAR（Apache-2.0，JitPack，见 docs/PROVENANCE.md），
- * 公开 API 与 androidx.exifinterface 同源，额外支持写入。
+ * 依赖 androidx.exifinterface:exifinterface:1.4.2（Apache-2.0，Google Maven）。
+ * 原计划的 JitPack exif 8.4.4 AAR 在 aar-metadata 里声明
+ * coreLibraryDesugaringEnabled=true，必须改 app 模块 build.gradle.kts（禁区），
+ * 故按任务书回退方案改用 androidx 版本。
  *
  * 「一键清除」= 导出时不复制任何标签（输出文件不含 EXIF 段）；
- * 「仅清除位置」= 复制白名单时跳过全部 TAG_GPS_*；
+ * 「仅清位置」= 不复制 GPS 标签；
  * 「改标签」= setAttribute(tag, value) / setAttribute(tag, null) 删除。
  */
 object ExifTools {
@@ -186,20 +188,6 @@ object ExifTools {
         ExifInterface.TAG_LENS_MAKE,
         ExifInterface.TAG_LENS_MODEL,
         ExifInterface.TAG_LENS_SERIAL_NUMBER,
-        ExifInterface.TAG_LEARNING_OPT_OUT_IN,
-        ExifInterface.TAG_DEVELOPMENT_TYPE,
-        ExifInterface.TAG_DEVELOPMENT_TYPE_DESCRIPTION,
-        ExifInterface.TAG_DISTORTION_CORRECTION,
-        ExifInterface.TAG_CHROMATIC_ABERRATION_CORRECTION,
-        ExifInterface.TAG_SHADING_CORRECTION,
-        ExifInterface.TAG_NOISE_REDUCTION,
-        ExifInterface.TAG_IMAGE_TITLE,
-        ExifInterface.TAG_PHOTOGRAPHER,
-        ExifInterface.TAG_IMAGE_EDITOR,
-        ExifInterface.TAG_CAMERA_FIRMWARE,
-        ExifInterface.TAG_RAW_DEVELOPING_SOFTWARE,
-        ExifInterface.TAG_IMAGE_EDITING_SOFTWARE,
-        ExifInterface.TAG_METADATA_EDITING_SOFTWARE,
         ExifInterface.TAG_GPS_VERSION_ID,
         ExifInterface.TAG_GPS_LATITUDE_REF,
         ExifInterface.TAG_GPS_LATITUDE,

@@ -14,7 +14,7 @@
  * You should have received a copy of the Apache License
  * along with this program.  If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
  */
-// Modified by saki-LinkDeck, 2026-12-08: 包名 com.t8rin.cropper -> com.saki.linkdeck.photo.crop；移除 coil3 依赖，loadBitmap 改用本项目 SafeBitmapDecoder
+// Modified by saki-LinkDeck, 2026-12-08: 包名 com.t8rin.cropper -> com.saki.linkdeck.photo.crop；移除 coil3 依赖，loadBitmap 改用本项目 SafeBitmapDecoder；EXIF 改用 androidx.exifinterface
 
 package com.saki.linkdeck.photo.crop.crop
 
@@ -49,7 +49,7 @@ import com.saki.linkdeck.photo.crop.model.CropImageMask
 import com.saki.linkdeck.photo.crop.model.CropOutline
 import com.saki.linkdeck.photo.crop.model.CropPath
 import com.saki.linkdeck.photo.crop.model.CropShape
-import com.t8rin.exif.ExifInterface
+import androidx.exifinterface.media.ExifInterface
 import com.saki.linkdeck.feature.photo.decode.SafeBitmapDecoder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

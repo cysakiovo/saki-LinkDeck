@@ -58,6 +58,6 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.kotlinx.coroutines.core)
-    implementation(libs.image.toolbox.exif)
+    implementation(libs.androidx.exifinterface)
     testImplementation(libs.junit)
 }

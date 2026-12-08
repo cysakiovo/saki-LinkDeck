@@ -85,7 +85,7 @@
 - 影响：依赖图不够直观；`activity-compose` 还会带来 activity 依赖到 core 层。
 
 ### Q14 `:core:theme` 目前只有数据类与内存版仓库
-- 现状：`ThemeState`（只含 `schemaVersion` / `glass` / `darkMode`）、`GlassParams`（ADR §2.2 的 12 个字段，无默认值）、`ThemeRepository` 接口与 `InMemoryThemeRepository`；`:core:data` 的 `data/theme/` 包只有 `.gitkeep`。
+- 现状：`ThemeState`（只含 `schemaVersion` / `glass` / `darkMode`）、`GlassParams`（ADR `2.2 的 12 个字段，无默认值）、`ThemeRepository` 接口与 `InMemoryThemeRepository`；`:core:data` 的 `data/theme/` 包只有 `.gitkeep`。
 - 待做：M1 实现 `GlassLevelResolver`、`ThemeState` 补 background / color / font / shape、DataStore 版仓库与 v0→v1 映射。
 - 影响：M0 不阻塞；`GlassParams` 无默认值是刻意的（由 resolver 计算）。
 
@@ -109,3 +109,34 @@
 ### Q19 `out/` 目录的产物管理
 - 现状：`out/` 被 `.gitignore` 忽略；阶段 1 与阶段 2 的 debug APK 都取到 `out/`。
 - 决定：清理 `probe/kit-toolchain` 留下的陈旧产物 `out/artifact-16129523211/` 与 `out/artifact-16129523211.zip`，只保留本分支的 APK。
+
+### Q20 为读取裁剪框给上游 cropper 加了一个公开方法
+- 现状：复制改造的 `feature/photo/src/main/java/com/saki/linkdeck/photo/crop/ImageCropperState.kt` 里，上游的 `captureSnapshot` / `currentSnapshot` 都是 private，外部拿不到归一化裁剪框；本片新增了公开方法 `fun normalizedCropRect(): Rect?`（返回 `androidx.compose.ui.geometry.Rect`，未布局时为 null），`PhotoEditor` 的裁剪页在「完成」时读它写入 `PhotoOp.Crop`。
+- 选项：A 长期保留这个公开方法；B 改成 `internal` 并把裁剪页放进同一模块（当前已是同一模块，可行）；C 改为让 `ImageCropper` 回调裁剪矩形（改动上游更多）。
+- 影响：影响将来与上游 `lib/cropper` 的同步成本；A 最省事但扩大了 API 面。
+
+### Q21 裁剪只做了矩形，未接形状遮罩与全分辨率路径
+- 现状：裁剪页用 `RectCropShape` + `OutlineType.Rect`，并且 `sourceImageUri = null`（不走上游 `BitmapRegionDecoder` 的全分辨率区域解码）；导出时按归一化矩形在 ≤48 MP 的导出位图上 `Bitmap.createBitmap` 裁剪。
+- 选项：A 保持现状（矩形 + 预览坐标系）；B 接入上游的圆角 / 切角 / 椭圆 / 多边形 / 图片遮罩轮廓（需要 `CropAgent.crop` 的形状遮罩路径）；C 接入 `sourceImageUri` 全分辨率路径（>48 MP 的图可保留更多像素，但与预览坐标系耦合、且会写缓存文件）。
+- 影响：B / C 会显著增加单测与真机验证面；C 还涉及与导出 48 MP 上限的取舍。
+
+### Q22 EXIF 改写对 PNG / WebP 的可靠性未验证
+- 现状：`ExifTools.applyToFile` 用上游 exif 8.4.4 的 `setAttribute(tag, null)` + `saveAttributes()`；该 API 在 JPEG 上可靠，PNG / WebP 未在真机验证。「一键清除全部 EXIF」用「导出文件不写 EXIF 段」实现，不依赖写能力。
+- 选项：A 只在 JPEG 上启用「改写标签 / 仅清位置」，PNG / WebP 强制降级为清除或保留；B 等真机验证后再放开；C 换 `androidx.exifinterface`（不支持写 EXIF 3.1）。
+- 影响：若在 PNG / WebP 上静默失败，用户会以为改写生效；需要 UI 提示或限制。
+
+### Q23 EXIF 依赖：是否在 app 模块启用 core library desugaring 以换回 JitPack exif 8.4.4
+- 现状：首选 `com.github.T8RIN.ImageToolboxLibs:exif:8.4.4` 在首次 CI（run 47997169772）失败于 `:app:checkDebugAarMetadata`（该 AAR 的 `aar-metadata.properties` 要求 `coreLibraryDesugaringEnabled=true`）；`app/build.gradle.kts` 未启用 desugaring 且是本片禁区。已按任务书回退条款改用 `androidx.exifinterface:exifinterface:1.4.2`（Google Maven，`coreLibraryDesugaringEnabled=false`，`minCompileSdk=34`）。
+- 选项：A 保持 androidx.exifinterface 1.4.2（当前实现，无需改禁区）；B 由 lead 在 `app/build.gradle.kts` 加 `compileOptions { isCoreLibraryDesugaringEnabled = true }` 与 `coreLibraryDesugaring(...)` 依赖后换回 JitPack exif 8.4.4（多 14 个 XMP 类标签，且依赖 JitPack 可用性）。
+- 影响：A 零风险但少 14 个标签；B 能拿回完整标签集，但引入 desugaring（包体与方法数增量）与 JitPack 单点依赖。选 B 时需同步改 `ExifTools` / `CropAgent` 的 import 与 `gradle/libs.versions.toml`。
+- 备注：exif 8.4.4 的 AAR sha256 `8848ea5b880c3fb91c8a58a92ffaadbf1dbcd00854c5c710bec2958a93f94bf8`、POM sha256 `598aede6e7777c4bf8da9e3a6b504a7088cb5e3c6f737bd928ddc4a5c8868820`（备份已从仓库删除，需要时按此校验重新下载）。
+
+### Q24 修图模块的单测没有在 CI 里跑
+- 现状：`feature/photo/src/test/java/com/saki/linkdeck/feature/photo/session/{NormalizedRectTest,OpLogTest}.kt` 已写（纯 JVM，无 Android 依赖），但 `.github/workflows/build.yml` 只跑 `:app:assembleDebug`，不编译 test 源（与 Q11 同一缺口）。
+- 选项：A 在 workflow 里加 `./gradlew :feature:photo:testDebugUnitTest`；B 等 M6 统一补测试任务。
+- 影响：本片 `PhotoOp` / `OpLog` / `NormalizedRect` 的行为目前只有本地 `python3` 级自检与 CI 编译覆盖，没有执行覆盖。
+
+### Q25 导出文件不写 EXIF ORIENTATION
+- 现状：旋转 / 翻转用 `Matrix` 烘焙进像素，导出时不写 ORIENTATION 标签（`ExifTools` 的黑名单里含 ORIENTATION）；源图的 EXIF 方向在解码时由解码器处理。
+- 选项：A 保持现状（像素即真相，任何查看器都一致）；B 保留原 ORIENTATION 并在旋转后同步改写（需要额外维护方向与像素的一致性）。
+- 影响：A 最简单且不会出错，但「保留 EXIF」时 ORIENTATION 这一项会被丢掉，EXIF 面板应明确不展示它（本片已把它列入不复制标签）。
