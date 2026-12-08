@@ -1,0 +1,54 @@
+{
+  "code": 0,
+  "message": "ok",
+  "ttl": 1,
+  "data": {
+    "top_room_id": 10000001,
+    "recommend_room_list": [
+      {
+        "roomid": 10000001,
+        "title": "title_0001",
+        "uname": "user_0001",
+        "face": "https://example.invalid/avatar/0001.png",
+        "uid": 20000002,
+        "cover": "https://example.invalid/cover/0001.png",
+        "link": "https://example.invalid/live/10000001",
+        "online": 1000,
+        "keyframe": "https://example.invalid/keyframe/0001.png",
+        "area_v2_id": 1,
+        "area_v2_parent_id": 9,
+        "area_v2_name": "area_0001",
+        "area_v2_parent_name": "area_parent_0001",
+        "broadcast_type": 0,
+        "head_box": null,
+        "head_box_type": 0,
+        "is_auto_play": 0,
+        "flag": 0,
+        "verify": 0,
+        "pendant_Info": {}
+      },
+      {
+        "roomid": 10000002,
+        "title": "title_0002",
+        "uname": "user_0002",
+        "face": "https://example.invalid/avatar/0002.png",
+        "uid": 20000002,
+        "cover": "https://example.invalid/cover/0002.png",
+        "link": "https://example.invalid/live/10000002",
+        "online": 500,
+        "keyframe": "https://example.invalid/keyframe/0001.png",
+        "area_v2_id": 2,
+        "area_v2_parent_id": 9,
+        "area_v2_name": "area_0002",
+        "area_v2_parent_name": "area_parent_0001",
+        "broadcast_type": 0,
+        "head_box": null,
+        "head_box_type": 0,
+        "is_auto_play": 0,
+        "flag": 0,
+        "verify": 0,
+        "pendant_Info": {}
+      }
+    ]
+  }
+}

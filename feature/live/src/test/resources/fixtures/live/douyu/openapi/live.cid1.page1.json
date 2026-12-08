@@ -1,0 +1,25 @@
+{
+  "error": 0,
+  "data": [
+    {
+      "room_id": 10000001,
+      "room_src": "https://example.invalid/cover/0001.png",
+      "room_name": "title_0001",
+      "owner_uid": 20000002,
+      "online": 1000,
+      "hn": 1000,
+      "nickname": "user_0001",
+      "url": "https://example.invalid/room/10000001"
+    },
+    {
+      "room_id": 10000002,
+      "room_src": "https://example.invalid/cover/0001.png",
+      "room_name": "title_0002",
+      "owner_uid": 20000002,
+      "online": 500,
+      "hn": 500,
+      "nickname": "user_0002",
+      "url": "https://example.invalid/room/10000002"
+    }
+  ]
+}

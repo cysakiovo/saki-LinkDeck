@@ -1,0 +1,164 @@
+{
+  "status": 200,
+  "message": "",
+  "data": {
+    "stream": {
+      "baseSteamInfoList": [
+        {
+          "sCdnType": "AL",
+          "iIsMaster": 1,
+          "lChannelId": 1,
+          "lSubChannelId": 1,
+          "lPresenterUid": 20000002,
+          "sStreamName": "stream_0001",
+          "sFlvUrl": "http://stream.invalid/src/stream_0001.flv",
+          "sFlvUrlSuffix": "flv",
+          "sFlvAntiCode": "wsSecret=REDACTED&wsTime=6553F100&fm=REDACTED&ctype=tars_mp&fs=bgct&t=102",
+          "sHlsUrl": "http://stream.invalid/src/stream_0001.m3u8",
+          "sHlsUrlSuffix": "m3u8",
+          "sHlsAntiCode": "wsSecret=REDACTED&wsTime=6553F100&fm=REDACTED&ctype=tars_mp&fs=bgct&t=102",
+          "iLineIndex": 1,
+          "iIsMultiStream": 1,
+          "iPCPriorityRate": 100,
+          "iWebPriorityRate": 100,
+          "iMobilePriorityRate": 100,
+          "vFlvIPList": [],
+          "iIsP2PSupport": 0,
+          "sP2pUrl": "",
+          "sP2pUrlSuffix": "",
+          "sP2pAntiCode": "",
+          "lFreeFlag": 0,
+          "iIsHEVCSupport": 0,
+          "vP2pIPList": [],
+          "mpExtArgs": "",
+          "lTimespan": 0,
+          "newCFlvAntiCode": ""
+        }
+      ],
+      "flv": {
+        "multiLine": [],
+        "rateArray": [
+          {
+            "sDisplayName": "蓝光8M",
+            "iBitRate": 0,
+            "iCodecType": 0,
+            "iCompatibleFlag": 0,
+            "iHEVCBitRate": -1
+          },
+          {
+            "sDisplayName": "蓝光4M",
+            "iBitRate": 4000,
+            "iCodecType": 0,
+            "iCompatibleFlag": 0,
+            "iHEVCBitRate": -1
+          },
+          {
+            "sDisplayName": "超清",
+            "iBitRate": 2000,
+            "iCodecType": 0,
+            "iCompatibleFlag": 0,
+            "iHEVCBitRate": -1
+          },
+          {
+            "sDisplayName": "流畅",
+            "iBitRate": 500,
+            "iCodecType": 0,
+            "iCompatibleFlag": 0,
+            "iHEVCBitRate": -1
+          }
+        ]
+      },
+      "hls": {
+        "multiLine": [],
+        "rateArray": [
+          {
+            "sDisplayName": "蓝光8M",
+            "iBitRate": 0,
+            "iCodecType": 0,
+            "iCompatibleFlag": 0,
+            "iHEVCBitRate": -1
+          },
+          {
+            "sDisplayName": "蓝光4M",
+            "iBitRate": 4000,
+            "iCodecType": 0,
+            "iCompatibleFlag": 0,
+            "iHEVCBitRate": -1
+          },
+          {
+            "sDisplayName": "超清",
+            "iBitRate": 2000,
+            "iCodecType": 0,
+            "iCompatibleFlag": 0,
+            "iHEVCBitRate": -1
+          },
+          {
+            "sDisplayName": "流畅",
+            "iBitRate": 500,
+            "iCodecType": 0,
+            "iCompatibleFlag": 0,
+            "iHEVCBitRate": -1
+          }
+        ]
+      }
+    },
+    "liveStatus": "OFF",
+    "realLiveStatus": "OFF",
+    "profileInfo": {
+      "uid": 20000002,
+      "nick": "user_0001"
+    },
+    "chTopId": 1663,
+    "subChId": 1,
+    "welcomeText": "",
+    "roomPay": {
+      "roomPayStatus": 0
+    },
+    "isRoomPay": false,
+    "liveData": {
+      "uid": 20000002,
+      "nick": "user_0001",
+      "roomName": "title_0001",
+      "introduction": "intro_0001",
+      "gameFullName": "game_0001",
+      "gameHostName": "host_0001",
+      "gid": 1663,
+      "gameId": 1663,
+      "privateHost": "30000003",
+      "profileRoom": 10000001,
+      "avatar180": "https://example.invalid/avatar/0001.png",
+      "screenshot": "https://example.invalid/cover/0001.png",
+      "totalCount": 1000,
+      "userCount": 100,
+      "startTime": 1700000000,
+      "liveId": "live_0001",
+      "liveChannel": 1,
+      "channel": 1,
+      "shortChannel": 1,
+      "isBluRay": true,
+      "bluRayMBitRate": 8000,
+      "bitRate": 8000,
+      "bitRateInfo": "[{\"sDisplayName\": \"蓝光8M\", \"iBitRate\": 0, \"iCodecType\": 0, \"iCompatibleFlag\": 0, \"iHEVCBitRate\": -1}, {\"sDisplayName\": \"蓝光4M\", \"iBitRate\": 4000, \"iCodecType\": 0, \"iCompatibleFlag\": 0, \"iHEVCBitRate\": -1}, {\"sDisplayName\": \"超清\", \"iBitRate\": 2000, \"iCodecType\": 0, \"iCompatibleFlag\": 0, \"iHEVCBitRate\": -1}, {\"sDisplayName\": \"流畅\", \"iBitRate\": 500, \"iCodecType\": 0, \"iCompatibleFlag\": 0, \"iHEVCBitRate\": -1}]",
+      "multiStreamFlag": true,
+      "codecType": 0,
+      "isAutoBitrate": false,
+      "isSecret": false,
+      "isRoomPay": false,
+      "roomLimit": 0,
+      "screenType": 0,
+      "liveSourceType": 0,
+      "liveCompatibleFlag": 0,
+      "mStreamRatioWeb": {
+        "TX": 100,
+        "AL": -1,
+        "HS": 0
+      },
+      "streamsInfo": "[]",
+      "time": 1700000000,
+      "updateCacheTime": 1700000000,
+      "yyid": "30000003",
+      "activityCount": 1000,
+      "popular": 0
+    }
+  }
+}

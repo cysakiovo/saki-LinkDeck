@@ -1,0 +1,58 @@
+{
+  "code": 0,
+  "message": "ok",
+  "ttl": 1,
+  "data": [
+    {
+      "id": 9,
+      "name": "area_parent_0001",
+      "list": [
+        {
+          "id": 1,
+          "parent_id": 9,
+          "old_area_id": 1,
+          "name": "area_0001",
+          "act_id": 0,
+          "pk_status": 0,
+          "hot_status": 0,
+          "lock_status": 0,
+          "pic": "https://example.invalid/area/0001.png",
+          "parent_name": "area_parent_0001",
+          "area_type": 0
+        },
+        {
+          "id": 2,
+          "parent_id": 9,
+          "old_area_id": 2,
+          "name": "area_0002",
+          "act_id": 0,
+          "pk_status": 0,
+          "hot_status": 0,
+          "lock_status": 0,
+          "pic": "https://example.invalid/area/0001.png",
+          "parent_name": "area_parent_0001",
+          "area_type": 0
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "area_parent_0002",
+      "list": [
+        {
+          "id": 3,
+          "parent_id": 10,
+          "old_area_id": 3,
+          "name": "area_0003",
+          "act_id": 0,
+          "pk_status": 0,
+          "hot_status": 0,
+          "lock_status": 0,
+          "pic": "https://example.invalid/area/0001.png",
+          "parent_name": "area_parent_0002",
+          "area_type": 0
+        }
+      ]
+    }
+  ]
+}

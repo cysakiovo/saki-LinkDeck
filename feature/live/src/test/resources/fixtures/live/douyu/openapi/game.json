@@ -1,0 +1,13 @@
+{
+  "error": 0,
+  "data": [
+    {
+      "cate_id": 1,
+      "game_name": "area_0001",
+      "short_name": "area_0001",
+      "game_url": "https://example.invalid/directory/area_0001",
+      "game_src": "https://example.invalid/area/0001.png",
+      "game_icon": "https://example.invalid/area/0001.png"
+    }
+  ]
+}

@@ -244,3 +244,41 @@
 ### Q47 CI 存在与代码无关的瞬时插件解析失败
 - 现状：曾出现 `Plugin [id: 'org.jetbrains.kotlin.android', version: '2.4.20'] was not found`（配置阶段 18 秒失败）；`settings.gradle.kts` 的 `pluginManagement` 只有 google / mavenCentral，且不在 M1 可改范围。
 - 影响：需重推触发新 run；installation token 无 re-run 权限。
+### Q48 B站直播搜索的 Wbi 签名未实现
+- 现状：`search` 降级为「推荐 + 前 6 个父分区首页」聚合后的本地关键词过滤，capabilities 标注 `searchIsLocalFilter`。
+- 原因：Wbi 签名属平台风控，可行性文档刻意不记录算法，红线禁止实现绕过风控的逻辑。
+- 影响：搜索结果不完整，无法翻到远端结果。
+- 建议：主人拍板是否允许实现 Wbi 签名；否则 v1.0.0 保持本地过滤。
+### Q49 斗鱼播放地址需要请求签名
+- 现状：capabilities.playUrls = false，只做分区 / 列表 / 详情；留 `DouyuStreamSigner` SPI 占位。
+- 原因：`did / tt / auth / enc_data` 的生成属风控签名，开放 API 不提供流地址。
+- 影响：斗鱼房间页只能看状态，不能播放。
+- 建议：主人拍板是否允许实现签名；若不允许，斗鱼在 v1.0.0 定位为「仅浏览」。
+### Q50 虎牙 HLS 线路匿名 403 与 http 明文流（Q2）
+- 现状：虎牙 FLV 把 http 改写为 https 实测 200（Content-Type video/x-flv），可用；HLS（`stream.hls.multiLine`）http 与 https 均 403，本片一律标记不可用并在 UI 禁用。
+- 影响：虎牙只能用 FLV 播放；需要明文放行时受 Q2 阻塞。
+- 建议：Q2 拍板是否放行明文（需改 app 的 network_security_config，属禁区）；或确认虎牙 HLS 是否需要特定 UA / 参数。
+### Q51 虎牙弹幕握手未在本机验证
+- 现状：按可行性文档字段形态实现（Tars 二进制 + 两条 WupReq + RegisterGroupReq + 60 秒心跳 + S2C_MsgPushReq 映射）；本机匿名探测连接成功但 12 秒内无任何回包。
+- 影响：字段 tag 可能与真实协议不一致，弹幕可能收不到。
+- 建议：真机抓包核对 tag；或由主人决定 v1.0.0 先关闭虎牙弹幕。
+### Q52 B站弹幕 getDanmuInfo 在本机 IP 恒返回 -352
+- 现状：已实现 buvid3 匿名指纹 + Referer / Origin 流程，-352 映射为可读风控错误；本机多种组合均 -352。
+- 影响：本机无法验证弹幕链路。
+- 建议：真机验证；若普遍 -352，考虑是否需要用户自行提供的 Cookie（Q6）。
+### Q53 B站弹幕 protover=3（brotli）未实现
+- 现状：认证包固定 protover=2（zlib）；解析器遇到 version=3 直接跳过。
+- 影响：若服务端只推 brotli 包，会丢弹幕。
+- 建议：真机确认服务端实际下发的 protover；需要时再引入 brotli 解码依赖。
+### Q54 PiP / MediaSession 需要改 app manifest
+- 现状：本片未做（`app/**` 属禁区）。
+- 建议：lead 派单在 app 模块声明 PiP 与 MediaSession 后再接入。
+### Q55 明文 http 流放行需要改 app 资源
+- 现状：本片只播 https；app 的 network_security_config 属禁区。
+- 建议：Q2 拍板后由 lead 在 app 模块按域名白名单最小化放行。
+### Q56 直播模块的 HTTP 客户端归属
+- 现状：`:feature:live` 自建 OkHttpClient（libs.okhttp 5.5.0），不依赖 `:core:network`（m2-video 正在改）。
+- 建议：m2-video 合并稳定后评估是否改用共享 HttpClient，以统一 UA / 超时 / 代理策略。
+### Q57 直播平台范围（Q3）待确认
+- 现状：抖音 / 快手 / YouTube 仅占位（capabilities 全 false），`ExternalLiveResolver` 留接口。
+- 建议：主人确认首批是否追加抖音 / 快手 / 自定义 YouTube；YouTube 推 1.1（Q15）。

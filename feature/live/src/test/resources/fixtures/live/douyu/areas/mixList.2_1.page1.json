@@ -1,0 +1,42 @@
+{
+  "code": 0,
+  "msg": "",
+  "data": {
+    "ct": 1,
+    "pgcnt": 1,
+    "rl": [
+      {
+        "type": 1,
+        "rid": 10000001,
+        "rn": "title_0001",
+        "uid": 20000002,
+        "nn": "user_0001",
+        "cid1": 2,
+        "cid2": 1,
+        "cid3": 1,
+        "cid2_display": "area_0001",
+        "c2url": "https://example.invalid/directory/area_0001",
+        "c2url_display": "https://example.invalid/directory/area_0001",
+        "c2name": "area_0001",
+        "c2name_display": "area_0001",
+        "iv": 0,
+        "av": "https://example.invalid/avatar/0001.png",
+        "ol": 1000,
+        "icdata": {},
+        "dot": 0,
+        "edot": 0,
+        "subrt": 0,
+        "topid": 0,
+        "oaid": 0,
+        "bid": 0,
+        "gldid": 0,
+        "rs1": "https://example.invalid/cover/0001.png",
+        "rs16": "https://example.invalid/cover/0001.png",
+        "rs16_avif": "",
+        "rs_ext": {},
+        "utag": "",
+        "rpos": 1
+      }
+    ]
+  }
+}

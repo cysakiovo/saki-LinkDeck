@@ -1,0 +1,159 @@
+{
+  "code": 0,
+  "message": "ok",
+  "ttl": 1,
+  "data": {
+    "room_id": 10000001,
+    "short_id": 0,
+    "uid": 20000002,
+    "is_hidden": false,
+    "is_locked": false,
+    "is_portrait": false,
+    "live_status": 1,
+    "hidden_till": 0,
+    "lock_till": 0,
+    "encrypted": false,
+    "pwd_verified": false,
+    "live_time": 1700000000,
+    "room_shield": 0,
+    "all_special_types": [],
+    "playurl_info": {
+      "conf_json": "{}",
+      "playurl": {
+        "cid": 10000001,
+        "g_qn_desc": [
+          {
+            "qn": 10000,
+            "desc": "原画",
+            "hdr_desc": null,
+            "attr_desc": null,
+            "hdr_type": 0,
+            "media_base_desc": null,
+            "eotf": null
+          },
+          {
+            "qn": 400,
+            "desc": "蓝光",
+            "hdr_desc": null,
+            "attr_desc": null,
+            "hdr_type": 0,
+            "media_base_desc": null,
+            "eotf": null
+          },
+          {
+            "qn": 250,
+            "desc": "超清",
+            "hdr_desc": null,
+            "attr_desc": null,
+            "hdr_type": 0,
+            "media_base_desc": null,
+            "eotf": null
+          }
+        ],
+        "stream": [
+          {
+            "protocol_name": "http_stream",
+            "format": [
+              {
+                "format_name": "flv",
+                "codec": [
+                  {
+                    "codec_name": "avc",
+                    "current_qn": 250,
+                    "accept_qn": [
+                      10000,
+                      400,
+                      250
+                    ],
+                    "base_url": "/live-bvc/000000/live_00000001_0000000_2500.flv?",
+                    "url_info": [
+                      {
+                        "host": "https://stream.invalid",
+                        "extra": "expires=1700003600&pt=web&deadline=1700003600&len=0&oi=REDACTED&platform=web&qn=250&upsig=REDACTED&site=REDACTED",
+                        "stream_ttl": 0
+                      },
+                      {
+                        "host": "https://stream2.invalid",
+                        "extra": "expires=1700003600&pt=web&deadline=1700003600&len=0&oi=REDACTED&platform=web&qn=250&upsig=REDACTED&site=REDACTED",
+                        "stream_ttl": 0
+                      }
+                    ],
+                    "hdr_qn": null,
+                    "dolby_type": 0,
+                    "attr_name": "",
+                    "hdr_type": 0,
+                    "drm": false,
+                    "drm_key_systems": [],
+                    "video_codecs": "avc1",
+                    "audio_codecs": "mp4a",
+                    "session": "REDACTED",
+                    "is_pushing": false,
+                    "stream_resource_req": null,
+                    "video_color_info": null,
+                    "media_info": null
+                  }
+                ],
+                "master_url": ""
+              }
+            ]
+          },
+          {
+            "protocol_name": "http_hls",
+            "format": [
+              {
+                "format_name": "ts",
+                "codec": [
+                  {
+                    "codec_name": "avc",
+                    "current_qn": 250,
+                    "accept_qn": [
+                      10000,
+                      400,
+                      250
+                    ],
+                    "base_url": "/live-bvc/000000/live_00000001_0000000_2500.ts?",
+                    "url_info": [
+                      {
+                        "host": "https://stream.invalid",
+                        "extra": "expires=1700003600&pt=web&deadline=1700003600&len=0&oi=REDACTED&platform=web&qn=250&upsig=REDACTED&site=REDACTED",
+                        "stream_ttl": 0
+                      }
+                    ],
+                    "hdr_qn": null,
+                    "dolby_type": 0,
+                    "attr_name": "",
+                    "hdr_type": 0,
+                    "drm": false,
+                    "drm_key_systems": [],
+                    "video_codecs": "avc1",
+                    "audio_codecs": "mp4a",
+                    "session": "REDACTED",
+                    "is_pushing": false,
+                    "stream_resource_req": null,
+                    "video_color_info": null,
+                    "media_info": null
+                  }
+                ],
+                "master_url": ""
+              }
+            ]
+          }
+        ],
+        "p2p_data": null,
+        "dolby_qn": null,
+        "hot": false,
+        "hdr_metadata_degrade_desc": null
+      },
+      "expected_quality": 0,
+      "qn_desc_more_ab": null
+    },
+    "official_type": 0,
+    "official_room_id": 0,
+    "risk_with_delay": 0,
+    "multi_screen_info": null,
+    "pure_control_function": null,
+    "degraded_playurl": null,
+    "subtitle_cfg": null,
+    "relay_room_id": 0
+  }
+}
