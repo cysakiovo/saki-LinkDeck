@@ -1,0 +1,104 @@
+{
+  "schema": "saki-linkdeck/m3-fixture/1",
+  "kind": "mega-error-codes",
+  "dependsOnExternalResource": false,
+  "note": "Mega API 错误码到 ProviderResult 分类的期望映射；纯本地表驱动，不发请求",
+  "cases": [
+    {
+      "code": -1,
+      "expectKind": "Failure",
+      "expectCode": "MEGA_RETRY_-1",
+      "expectRetryable": true
+    },
+    {
+      "code": -2,
+      "expectKind": "Failure",
+      "expectCode": "MEGA_EARGS",
+      "expectRetryable": false
+    },
+    {
+      "code": -3,
+      "expectKind": "Failure",
+      "expectCode": "MEGA_RETRY_-3",
+      "expectRetryable": true
+    },
+    {
+      "code": -4,
+      "expectKind": "Failure",
+      "expectCode": "MEGA_RETRY_-4",
+      "expectRetryable": true
+    },
+    {
+      "code": -6,
+      "expectKind": "Failure",
+      "expectCode": "MEGA_RETRY_-6",
+      "expectRetryable": true
+    },
+    {
+      "code": -8,
+      "expectKind": "Expired",
+      "expectCode": null,
+      "expectRetryable": false
+    },
+    {
+      "code": -9,
+      "expectKind": "Failure",
+      "expectCode": "MEGA_ENOENT",
+      "expectRetryable": false
+    },
+    {
+      "code": -10,
+      "expectKind": "NeedsLogin",
+      "expectCode": null,
+      "expectRetryable": false
+    },
+    {
+      "code": -11,
+      "expectKind": "Failure",
+      "expectCode": "MEGA_EEXIST",
+      "expectRetryable": false
+    },
+    {
+      "code": -14,
+      "expectKind": "Failure",
+      "expectCode": "MEGA_EKEY",
+      "expectRetryable": false
+    },
+    {
+      "code": -15,
+      "expectKind": "NeedsLogin",
+      "expectCode": null,
+      "expectRetryable": false
+    },
+    {
+      "code": -16,
+      "expectKind": "Failure",
+      "expectCode": "MEGA_EBLOCKED",
+      "expectRetryable": false
+    },
+    {
+      "code": -17,
+      "expectKind": "RateLimited",
+      "expectCode": null,
+      "expectRetryable": true
+    },
+    {
+      "code": -18,
+      "expectKind": "Failure",
+      "expectCode": "MEGA_RETRY_-18",
+      "expectRetryable": true
+    },
+    {
+      "code": -24,
+      "expectKind": "Failure",
+      "expectCode": "MEGA_RETRY_-24",
+      "expectRetryable": true
+    },
+    {
+      "code": -99,
+      "expectKind": "Failure",
+      "expectCode": "MEGA_ERR_-99",
+      "expectRetryable": false
+    }
+  ]
+}
