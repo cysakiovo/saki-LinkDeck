@@ -1,3 +1,4 @@
+// Modified by saki-LinkDeck, 2026-12-08: renamed package
 @file:Suppress("UnstableApiUsage")
 
 plugins {
@@ -88,15 +89,6 @@ android {
         checkReleaseBuilds = true
     }
 
-    testOptions {
-        unitTests.all {
-            it.systemProperty("app.resourcesDir", file("src/main/res").absolutePath)
-            it.systemProperty("app.localeFilters", androidResources.localeFilters.joinToString(","))
-            it.inputs.files(fileTree("src/main/res") { include("values*/strings.xml") })
-                .withPropertyName("translationFiles")
-        }
-    }
-
     compileOptions {
         sourceCompatibility = androidSourceCompatibility
         targetCompatibility = androidTargetCompatibility
@@ -116,6 +108,17 @@ base {
 }
 
 dependencies {
+    implementation(project(":core:common"))
+    implementation(project(":core:ui"))
+    implementation(project(":core:data"))
+    implementation(project(":core:network"))
+    implementation(project(":core:theme"))
+    implementation(project(":feature:video"))
+    implementation(project(":feature:files"))
+    implementation(project(":feature:live"))
+    implementation(project(":feature:tools"))
+    implementation(project(":feature:photo"))
+    implementation(project(":feature:me"))
     implementation(libs.androidx.activity.compose)
 
     implementation(platform(libs.androidx.compose.bom))

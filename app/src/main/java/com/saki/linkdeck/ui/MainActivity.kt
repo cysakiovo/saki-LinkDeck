@@ -52,7 +52,12 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import kotlinx.coroutines.flow.MutableStateFlow
-import com.saki.linkdeck.R
+import com.saki.linkdeck.core.ui.R
+import com.saki.linkdeck.feature.files.FilesScreen
+import com.saki.linkdeck.feature.live.LiveScreen
+import com.saki.linkdeck.feature.photo.PhotoScreen
+import com.saki.linkdeck.feature.tools.ToolsScreen
+import com.saki.linkdeck.feature.video.VideoScreen
 import com.saki.linkdeck.ui.component.bottombar.BottomBar
 import com.saki.linkdeck.ui.component.bottombar.MainPagerState
 import com.saki.linkdeck.ui.component.bottombar.SideRail
@@ -64,7 +69,6 @@ import com.saki.linkdeck.ui.navigation3.Route
 import com.saki.linkdeck.ui.navigation3.rememberNavigator
 import com.saki.linkdeck.ui.screen.about.AboutScreen
 import com.saki.linkdeck.ui.screen.colorpalette.ColorPaletteScreen
-import com.saki.linkdeck.ui.screen.home.HomePager
 import com.saki.linkdeck.ui.screen.me.MeScreen
 import com.saki.linkdeck.ui.screen.placeholder.PlaceholderPager
 import com.saki.linkdeck.ui.screen.permission.PermissionScreen
@@ -274,15 +278,14 @@ fun MainScreen(
                     ),
                 ) { page ->
                     val isCurrentPage = page == settledPage
-                    val titleRes = when (page) {
-                        0 -> R.string.tab_video
-                        1 -> R.string.tab_files
-                        2 -> R.string.tab_live
-                        3 -> R.string.tab_tools
-                        else -> R.string.tab_photo
-                    }
                     if (isCurrentPage || contentReady) {
-                        PlaceholderPager(titleRes = titleRes, bottomInnerPadding = bottomInnerPadding)
+                        when (page) {
+                            0 -> VideoScreen(bottomInnerPadding = bottomInnerPadding)
+                            1 -> FilesScreen(bottomInnerPadding = bottomInnerPadding)
+                            2 -> LiveScreen(bottomInnerPadding = bottomInnerPadding)
+                            3 -> ToolsScreen(bottomInnerPadding = bottomInnerPadding)
+                            else -> PhotoScreen(bottomInnerPadding = bottomInnerPadding)
+                        }
                     }
                 }
                 MeAvatarEntry(

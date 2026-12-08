@@ -1,3 +1,4 @@
+// Modified by saki-LinkDeck, 2026-12-08: renamed package
 package com.saki.linkdeck.ui.viewmodel
 
 import android.content.Context
@@ -9,7 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import com.saki.linkdeck.data.repository.SettingsRepository
 import com.saki.linkdeck.data.repository.SettingsRepositoryImpl
-import com.saki.linkdeck.templateApp
+import com.saki.linkdeck.core.common.templateApp
 import com.saki.linkdeck.ui.UiMode
 import com.saki.linkdeck.ui.theme.ThemeController
 

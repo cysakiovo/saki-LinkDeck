@@ -1,3 +1,4 @@
+// Modified by saki-LinkDeck, 2026-12-08: rootProject.name
 @file:Suppress("UnstableApiUsage")
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
@@ -18,4 +19,17 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "saki-LinkDeck"
-include(":app")
+include(
+    ":app",
+    ":core:common",
+    ":core:ui",
+    ":core:data",
+    ":core:network",
+    ":core:theme",
+    ":feature:video",
+    ":feature:files",
+    ":feature:live",
+    ":feature:tools",
+    ":feature:photo",
+    ":feature:me",
+)
