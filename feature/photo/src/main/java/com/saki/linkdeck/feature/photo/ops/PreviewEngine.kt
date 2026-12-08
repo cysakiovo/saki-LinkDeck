@@ -26,10 +26,16 @@ class PreviewEngine {
 
     private val checkpoints = ArrayList<Checkpoint>()
 
+    /** 已进入检查点的位图：渲染途中绝不能 recycle（上一帧 UI 可能仍持有）。 */
+    private val stored = ArrayList<Bitmap>()
+
     /** 换图或重置时调用：丢弃全部检查点引用（不 recycle）。 */
     fun invalidate() {
         checkpoints.clear()
+        stored.clear()
     }
+
+    private fun isStored(bitmap: Bitmap): Boolean = stored.any { it === bitmap }
 
     suspend fun render(
         source: Bitmap,
@@ -45,11 +51,13 @@ class PreviewEngine {
         while (index < ops.size) {
             val end = min(ops.size, index + CHUNK)
             val offset = (index - prefixSize).toFloat()
-            val next = BitmapOps.applyAll(current, ops.subList(index, end)) { step ->
-                onProgress((offset + step) / total)
-            }
+            val next = BitmapOps.applyAll(
+                current,
+                ops.subList(index, end),
+                onProgress = { step -> onProgress((offset + step) / total) }
+            )
             if (next !== current) {
-                if (owned) current.recycle()
+                if (owned && !isStored(current)) current.recycle()
                 current = next
                 owned = true
             }
@@ -64,7 +72,11 @@ class PreviewEngine {
     private fun maybeStore(prefix: List<PhotoOp>, bitmap: Bitmap) {
         if (MemoryBudget.availableHeapBytes() < bitmap.byteCount.toLong() * 2) return
         checkpoints.add(Checkpoint(prefix, bitmap))
-        while (checkpoints.size > MAX_CHECKPOINTS) checkpoints.removeAt(0)
+        stored.add(bitmap)
+        while (checkpoints.size > MAX_CHECKPOINTS) {
+            val dropped = checkpoints.removeAt(0)
+            stored.remove(dropped.bitmap)
+        }
     }
 
     private fun bestCheckpoint(ops: List<PhotoOp>): Checkpoint? {
