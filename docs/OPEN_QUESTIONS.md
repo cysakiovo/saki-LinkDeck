@@ -130,7 +130,7 @@
 
 ### Q23 yt-dlp extras 的取舍
 - 现状：只打包纯 Python 的 `certifi==2026.11.20`（MPL-2.0）；`brotli`、`pycryptodomex`、`mutagen`、`urllib3`、`requests`、`websockets`、`curl-cffi` 都没有打包。
-- 影响：缺 brotli → 部分站点的压缩响应回落 gzip/deflate；缺 pycryptodomex → AES 解密走 yt-dlp 的纯 Python 回退（只有 RSA 路径受影响，登录不在 M2 范围）；缺 mutagen → 不能写封面/元数据；缺 urllib3/requests → 只影响备用后端；缺 websockets → twitcasting 等个别站点不可用；缺 curl-cffi → 无法 impersonate，部分站点可能 403。体积上 `requirements-common.imy` 为 5,843,654 B（含 yt-dlp、yt-dlp-ejs、certifi）。
+- 影响：缺 brotli → 部分站点的压缩响应回落 gzip/deflate；缺 pycryptodomex → AES 解密走 yt-dlp 的纯 Python 回退（只有 RSA 路径受影响，登录不在 M2 范围）；缺 mutagen → 不能写封面/元数据；缺 urllib3/requests → 只影响备用后端；缺 websockets → twitcasting 等个别站点不可用；缺 curl-cffi → 无法 impersonate，部分站点可能 403。体积上 `requirements-common.imy` 为 5,843,010 B（含 yt-dlp、yt-dlp-ejs、certifi）。
 - 选项：A 保持最小集合（现状）；B 按真机实测的失败站点逐个补。
 - 决定：M2 取 A；补包前先在真机复现缺失症状。
 
