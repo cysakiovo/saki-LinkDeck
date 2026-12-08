@@ -148,6 +148,16 @@ class PhotoViewModel : ViewModel() {
 
     fun applyOp(context: Context, op: PhotoOp) {
         val source = sourceBitmap ?: return
+        // 标记层恒排在渲染链最后（见 Pipeline.steps），几何操作不会作用于已画的标记。
+        // 为避免导出时标记错位，已有标记层时拒绝新的几何操作。
+        val geometry = op is PhotoOp.Crop || op is PhotoOp.Rotate ||
+            op is PhotoOp.Flip || op is PhotoOp.Resize
+        if (geometry && log.ops.any { it is PhotoOp.Markup }) {
+            _uiState.value = _uiState.value.copy(
+                message = "已有标记层：请先撤销或删除标记，再做裁剪 / 旋转 / 调整尺寸"
+            )
+            return
+        }
         launchBusy {
             log.apply(op)
             rebuild(source)
