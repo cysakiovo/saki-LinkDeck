@@ -8,10 +8,16 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.saki.linkdeck.core.theme.BackgroundSpec
 import com.saki.linkdeck.core.ui.R
+import com.saki.linkdeck.feature.photo.background.AppBackground
+import com.saki.linkdeck.feature.photo.background.BackgroundImageParams
+import com.saki.linkdeck.feature.photo.picker.ColorPickerMath
+import com.saki.linkdeck.feature.photo.picker.PickedColor
 import com.saki.linkdeck.feature.photo.decode.ImageSize
 import com.saki.linkdeck.feature.photo.decode.MemoryBudget
 import com.saki.linkdeck.feature.photo.decode.SafeBitmapDecoder
@@ -64,7 +70,13 @@ data class PhotoUiState(
     val exifPolicy: ExifPolicy = ExifPolicy.Keep,
     val exifOverrides: Map<String, String?> = emptyMap(),
     val exifRemoved: Set<String> = emptySet(),
-    val lastExport: ExportResult? = null
+    val lastExport: ExportResult? = null,
+    /** 是否可以「恢复之前的背景」（一次性撤销）。 */
+    val canRestoreBackground: Boolean = false,
+    /** B04 取色器：当前取到的颜色（不写入操作日志）。 */
+    val pickedColor: PickedColor? = null,
+    /** B04 取色器：最近取色记录（最多 ColorPickerMath.HISTORY_LIMIT 条）。 */
+    val colorHistory: List<PickedColor> = emptyList()
 )
 
 /**
@@ -113,6 +125,7 @@ class PhotoViewModel : ViewModel() {
             val exif = withContext(Dispatchers.IO) { ExifTools.read(app, uri) }
             val gps = withContext(Dispatchers.IO) { ExifTools.hasGps(app, uri) }
             sourceBitmap = decoded.bitmap
+            previewBitmap = decoded.bitmap
             log.clear()
             engine.invalidate()
             nextId = 1L
@@ -139,6 +152,8 @@ class PhotoViewModel : ViewModel() {
                 exifOverrides = emptyMap(),
                 exifRemoved = emptySet(),
                 lastExport = null,
+                pickedColor = null,
+                colorHistory = emptyList(),
                 message = note
             )
         }
@@ -252,6 +267,7 @@ class PhotoViewModel : ViewModel() {
                 engine.render(source, steps) { value -> progress(value, "渲染预览") }
             }
         }
+        previewBitmap = out
         _uiState.value = _uiState.value.copy(
             result = out.asImageBitmap(),
             resultSize = ImageSize(out.width, out.height),
@@ -422,6 +438,98 @@ class PhotoViewModel : ViewModel() {
 
     fun clearMessage() {
         _uiState.value = _uiState.value.copy(message = null)
+    }
+
+    // ---------- Must 12：设为 App 背景 ----------
+
+    /** 上一份背景，只记在内存里做一次性撤销；绝不删除旧背景文件（删除只归个性化页管）。 */
+    private var previousBackground: BackgroundSpec? = null
+    private var previewBitmap: Bitmap? = null
+
+    /** 把当前图片（含全部已应用操作）导出为 JPEG 后登记为 App 背景。 */
+    fun setAsAppBackground(context: Context, params: BackgroundImageParams) {
+        val uri = currentUri ?: return
+        val app = context.applicationContext
+        launchBusy {
+            val before = AppBackground.current()
+            AppBackground.applyImage(app, uri, log.ops, baseName(app, uri), params) { value, label ->
+                progress(value, "背景 " + label)
+            }
+            previousBackground = before
+            _uiState.value = _uiState.value.copy(
+                canRestoreBackground = true,
+                message = "已设为 App 背景，可在「我的 → 个性化」里继续调整"
+            )
+        }
+    }
+
+    /** 一次性撤销：把上一份背景写回主题。 */
+    fun restorePreviousBackground() {
+        val previous = previousBackground ?: return
+        previousBackground = null
+        launchBusy {
+            AppBackground.restore(previous)
+            _uiState.value = _uiState.value.copy(
+                canRestoreBackground = false,
+                message = "已恢复之前的背景"
+            )
+        }
+    }
+
+    // ---------- B04：取色器（不写入操作日志） ----------
+
+    /** 在预览位图上取色。[nx] / [ny] 是 0..1 的归一化坐标；[average] 为 true 时取 3×3 均值。 */
+    fun pickColor(nx: Float, ny: Float, average: Boolean) {
+        val bitmap = previewBitmap ?: return
+        if (bitmap.width <= 0 || bitmap.height <= 0) return
+        val x = (nx.coerceIn(0f, 1f) * bitmap.width).toInt().coerceIn(0, bitmap.width - 1)
+        val y = (ny.coerceIn(0f, 1f) * bitmap.height).toInt().coerceIn(0, bitmap.height - 1)
+        val picked = runCatching {
+            if (average) {
+                ColorPickerMath.average3x3(
+                    { px, py -> bitmap.getPixel(px, py) },
+                    x,
+                    y,
+                    bitmap.width,
+                    bitmap.height
+                )
+            } else {
+                ColorPickerMath.fromArgb(bitmap.getPixel(x, y))
+            }
+        }.getOrNull() ?: return
+        _uiState.value = _uiState.value.copy(pickedColor = picked)
+    }
+
+    /** 把当前取到的颜色压进最近记录（点按 / 长按 / 拖动结束时调用）。 */
+    fun commitPickedColor() {
+        val picked = _uiState.value.pickedColor ?: return
+        _uiState.value = _uiState.value.copy(
+            colorHistory = ColorPickerMath.pushHistory(_uiState.value.colorHistory, picked)
+        )
+    }
+
+    /** 点历史色块：重新选中该颜色（不重新取样）。 */
+    fun selectHistoryColor(color: PickedColor) {
+        _uiState.value = _uiState.value.copy(pickedColor = color)
+    }
+
+    /** 用当前取到的颜色设为 App 背景纯色；成功后可「恢复之前的背景」。 */
+    fun setSolidBackgroundFromPicked() {
+        val picked = _uiState.value.pickedColor ?: return
+        launchBusy {
+            val before = AppBackground.current()
+            AppBackground.applySolid(Color(picked.r, picked.g, picked.b))
+            previousBackground = before
+            _uiState.value = _uiState.value.copy(
+                canRestoreBackground = true,
+                message = "已设为 App 背景纯色，可在「我的 → 个性化」里继续调整"
+            )
+        }
+    }
+
+    /** 给界面一个轻量提示（复制成功等）。 */
+    fun postMessage(text: String) {
+        _uiState.value = _uiState.value.copy(message = text)
     }
 
     private fun progress(value: Float, label: String) {

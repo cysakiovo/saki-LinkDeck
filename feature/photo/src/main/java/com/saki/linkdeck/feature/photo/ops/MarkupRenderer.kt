@@ -10,6 +10,7 @@ import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
+import com.saki.linkdeck.feature.photo.session.MarkupGeometry
 import com.saki.linkdeck.feature.photo.session.MarkupLayer
 import com.saki.linkdeck.feature.photo.session.MosaicMode
 import com.saki.linkdeck.feature.photo.session.ShapeKind
@@ -70,7 +71,7 @@ object MarkupRenderer {
 
     private fun drawStroke(canvas: Canvas, layer: MarkupLayer.Stroke, w: Float, h: Float) {
         if (layer.points.isEmpty()) return
-        val paint = strokePaint(layer.color, layer.opacity, max(1f, layer.stroke * min(w, h)))
+        val paint = strokePaint(layer.color, layer.opacity, MarkupGeometry.strokePx(layer.stroke, w, h))
         val first = layer.points.first()
         if (layer.points.size == 1) {
             canvas.drawPoint(first.x * w, first.y * h, paint)
@@ -87,7 +88,7 @@ object MarkupRenderer {
 
     private fun drawText(canvas: Canvas, layer: MarkupLayer.Text, w: Float, h: Float) {
         if (layer.text.isEmpty()) return
-        val size = max(8f, layer.size * min(w, h))
+        val size = MarkupGeometry.textSizePx(layer.size, w, h)
         val paint = Paint().apply {
             isAntiAlias = true
             style = Paint.Style.FILL
@@ -104,7 +105,7 @@ object MarkupRenderer {
         val y0 = layer.y0 * h
         val x1 = layer.x1 * w
         val y1 = layer.y1 * h
-        val paint = strokePaint(layer.color, layer.opacity, max(1f, layer.stroke * min(w, h)))
+        val paint = strokePaint(layer.color, layer.opacity, MarkupGeometry.strokePx(layer.stroke, w, h))
         when (layer.kind) {
             ShapeKind.Line -> canvas.drawLine(x0, y0, x1, y1, paint)
             ShapeKind.Arrow -> drawArrow(canvas, x0, y0, x1, y1, paint)

@@ -143,3 +143,28 @@
 ### 12.4 接线
 - ui/PhotoEditor.kt：新增「调色滤镜」「标记」两个 chip 与对应面板；预览区改为 BoxWithConstraints 计算图片实际显示尺寸，标记面板打开时在其上叠加手势层（detectDragGestures / detectTapGestures）与 MarkupOverlay。
 - 未新增任何依赖、字体、图片或模型资产。
+## 13. Slice 3：Must 12 设为 App 背景 + B04 取色器 + 单元测试（2026-12-08，m5-photo3 分支）
+
+### 13.1 Must 12「一键设为 App 背景」
+- 入口：PhotoEditor 底部「设为 App 背景」chip（无结果或忙碌时禁用）→ ui/BackgroundDialog.kt 的参数确认框（模糊半径 0–40dp、压暗 0–100%、亮度 ±50%、饱和度 ±50%，默认值与「我的 → 个性化」PersonalizeScreen.kt 的四个滑杆一致，带 140dp 实时预览）。
+- 数据层 background/AppBackground.kt：OpLog 全分辨率重放导出（ExportPipeline，format = JPEG、quality = 92、targetBytes = null、exifPolicy = StripAll、exifOverrides = 空）→ cacheDir 临时文件 → FileProvider content Uri → ThemeModule.imageStore.importFromUri(uri) → ThemeModule.repository.update { copy(background = BackgroundSpec.Image(source = imported, …)) } → finally 删除临时文件。全程在 Dispatchers.IO；写主题失败时只回收自己刚导入的那一份，绝不删除旧背景文件。
+- ExportRequest 新增可选参数 maxLongEdgePx（默认 null，既有行为不变）：applyAll 之后、编码之前按最长边等比 BitmapOps.resize 封顶到 4096 px。空 OpLog 也走同一条导出路径（不复用源 Uri），保证 EXIF 方向、分辨率封顶与 JPEG 质量口径统一。
+- 一次性撤销：PhotoViewModel 在内存里记下上一份 BackgroundSpec，成功后 canRestoreBackground = true，「恢复之前的背景」把 repository.update 回去；进程重启后不可撤销（见 Q93）。
+- 成功提示「已设为 App 背景，可在「我的 → 个性化」里继续调整」；解码、编码、导入、写入任一失败都由 launchBusy 捕获并显示「失败：…」，主题保持不变。
+- 依赖：feature/photo/build.gradle.kts 只新增 :core:data 与 :core:theme 两条模块依赖（与 feature/me 相同），无第三方依赖。
+
+### 13.2 B04 取色器
+- picker/ColorPickerMath.kt（纯 Kotlin）：ARGB 互转、HEX / RGB / HSV 文本、3×3 均值（越界裁剪到边缘）、最近 8 条历史（去重置顶）。
+- 取色手势在预览 Box 上单个 pointerInput 内手写（awaitEachGesture + withTimeoutOrNull(longPressTimeoutMillis)）：未超过 touchSlop 且超时 → 长按取 3×3 均值；移动 → 拖动连续取色；抬手未超时 → 点按取色。预览无缩放平移，触点 / Box 尺寸即归一化坐标（Box 宽高比 = 位图宽高比）。
+- ui/ColorPickerPanel.kt 显示色块与 HEX / RGB / HSV 三行（各带「复制」→ 剪贴板并提示「已复制 …」）、最近 8 个历史色块（点击回填）、「用此颜色设为 App 背景纯色」→ AppBackground.applySolid → repository.update { copy(background = BackgroundSpec.Solid(color)) }，同样带一次性撤销。
+- 取色是非破坏性操作：不写 OpLog，不影响撤销 / 重做栈，也不参与导出。
+
+### 13.3 单元测试（交付 C）
+- 把标记层的像素换算抽成 MarkupGeometry.strokePx / textSizePx 两个纯函数，MarkupRenderer 改为委托（公式不变，渲染行为不变），使线宽与字号换算可在无 Android SDK 的环境测试。
+- 新增 7 个 JUnit4 测试类（src/test/java/com/saki/linkdeck/feature/photo/）：ops/ColorMatrixMathTest、ops/Lut3DTest、ops/LutFiltersTest、ops/ToneProgramTest、session/PipelineTest、session/MarkupGeometryTest、picker/ColorPickerMathTest。不 import android.*，不新增依赖。
+- 本机 kotlinc + JUnitCore：连同既有 OpLogTest / NormalizedRectTest 共 93 例全部通过（OK (93 tests)）。CI 侧由 lead 在 build.yml 的 testDebugUnitTest 观察步骤验证（见 Q94）。
+- 已知取舍：Q64 选 A（已有标记层时拒绝几何操作，1.1 再评估 B）；Q65 选 A（补纯 Kotlin 单元测试）。
+
+### 13.4 未做 / 推迟
+- 未按 EXIF 方向旋转（与编辑器预览保持一致，见 Q89）；旧背景文件不清理（见 Q90）；背景导出格式与参数固定（见 Q91）；取色基于预览位图（见 Q92）；撤销只存内存（见 Q93）。
+- 未新增任何第三方依赖、字体、图片或模型资产。

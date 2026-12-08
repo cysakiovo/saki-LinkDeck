@@ -139,7 +139,7 @@
 - 现状：Chaquopy 强制要求 `ndk.abiFilters`，Python 3.13 只提供 `arm64-v8a` 与 `x86_64`（`armeabi-v7a` / `x86` 仅 Python 3.11 及更早提供），M2 按这两个 ABI 构建；APK 内 `lib/` 两个 ABI 各 9 个条目、合计 42 个 `.so`，`PT_LOAD` 的 `p_align` 最小 0x4000（16 KB 就绪）。
 - 影响：x86_64 一路占 7,310,758 B（`lib/x86_64/` 5,105,731 B + `assets/chaquopy/*x86_64*` 2,205,027 B）；去掉后 x86_64 模拟器装不上。
 - 选项：A 保留两个 ABI（现状）；B 只留 `arm64-v8a`。
-- 决定：待用户拍板，M2 保持 A。
+- 决定（lead，2026-12-08，主人授权自行决定）：v1.0.0 保持 A（arm64-v8a + x86_64）。理由：删 x86_64 只能省 7,310,758 B，却要重跑 Chaquopy 打包与 16 KB 对齐核验并失去模拟器可装性；主人本轮目标是尽快出安装包，改 ABI 的收益不抵风险。1.1 再评估。
 
 ### Q27 quickjs-ng 未打包，YouTube 部分格式可能解析失败
 - 现状：yt-dlp 2026.12.6 的 YouTube 签名挑战需要外部 JS 运行时可执行文件（`quickjs` / `quickjs-ng` / `deno`）；pip 的 `quickjs` 包是 C 扩展绑定、不提供可执行文件，Chaquopy 的 PyPI 索引里也没有 `quickjs` / `quickjs-ng`，M2 未打包任何 JS 运行时。
@@ -285,7 +285,8 @@
 ### Q57 直播平台范围（Q3）待确认
 - 现状：抖音 / 快手 / YouTube 仅占位（capabilities 全 false），`ExternalLiveResolver` 留接口。
 - 建议：主人确认首批是否追加抖音 / 快手 / 自定义 YouTube；YouTube 推 1.1（Q15）。
-- 决定（lead 暂定，2026-12-08）：v1.0.0 首批 = B站 / 虎牙 / 斗鱼 + 自定义地址；抖音 / 快手 / YouTube 保持占位并推到 1.1；斗鱼弹幕与搜索不做（不降级 TLS）。理由：抖音需 ttwid + a_bogus、快手需 Cookie 与约 6 分钟指纹签名、YouTube 私有端点带 expire 且绑客户端 IP，超出 v1.0.0 工期与稳定性要求。主人早前拍板首批含抖音 / 快手 / 自定义 YT，此处按可行性收敛，待主人确认后可在 1.0.x 追加。
+- 决定（lead 暂定，2026-12-08）：v1.0.0 首批 = B站 / 虎牙 / 斗鱼 + 自定义地址；抖音 / 快手 / YouTube 保持占位并推到 1.1；斗鱼弹幕与搜索不做（不降级 TLS）。理由：抖音需 ttwid + a_bogus、快手需 Cookie 与约 6 分钟指纹签名、YouTube 私有端点带 expire 且绑客户端 IP，超出 v1.0.0 工期与稳定性要求。主人早前拍板首批含抖音 / 快手 / 自定义 YT，此处按可行性收敛。
+- 决定（主人 2026-12-08 原话「直播首批平台范围就按你的来」）：采纳上面的 lead 暂定方案，不再等确认。v1.0.0 首批 = B站 / 虎牙 / 斗鱼 + 自定义地址（自定义地址可解析 YT）；抖音 / 快手 / YouTube 保持占位推到 1.1。
 ### Q58 Mega 匿名接口的长期可用性
 - 现状：M3 自研实现依赖 g.api.mega.co.nz 的公开协议（动作名、字段名、错误码），行为事实来自 docs/pandl-behavior.md §3.5；fixtures 里的向量是自生成的，不含真实响应。
 - 影响：接口字段或错误码变化时需要更新 MegaApiClient / MegaErrorMapper 与 fixtures，本机无法预判。
@@ -420,6 +421,7 @@
 ### Q81 C01 联盟推广文案与链接（已关闭）
 - 现状：`me/promotion/Promotion.kt` 原本只有数据模型与列表组件，`PromotionRepository.items` 为空列表。
 - 决定（主人 2026-12-08）：复用旧版 saki-VideoCut 工具页的三条推广链接与卡片文案（GINKA API / 瑶瑶领先 / 柚子兔网络），填入 `PromotionRepository.items`；`PromotionSection` 挂到「我的」页 Miuix 与 Material 两套 UI 的末尾，点击用系统浏览器打开。
+- 决定（主人 2026-12-08 原话「新文案你自己看着写根据之前的」）：不再等主人提供新文案 / 链接 / 来源说明，沿用旧版风格由 lead 定稿；本条到此关闭，不再新增待确认。
 - 影响：三条链接带推广参数，已在免责声明 v2 第 8 条声明应用不对其内容与服务负责；每条的来源说明写在 `sourceNote`。
 ### Q82 免责声明 Gate 需要 app 模块接线
 - 现状：首次启动必须弹窗并点「同意」才进主界面，`DisclaimerGate` 需包住 `MainActivity` 的全部内容。
@@ -452,3 +454,59 @@
 - 现状：`feature/files/src/main/java/com/saki/linkdeck/feature/files/data/TaskStore.kt:84-94` 把 Mega 分享链接（fragment 即密钥）、passcode、`nodeMeta` 里的 key 以明文 JSON 写入 `filesDir/downloads/tasks`，用于断点续传与任务列表恢复。备份与设备转移已排除（`core/ui/src/main/res/xml/backup_rules.xml:14-15`、`core/ui/src/main/res/xml/data_extraction_rules.xml:9-15`），只有取得 root 或应用数据目录可读时才能拿到。
 - 决定（2026-12-08）：v1.0.0 接受现状并在 README「已知限制」写明；改动需同时改 `TaskStore` / `TaskModels` 与旧任务迁移，回归风险大于收益。
 - 影响：1.1 用 Android Keystore 做字段级加密（密钥只存 Keystore，密文落盘），迁移时对旧任务一次性解密重写；加密后若 Keystore 丢失则任务不可恢复，需在 UI 提示「清除任务列表」。
+## 四、M5 修图 Slice 3 追加（m5-photo3 分支，2026-12-08）
+
+### 已做决定（供追溯）
+
+- Must 12「一键设为 App 背景」：空 OpLog 也走同一条导出路径（不复用源 Uri），统一为 JPEG q92、最长边 4096 px、StripAll EXIF。理由：EXIF 方向与编辑器预览一致、分辨率与体积可控、背景文件不带 GPS。
+- Must 12 不调用 imageStore.delete 删除旧背景：任务书要求删除只归「我的 → 个性化」管；只在本次导入成功但写主题失败时回收自己刚导入的那一份。
+- 取色器取色不写入 OpLog（非破坏性操作），不参与撤销 / 重做与导出。
+- Q64 选 A（已有标记层时拒绝几何操作，1.1 再评估 B）；Q65 选 A（补纯 Kotlin 单元测试，不新增依赖）。
+
+### Q89 解码不应用 EXIF 方向
+- 现状：SafeBitmapDecoder 解码不按 TAG_ORIENTATION 旋转（exif/ExifTools.kt 只读取方向），编辑器预览、导出与设为背景三者像素一致，但相机竖拍照片会侧躺。
+- 选项：A 在 SafeBitmapDecoder 统一按方向旋转（预览 / 导出 / 背景一起改，需回归修图前两片与 cropper）；B 只在导出与设为背景时旋转；C 维持现状。
+- 影响：选 A 会改变既有导出像素方向，需要重新验证导出、裁剪与标记坐标。
+
+### Q90 旧背景文件不清理
+- 现状：每次「设为 App 背景」都会在 filesDir/theme/bg 新增一份文件，旧背景文件只由个性化页在导入新图时删除，本入口不删（任务书约束）。
+- 选项：A 在个性化页加「清理未引用背景」；B 主题侧记录引用计数；C 维持现状。
+- 影响：长期使用会累积文件（每份约 1–6 MB）。
+
+### Q91 背景导出的格式与参数
+- 现状：固定 JPEG q92、最长边 4096 px、StripAll EXIF；确认框只给模糊 / 压暗 / 亮度 / 饱和度四项，未提供个性化页的缩放 scale 与焦点 focusX / focusY。
+- 选项：A 保持固定口径；B 增加 WebP 或保留 EXIF 选项；C 确认框补 scale 与 focus 两项。
+- 影响：B 会增加导出分支并改变体积口径；C 需要在确认框里做裁切预览。
+
+### Q92 取色器取的是预览位图
+- 现状：取色在不超过 2 MP 的预览位图上取（预览可能已降采样），与全分辨率原图同一点的颜色可能有细微差异，长按 3×3 均值同样基于预览像素。
+- 选项：A 维持（快、无额外解码）；B 记录归一化坐标后在全分辨率上重新取样（需二次解码，受 MemoryBudget 约束）。
+- 影响：选 B 取色更准，但每次取色都要解码原图，交互成本高。
+
+### Q93 一次性撤销只存在内存
+- 现状：「恢复之前的背景」把上一份 BackgroundSpec 记在 PhotoViewModel 内存里，进程重启后丢失，且只保留一份。
+- 选项：A 维持；B 把上一份背景持久化到 DataStore（需在 core/data 加键，属本片禁区）。
+- 影响：选 B 可跨进程撤销，但要改 core/data。
+
+### Q94 单元测试覆盖范围与 CI 门禁
+- 现状：交付 C 的 7 个测试类只覆盖纯数值层（ColorMatrixMath / Lut3D / LutFilters / ToneProgram / Pipeline / MarkupGeometry / ColorPickerMath），MarkupRenderer / ToneRenderer / BitmapOps 等依赖 android.* 的渲染层未覆盖；CI 的 testDebugUnitTest 目前是观察期步骤（失败不拦门）。
+- 选项：A 维持观察期；B 升为拦门步骤；C 另加 Robolectric（需新依赖，违反硬约束）。
+- 影响：选 B 能在合入后持续保证测试可编译可运行，但会拉长 CI 时长。
+
+## 五、主人拍板与 lead 自决（2026-12-08）
+
+> 主人原话（m01864）：「直播首批平台范围就按你的来，新文案你自己看着写根据之前的，性能优化看着做就行，123网盘可以推到1.1，尽快出安装包」
+
+### Q95 性能优化范围（不再等性能目标数值）
+- 现状：`docs/BASELINE.md:64-73` 的性能基线全空，`docs/perf/` 不存在；此前一直等主人给性能目标数值（冷启动、帧率、内存）。
+- 决定（主人 2026-12-08 授权 lead 自行决定）：v1.0.0 不新增专项性能优化，保留已落地的运行时约束——修图预览 ≤2 MP / 导出 ≤48 MP 的 `MemoryBudget`、解码可取消与进度、列表与解析走 IO 协程、长任务走前台服务通知。性能目标数值推迟到真机实测后再回填 `docs/BASELINE.md`，不在 v1.0.0 发布前阻塞发布。
+- 影响：发布前不做性能门禁；真机实测后按实测值补基线。
+
+### Q96 123 网盘支持推到 1.1
+- 现状：网盘聚合提取按 PanDL 思路自研，已支持 Mega 等；123 网盘未接入。
+- 决定（主人 2026-12-08 原话「123网盘可以推到1.1」）：v1.0.0 不接入 123 网盘，1.1 再做。
+- 影响：文件 Tab 的网盘列表不含 123；1.1 接入时同样遵守「只参考行为事实、不复制代码」的合规红线自研。
+
+### Q97 v1.0.0 发布目标改为「尽快出安装包」
+- 决定（主人 2026-12-08）：发布优先级高于剩余打磨项；本轮剩余待办按「出可安装的 Release APK」收敛：合入 m5-photo3 → CI 绿 → 本地签名出包 → 合入 main → 打 v1.0.0 标签。
+- 影响：DoD 中「真机验证」类条目（主题背景、性能基线、更新通道端到端）在 v1.0.0 记为待真机，不阻塞出包；`docs/VERIFY-m7-integration.md` 已按此口径列出 P0 清单。
