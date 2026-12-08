@@ -6,6 +6,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.matchParentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
@@ -48,7 +53,7 @@ import com.saki.linkdeck.photo.crop.settings.CropDefaults
 import com.saki.linkdeck.photo.crop.settings.CropOutlineProperty
 import com.saki.linkdeck.photo.crop.settings.CropType
 
-private enum class EditorPanel { Crop, Transform, Resize, Format, Exif }
+private enum class EditorPanel { Crop, Transform, Resize, Tone, Markup, Format, Exif }
 
 /** 修图编辑器入口：选图 -> 预览 -> 工具 -> 导出。 */
 @Composable
@@ -57,6 +62,8 @@ fun PhotoEditor(bottomInnerPadding: Dp, modifier: Modifier = Modifier) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var panel by remember { mutableStateOf<EditorPanel?>(null) }
+    val markupTool = remember { MarkupToolState() }
+    val draft = remember { MarkupDraft() }
 
     val pickLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickMultipleVisualMedia()
