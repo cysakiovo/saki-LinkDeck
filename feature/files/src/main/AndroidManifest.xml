@@ -1,2 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest />
+<!-- Modified by saki-LinkDeck, 2026-12-08: M3 文件/网盘，声明下载所需权限、前台服务类型与通知动作接收器 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application>
+        <!-- WorkManager 的前台服务宿主：补声明 dataSync 类型（Android 14+ 必填） -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync"
+            tools:node="merge" />
+
+        <!-- 通知栏动作：暂停 / 继续 / 取消 -->
+        <receiver
+            android:name="com.saki.linkdeck.feature.files.work.DownloadActionReceiver"
+            android:exported="false" />
+    </application>
+
+</manifest>
