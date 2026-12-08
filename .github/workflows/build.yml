@@ -95,6 +95,12 @@ jobs:
         if: steps.probe.outputs.has_project == 'true'
         run: ./gradlew :app:assembleDebug --no-daemon --console=plain
 
+      # Modified by saki-LinkDeck, 2026-12-08: 单元测试首轮只观察不拦门（Q63 / Q46 / Q65），全绿后去掉 continue-on-error
+      - name: 运行单元测试（观察期，不拦门）
+        if: steps.probe.outputs.has_project == 'true'
+        continue-on-error: true
+        run: ./gradlew testDebugUnitTest --no-daemon --console=plain
+
       - name: 上传 APK
         if: steps.probe.outputs.has_project == 'true'
         uses: actions/upload-artifact@v4

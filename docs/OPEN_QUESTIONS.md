@@ -241,6 +241,7 @@
 - 现状：`core/data/src/test/java/com/saki/linkdeck/data/theme/ThemeMigrationTest.kt` 已写（7 个用例），但 CI 只跑 `:app:assembleDebug`（见 Q11）。
 - 影响：单测的正确性依赖后续 CI 增加 `testDebugUnitTest` 或本地执行。
 
+- 决定（lead，2026-12-08）：随 Q63 一起把主题迁移单测纳入 CI；CI 已加 `testDebugUnitTest` 步骤（首轮 continue-on-error 观察）。
 ### Q47 CI 存在与代码无关的瞬时插件解析失败
 - 现状：曾出现 `Plugin [id: 'org.jetbrains.kotlin.android', version: '2.4.20'] was not found`（配置阶段 18 秒失败）；`settings.gradle.kts` 的 `pluginManagement` 只有 google / mavenCentral，且不在 M1 可改范围。
 - 影响：需重推触发新 run；installation token 无 re-run 权限。
@@ -258,6 +259,7 @@
 - 现状：虎牙 FLV 把 http 改写为 https 实测 200（Content-Type video/x-flv），可用；HLS（`stream.hls.multiLine`）http 与 https 均 403，本片一律标记不可用并在 UI 禁用。
 - 影响：虎牙只能用 FLV 播放；需要明文放行时受 Q2 阻塞。
 - 建议：Q2 拍板是否放行明文（需改 app 的 network_security_config，属禁区）；或确认虎牙 HLS 是否需要特定 UA / 参数。
+- 决定（lead，2026-12-08）：v1.0.0 不放行 http 明文流。虎牙只用 https FLV 多线路，自定义地址只接受 https HLS / FLV；明文放行要改 app 资源（Q55），推到 1.1。
 ### Q51 虎牙弹幕握手未在本机验证
 - 现状：按可行性文档字段形态实现（Tars 二进制 + 两条 WupReq + RegisterGroupReq + 60 秒心跳 + S2C_MsgPushReq 映射）；本机匿名探测连接成功但 12 秒内无任何回包。
 - 影响：字段 tag 可能与真实协议不一致，弹幕可能收不到。
@@ -276,12 +278,14 @@
 ### Q55 明文 http 流放行需要改 app 资源
 - 现状：本片只播 https；app 的 network_security_config 属禁区。
 - 建议：Q2 拍板后由 lead 在 app 模块按域名白名单最小化放行。
+- 决定（lead，2026-12-08）：v1.0.0 不改 app 资源放行明文 http（与 Q50 一致），推到 1.1。
 ### Q56 直播模块的 HTTP 客户端归属
 - 现状：`:feature:live` 自建 OkHttpClient（libs.okhttp 5.5.0），不依赖 `:core:network`（m2-video 正在改）。
 - 建议：m2-video 合并稳定后评估是否改用共享 HttpClient，以统一 UA / 超时 / 代理策略。
 ### Q57 直播平台范围（Q3）待确认
 - 现状：抖音 / 快手 / YouTube 仅占位（capabilities 全 false），`ExternalLiveResolver` 留接口。
 - 建议：主人确认首批是否追加抖音 / 快手 / 自定义 YouTube；YouTube 推 1.1（Q15）。
+- 决定（lead 暂定，2026-12-08）：v1.0.0 首批 = B站 / 虎牙 / 斗鱼 + 自定义地址；抖音 / 快手 / YouTube 保持占位并推到 1.1；斗鱼弹幕与搜索不做（不降级 TLS）。理由：抖音需 ttwid + a_bogus、快手需 Cookie 与约 6 分钟指纹签名、YouTube 私有端点带 expire 且绑客户端 IP，超出 v1.0.0 工期与稳定性要求。主人早前拍板首批含抖音 / 快手 / 自定义 YT，此处按可行性收敛，待主人确认后可在 1.0.x 追加。
 ### Q58 Mega 匿名接口的长期可用性
 - 现状：M3 自研实现依赖 g.api.mega.co.nz 的公开协议（动作名、字段名、错误码），行为事实来自 docs/pandl-behavior.md §3.5；fixtures 里的向量是自生成的，不含真实响应。
 - 影响：接口字段或错误码变化时需要更新 MegaApiClient / MegaErrorMapper 与 fixtures，本机无法预判。
@@ -307,14 +311,17 @@
 - 现状：.github/workflows/build.yml 只执行 :app:assembleDebug，不执行任何 test 任务；M3 的 15 个测试类 / 68 个用例由本机 kotlinc + JUnitCore 验证通过。
 - 影响：后续改动可能让单测编译或断言失效而不被 CI 发现。
 - 选项：A 后续里程碑给 CI 加 test 任务（需 lead 决定是否改 workflow）；B 保持现状，测试仅作本机自证。
+- 决定（lead，2026-12-08）：在 .github/workflows/build.yml 增加 `testDebugUnitTest` 步骤，首轮 continue-on-error: true 观察是否全部通过，全绿后改为门禁。
 ### Q64 标记层恒排在渲染链最后，几何操作不作用于标记
 - 现状：Pipeline.steps 把标记层拼到 base 之后，保证调色不改标记颜色；代价是标记之后的裁剪 / 旋转 / 翻转 / 调整尺寸不会变换已画的标记。PhotoViewModel.applyOp 目前在已有标记层时拒绝新的几何操作并提示。
 - 选项：A 保持拒绝（当前，输出不会错，但用户必须先删标记）；B 给 MarkupGeometry 加随几何变换的坐标映射，让标记跟着裁剪 / 旋转；C 把标记改为按顺序渲染（调色会作用到标记像素上）。
 - 影响：B 最符合直觉，但要重写归一化坐标的变换（含旋转后的矩形 / 箭头朝向）；C 会让黑白滤镜把红色标记也变灰。
+- 决定（lead，2026-12-08）：选 A，保持「已有标记层时拒绝几何操作」。B 要重写归一化坐标变换（含旋转后的矩形 / 箭头朝向），C 会让滤镜改标记颜色；v1.0.0 不需要，1.1 再评估 B。
 ### Q65 调色 / 滤镜与标记层没有自动化测试
 - 现状：ToneProgram、ColorMatrixMath、Lut3D、LutFilters、Pipeline、MarkupGeometry 都是纯 Kotlin，但 CI 不跑单测（见 Q24），本片只由 CI 编译覆盖；本机禁止跑 Gradle，无法自证。
 - 选项：A 由 lead 在 workflow 加 :feature:photo:testDebugUnitTest 后补断言；B 等 M6 统一补测试任务。
 - 影响：矩阵 / LUT 的数值正确性、色温方向、强度混合、标记归一化坐标都只有真机目视验证。
+- 决定（lead，2026-12-08）：选 A。由 m5-photo3 追加纯 Kotlin 单测（ColorMatrixMath / Lut3D / ToneProgram / MarkupGeometry，不依赖 Android），lead 在 CI 加单元测试步骤（见 Q63）。
 ### Q66 「应用到全部」把标记层套到长宽比不同的图片上会变形
 - 现状：标记坐标按宽高分别归一化，线宽按 min(w, h) 缩放；批量套到长宽比不同的图片时，圆 / 箭头 / 文字会按比例拉伸，位置相对不变。
 - 选项：A 保持（与主流修图 App 的批量行为一致）；B 批量时只应用调色链，跳过标记层；C 用等比缩放 + 居中映射。
