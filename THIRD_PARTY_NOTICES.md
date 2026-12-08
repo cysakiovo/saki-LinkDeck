@@ -58,3 +58,8 @@
 4. 文件头注释：5 个 Apache-2.0 文件保留上游来源与许可标识；全部取自 kit 的源文件带 `Modified by saki-LinkDeck, 2026-12-08: ...` 修改说明。
 5. CI 校验：`scripts/check-license-headers.sh`，由 `.github/workflows/build.yml` 的「检查许可证文件头」步骤执行。
 6. 应用内「关于」页：M6 计划加入开源许可列表；当前仍显示上游 kit 的仓库链接（见 `docs/OPEN_QUESTIONS.md`）。
+## 6. M4 直播 Tab 新增依赖（Slice 1，分支 m4-live）
+
+- `androidx.media3:media3-exoplayer` 1.11.1、`androidx.media3:media3-exoplayer-hls` 1.11.1（传递引入 `media3-common / -container / -datasource / -database / -decoder / -extractor`）：Apache-2.0，来源 https://github.com/androidx/media ；仅 `:feature:live` 使用，用于直播 HLS / FLV 播放。
+- `com.squareup.okhttp3:okhttp` 5.5.0（经 `okhttp-bom` 锁定，传递引入 `okio`）：Apache-2.0；`:feature:live` 自建 OkHttpClient，不依赖 `:core:network`。
+- 未引入任何第三方直播项目代码；各平台接口实现全部按 `docs/live-feasibility.md` 的自拟设计编写（见 `docs/ADR-live-implementation.md`）。
