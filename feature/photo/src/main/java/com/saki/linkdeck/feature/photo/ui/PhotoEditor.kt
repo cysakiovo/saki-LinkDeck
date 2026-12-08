@@ -6,6 +6,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.aspectRatio
@@ -34,7 +36,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -53,8 +57,9 @@ import com.saki.linkdeck.photo.crop.rememberImageCropperState
 import com.saki.linkdeck.photo.crop.settings.CropDefaults
 import com.saki.linkdeck.photo.crop.settings.CropOutlineProperty
 import com.saki.linkdeck.photo.crop.settings.CropType
+import kotlinx.coroutines.withTimeoutOrNull
 
-private enum class EditorPanel { Crop, Transform, Resize, Tone, Markup, Format, Exif }
+private enum class EditorPanel { Crop, Transform, Resize, Tone, Markup, Format, Exif, Picker }
 
 /** 修图编辑器入口：选图 -> 预览 -> 工具 -> 导出。 */
 @Composable
@@ -62,6 +67,7 @@ fun PhotoEditor(bottomInnerPadding: Dp, modifier: Modifier = Modifier) {
     val viewModel: PhotoViewModel = viewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
     var panel by remember { mutableStateOf<EditorPanel?>(null) }
     val markupTool = remember { MarkupToolState() }
     val draft = remember { MarkupDraft() }
@@ -243,6 +249,50 @@ fun PhotoEditor(bottomInnerPadding: Dp, modifier: Modifier = Modifier) {
                             )
                         }
                     }
+                    if (panel == EditorPanel.Picker && !state.busy) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .pointerInput(result) {
+                                    awaitEachGesture {
+                                        val down = awaitFirstDown(requireUnconsumed = false)
+                                        val w = size.width.toFloat().coerceAtLeast(1f)
+                                        val h = size.height.toFloat().coerceAtLeast(1f)
+                                        fun pick(x: Float, y: Float, average: Boolean) {
+                                            viewModel.pickColor(x / w, y / h, average)
+                                        }
+                                        var dragging = false
+                                        val finished = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                                            var change = down
+                                            while (change.pressed) {
+                                                val event = awaitPointerEvent()
+                                                change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                                val dx = change.position.x - down.position.x
+                                                val dy = change.position.y - down.position.y
+                                                val slop = viewConfiguration.touchSlop
+                                                if (!dragging && dx * dx + dy * dy > slop * slop) dragging = true
+                                                if (dragging) pick(change.position.x, change.position.y, false)
+                                                change.consume()
+                                            }
+                                            true
+                                        }
+                                        if (finished == null) {
+                                            pick(down.position.x, down.position.y, true)
+                                            viewModel.commitPickedColor()
+                                            while (true) {
+                                                val event = awaitPointerEvent()
+                                                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                                change.consume()
+                                                if (!change.pressed) break
+                                            }
+                                        } else {
+                                            if (!dragging) pick(down.position.x, down.position.y, false)
+                                            viewModel.commitPickedColor()
+                                        }
+                                    }
+                                }
+                        )
+                    }
                 }
             } else {
                 Text("点「选图」添加照片", style = MaterialTheme.typography.bodyMedium)
@@ -302,6 +352,9 @@ fun PhotoEditor(bottomInnerPadding: Dp, modifier: Modifier = Modifier) {
             }
             PhotoChip(text = "标记", selected = panel == EditorPanel.Markup) {
                 panel = if (panel == EditorPanel.Markup) null else EditorPanel.Markup
+            }
+            PhotoChip(text = "取色", selected = panel == EditorPanel.Picker) {
+                panel = if (panel == EditorPanel.Picker) null else EditorPanel.Picker
             }
             if (state.queue.size > 1) {
                 PhotoChip(text = "应用到全部") { viewModel.applyToAll(context) }
@@ -368,6 +421,19 @@ fun PhotoEditor(bottomInnerPadding: Dp, modifier: Modifier = Modifier) {
                         busy = state.busy,
                         onRemove = { id -> viewModel.removeStep(context, id) },
                         onMove = { id, delta -> viewModel.moveStep(context, id, delta) }
+                    )
+                }
+                if (currentPanel == EditorPanel.Picker) {
+                    ColorPickerPanel(
+                        picked = state.pickedColor,
+                        history = state.colorHistory,
+                        busy = state.busy,
+                        onCopy = { text ->
+                            clipboard.setText(AnnotatedString(text))
+                            viewModel.postMessage("已复制 " + text)
+                        },
+                        onSelectHistory = { color -> viewModel.selectHistoryColor(color) },
+                        onApplySolid = { viewModel.setSolidBackgroundFromPicked() }
                     )
                 }
             }

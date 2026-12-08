@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
 import androidx.core.content.FileProvider
 import com.saki.linkdeck.core.theme.BackgroundSpec
 import com.saki.linkdeck.core.theme.ImageSource
@@ -42,6 +43,11 @@ object AppBackground {
 
     /** 当前主题里的背景（用于「恢复之前的背景」）。 */
     suspend fun current(): BackgroundSpec = ThemeModule.repository.state.first().background
+
+    /** B04：把取色器选中的颜色登记为 App 背景纯色。 */
+    suspend fun applySolid(color: Color) = withContext(Dispatchers.IO) {
+        ThemeModule.repository.update { copy(background = BackgroundSpec.Solid(color)) }
+    }
 
     /**
      * 全分辨率重放 OpLog → JPEG（最长边封顶 4096）→ cacheDir 临时文件 → FileProvider Uri
