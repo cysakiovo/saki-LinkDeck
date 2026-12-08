@@ -95,10 +95,9 @@ jobs:
         if: steps.probe.outputs.has_project == 'true'
         run: ./gradlew :app:assembleDebug --no-daemon --console=plain
 
-      # Modified by saki-LinkDeck, 2026-12-08: 单元测试首轮只观察不拦门（Q63 / Q46 / Q65），全绿后去掉 continue-on-error
-      - name: 运行单元测试（观察期，不拦门）
+      # Modified by saki-LinkDeck, 2026-12-08: 观察期结束（Q63 / Q46 / Q65 已在 v1.0.0 标签 run 48026696040 与 main run 48026673304 全绿），单元测试转为拦门
+      - name: 运行单元测试（拦门）
         if: steps.probe.outputs.has_project == 'true'
-        continue-on-error: true
         run: |
           for attempt in 1 2 3; do
             echo "单元测试第 $attempt 次尝试"

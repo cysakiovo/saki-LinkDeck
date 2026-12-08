@@ -85,13 +85,16 @@ M2（视频下载）在阶段 2 基线上加入 Chaquopy + yt-dlp 内核：APK 5
 - 相对任务书口径（origin/integration/v1.0.0 最新一次成功 Build APK，run 48015008301 / `653df86`，61,368,835 字节）：−173,666 字节（−0.28%）。
 - 两份 APK 均由 artifact 下载解压后直接 `stat` 量得，未做二次处理；口径同 §6（同一 runner、同一构建命令、debug 变体）。
 
-## 8. v1.0.0 发布基线（integration/v1.0.0 `d15b432`，2026-12-08）
+## 8. v1.0.0 发布基线（标签 `v1.0.0` → `8a7e039`，2026-12-08）
 
 | 变体 | CI run | 产物 | 字节数 | sha256 |
 | --- | --- | --- | --- | --- |
-| Release（未签名） | 48024000421（Release APK） | `out/release-verify-d15b432/saki-LinkDeck_release-verify_release.apk` | 32,834,690 | `57fadf41bc429e16f379bb07d89fc637976b18019133531cd062b20a042b2a70` |
-| Release（本地签名） | 同上 + `apksigner`（V2+V3，V1 关闭） | `out/signed/saki-LinkDeck_v1.0.0_1_release-signed.apk` | 32,838,174 | `3d6329fb4fedf8c0981b529b3241261e47e25c710d87076a8a96cd6384b6267b` |
+| Release（未签名） | 48026696106（Release APK，tag v1.0.0） | `out/release-tag-v1.0.0/saki-LinkDeck_v1.0.0_release.apk` | 32,834,838 | `fe6e42a7d4e43a80ff87b50df02b4cdf9342e02c4d5c5fa558d3921a99e75178` |
+| Release（本地签名，已发布） | 同上 + `apksigner`（V2+V3，V1 关闭） | `out/signed-v1.0.0/saki-LinkDeck_v1.0.0_1_release-signed.apk` | 32,838,174 | `3d515046a3749046c9baa46090ac2910405cadd46a36791f7e6b71f4306c90f5` |
+| Debug | 48026696040（Build APK，tag v1.0.0） | artifacts `saki-LinkDeck-debug-8a7e0398` | 见 artifacts | 见 artifacts |
 
-- 签名证书与旧版 saki-VideoCut 同一密钥库：DN `CN=saki-VideoCut, OU=Personal, O=Personal, L=NA, ST=NA, C=CN`，SHA-256 `68e1e1e7bd2d2cb075bd1cba7b2f6e67ca277b443a658195414ea2f56952004f`；`zipalign -c -P 16 4` 通过。
+- 签名证书与旧版 saki-VideoCut 同一密钥库：DN `CN=saki-VideoCut, OU=Personal, O=Personal, L=NA, ST=NA, C=CN`，SHA-256 `68e1e1e7bd2d2cb075bd1cba7b2f6e67ca277b443a658195414ea2f56952004f`；`zipalign -c -P 16 4` 通过；`aapt2 dump badging`：package `com.saki.linkdeck`，versionCode 1，versionName 1.0.0，minSdk 31，targetSdk 37，compileSdk 37。
+- 已发布到 <https://github.com/cysakiovo/saki-LinkDeck/releases/tag/v1.0.0>（release id 473489762，published 2026-12-08T09:24:40Z），资产：签名 APK、同名 `.sha256`、`SHA256SUMS`。
+- 预备基线（integration/v1.0.0 `d15b432`，run 48024000421，未签名 32,834,690 B / `57fadf41bc429e16f379bb07d89fc637976b18019133531cd062b20a042b2a70`，签名 32,838,174 B / `3d6329fb4fedf8c0981b529b3241261e47e25c710d87076a8a96cd6384b6267b`）：与标签版同源码，字节不同（构建时间戳），已归档到 `out/signed-stale-156f2fc/`。
 - 相对 `156f2fc` 阶段的旧签名产物（32,817,694 B / `6d1189890ec91db2cd738eb572a99e874e4abf2068219a91ca2a0f18d2033cba`）：+20,480 B（+0.06%），来自 m5-photo3 合入。
-- 同提交 Debug 变体：run 48024000413（Build APK）success，体积见 artifacts。
+- 性能基线（启动耗时、内存、帧率等）仍待真机实测后回填，见 §7 与 `docs/VERIFY-m7-integration.md` 的 P0 清单。

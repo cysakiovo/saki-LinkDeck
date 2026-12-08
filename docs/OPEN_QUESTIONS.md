@@ -492,6 +492,7 @@
 - 现状：交付 C 的 7 个测试类只覆盖纯数值层（ColorMatrixMath / Lut3D / LutFilters / ToneProgram / Pipeline / MarkupGeometry / ColorPickerMath），MarkupRenderer / ToneRenderer / BitmapOps 等依赖 android.* 的渲染层未覆盖；CI 的 testDebugUnitTest 目前是观察期步骤（失败不拦门）。
 - 选项：A 维持观察期；B 升为拦门步骤；C 另加 Robolectric（需新依赖，违反硬约束）。
 - 影响：选 B 能在合入后持续保证测试可编译可运行，但会拉长 CI 时长。
+- 决定（lead，2026-12-08，主人授权自行决定）：采纳 B。依据：v1.0.0 标签 run 48026696040 与 main run 48026673304 的 `testDebugUnitTest` 均已 success，观察期目标达成。已改 `.github/workflows/build.yml`：步骤改名「运行单元测试（拦门）」并删除 `continue-on-error: true`（保留 3 次重试以吸收 Maven Central 偶发 429）。渲染层仍未覆盖，1.1 再评估 Robolectric（需主人批准新增依赖）。本条关闭。
 
 ## 五、主人拍板与 lead 自决（2026-12-08）
 

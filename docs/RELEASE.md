@@ -94,17 +94,19 @@ export KS_KEY_PASS='<keyPassword>'
   --ks /root/work/_apps/_keystore/saki-release.jks --ks-key-alias saki \
   --ks-pass env:KS_PASS --key-pass env:KS_KEY_PASS \
   --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true \
-  --out out/signed/saki-LinkDeck_v1.0.0_1_release-signed.apk \
-  out/release-verify-d15b432/saki-LinkDeck_release-verify_release.apk
+  --out out/signed-v1.0.0/saki-LinkDeck_v1.0.0_1_release-signed.apk \
+  out/release-tag-v1.0.0/saki-LinkDeck_v1.0.0_release.apk
 # 3. 校验
-apksigner verify --print-certs out/signed/saki-LinkDeck_v1.0.0_1_release-signed.apk
-zipalign -c -P 16 4 out/signed/saki-LinkDeck_v1.0.0_1_release-signed.apk
-(cd out/signed && sha256sum saki-LinkDeck_v1.0.0_1_release-signed.apk > SHA256SUMS)
+apksigner verify --print-certs out/signed-v1.0.0/saki-LinkDeck_v1.0.0_1_release-signed.apk
+zipalign -c -P 16 4 out/signed-v1.0.0/saki-LinkDeck_v1.0.0_1_release-signed.apk
+(cd out/signed-v1.0.0 && sha256sum saki-LinkDeck_v1.0.0_1_release-signed.apk > SHA256SUMS && cp SHA256SUMS saki-LinkDeck_v1.0.0_1_release-signed.apk.sha256)
 ```
 
 - 密钥库：`/root/work/_apps/_keystore/saki-release.jks`（别名 `saki`），口令见同目录 `saki-release.txt`；不要提交进仓库。
 - 证书：DN `CN=saki-VideoCut, OU=Personal, O=Personal, L=NA, ST=NA, C=CN`，RSA 2048，SHA-256 `68e1e1e7bd2d2cb075bd1cba7b2f6e67ca277b443a658195414ea2f56952004f`（与旧版 saki-VideoCut 同一密钥库，可覆盖安装）。
-- v1.0.0 产物（integration/v1.0.0 `d15b432`，Release APK run 48024000421，未签名源 sha256 `57fadf41bc429e16f379bb07d89fc637976b18019133531cd062b20a042b2a70`）：`out/signed/saki-LinkDeck_v1.0.0_1_release-signed.apk` = 32,838,174 B，sha256 `3d6329fb4fedf8c0981b529b3241261e47e25c710d87076a8a96cd6384b6267b`；校验和见 `out/signed/SHA256SUMS`。
+- **v1.0.0 正式发布产物**（标签 `v1.0.0` → `8a7e039`，Release APK run 48026696106，未签名源 32,834,838 B / sha256 `fe6e42a7d4e43a80ff87b50df02b4cdf9342e02c4d5c5fa558d3921a99e75178`）：`out/signed-v1.0.0/saki-LinkDeck_v1.0.0_1_release-signed.apk` = 32,838,174 B，sha256 `3d515046a3749046c9baa46090ac2910405cadd46a36791f7e6b71f4306c90f5`；同目录 `SHA256SUMS` 与 `saki-LinkDeck_v1.0.0_1_release-signed.apk.sha256`。
+- 已发布到 <https://github.com/cysakiovo/saki-LinkDeck/releases/tag/v1.0.0>（release id 473489762，2026-12-08T09:24:40Z），三个资产：APK、同名 `.sha256`（应用内「检查更新」按 `<apk 名>.sha256` 查找摘要，见 `core/data/.../update/UpdateChecker.kt`）、`SHA256SUMS`。
+- 预备产物（integration/v1.0.0 `d15b432`，Release APK run 48024000421，未签名源 sha256 `57fadf41bc429e16f379bb07d89fc637976b18019133531cd062b20a042b2a70`）：32,838,174 B，sha256 `3d6329fb4fedf8c0981b529b3241261e47e25c710d87076a8a96cd6384b6267b`；与标签版同源码但字节不同（构建时间戳），已归档到 `out/signed-stale-156f2fc/`。
 - 历史产物（156f2fc 状态，已归档到 `out/signed-stale-156f2fc/`）：32,817,694 B，sha256 `6d1189890ec91db2cd738eb572a99e874e4abf2068219a91ca2a0f18d2033cba`。
 - 注意：`zipalign` 的 `-P 16` 不能与 `-p` 同用；Release 产物本身已对齐，无需再 `zipalign`。
 - 签名后用 GitHub Releases 手动上传该 APK 与 `SHA256SUMS`（标签触发时若未配置 secrets，CI 只给 warning，不创建 Release）。
