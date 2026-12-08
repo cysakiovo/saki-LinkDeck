@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "note": "模型权重不随 APK 分发，按需下载到 context.filesDir/models。placeholder=true 的条目表示下载地址仍是占位，上线前必须替换为真实 Release / OSS 产物（TODO）。",
+  "models": [
+    {
+      "id": "realesr-general-x4v3",
+      "subdir": "realesr-general-x4v3",
+      "title": "Real-ESRGAN 通用超分模型（x4v3）",
+      "licenseSpdx": "NOASSERTION",
+      "licenseUrl": "https://github.com/xinntao/Real-ESRGAN",
+      "sourceUrl": "https://github.com/xinntao/Real-ESRGAN/blob/master/docs/model_zoo.md",
+      "licenseVerified": false,
+      "licenseNote": "权重许可未核对：上游 README 无 License 段，训练数据（DIV2K / Flickr2K / OST）许可未核。",
+      "placeholder": true,
+      "todo": "TODO: 上传模型到 GitHub Release（cysakiovo/saki-LinkDeck）与阿里云 OSS 后替换下列 url。",
+      "files": [
+        {
+          "name": "model.param",
+          "url": "https://github.com/cysakiovo/saki-LinkDeck/releases/download/models-v1/realesr-general-x4v3-model.param",
+          "fallbackUrls": [
+            "https://models.linkdeck.oss-cn-hangzhou.aliyuncs.com/enhance/realesr-general-x4v3/model.param"
+          ],
+          "sha256": "2611415cdfc93813ca61e3375301139710f02171db991dfd3074a56a960db1d3",
+          "sizeBytes": 6339
+        },
+        {
+          "name": "model.bin",
+          "url": "https://github.com/cysakiovo/saki-LinkDeck/releases/download/models-v1/realesr-general-x4v3-model.bin",
+          "fallbackUrls": [
+            "https://models.linkdeck.oss-cn-hangzhou.aliyuncs.com/enhance/realesr-general-x4v3/model.bin"
+          ],
+          "sha256": "8fdd6052f8931091164a570ee7b5c5b2d1dcd991112d464eb9ae1a5b52ece553",
+          "sizeBytes": 2435272
+        }
+      ]
+    },
+    {
+      "id": "rife-v4.6",
+      "subdir": "rife-v4.6",
+      "title": "RIFE v4.6 补帧模型",
+      "licenseSpdx": "MIT",
+      "licenseUrl": "https://github.com/nihui/rife-ncnn-vulkan/blob/master/LICENSE",
+      "sourceUrl": "https://github.com/nihui/rife-ncnn-vulkan",
+      "licenseVerified": true,
+      "licenseNote": "rife-ncnn-vulkan 仓库与其中模型文件为 MIT；上游 Practical-RIFE 代码与权重同为 MIT。",
+      "placeholder": true,
+      "todo": "TODO: 上传模型到 GitHub Release（cysakiovo/saki-LinkDeck）与阿里云 OSS 后替换下列 url。",
+      "files": [
+        {
+          "name": "flownet.param",
+          "url": "https://github.com/cysakiovo/saki-LinkDeck/releases/download/models-v1/rife-v4.6-flownet.param",
+          "fallbackUrls": [
+            "https://models.linkdeck.oss-cn-hangzhou.aliyuncs.com/enhance/rife-v4.6/flownet.param"
+          ],
+          "sha256": "724569596bcd1e7b9fa50455c604777ebed99746d2ef40aa86e31b5725f1053c",
+          "sizeBytes": 16532
+        },
+        {
+          "name": "flownet.bin",
+          "url": "https://github.com/cysakiovo/saki-LinkDeck/releases/download/models-v1/rife-v4.6-flownet.bin",
+          "fallbackUrls": [
+            "https://models.linkdeck.oss-cn-hangzhou.aliyuncs.com/enhance/rife-v4.6/flownet.bin"
+          ],
+          "sha256": "f334ed2260149ce0188a6dcf049844e8b0cdd912e01cbcfb63553157d2508958",
+          "sizeBytes": 10614320
+        }
+      ]
+    }
+  ]
+}
