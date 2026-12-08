@@ -6,6 +6,8 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.lsplugin.apksign)
     id("kotlin-parcelize")
+    // spike V1：Chaquopy
+    id("com.chaquo.python")
 }
 
 val androidCompileSdkVersion = rootProject.extra["androidCompileSdkVersion"] as Int
@@ -23,6 +25,18 @@ apksign {
     storePasswordProperty = "KEYSTORE_PASSWORD"
     keyAliasProperty = "KEY_ALIAS"
     keyPasswordProperty = "KEY_PASSWORD"
+}
+
+// spike V1：验证 Chaquopy 17.2 + Python 3.13 + yt-dlp 能否在本项目工具链上构建
+chaquopy {
+    defaultConfig {
+        version = "3.13"
+        buildPython("python3.13")
+        pip {
+            install("yt-dlp==2026.12.06")
+            install("yt-dlp-ejs==0.9.0")
+        }
+    }
 }
 
 android {
@@ -79,6 +93,11 @@ android {
         versionCode = managerVersionCode
         versionName = managerVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // spike V1：只保留 arm64-v8a
+        ndk {
+            abiFilters += listOf("arm64-v8a")
+        }
 
         buildConfigField("boolean", "IS_PR_BUILD", isPrBuild.toString())
     }

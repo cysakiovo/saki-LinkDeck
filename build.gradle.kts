@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.agp.app) apply false
     alias(libs.plugins.kotlin) apply false
     alias(libs.plugins.compose.compiler) apply false
+    // spike V1：Chaquopy 17.2.0（MIT），只在 :app 应用
+    id("com.chaquo.python") version "17.2.0" apply false
 }
 
 extra["androidMinSdkVersion"] = 31

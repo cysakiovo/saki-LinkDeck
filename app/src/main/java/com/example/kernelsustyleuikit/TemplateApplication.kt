@@ -37,6 +37,9 @@ class TemplateApplication : Application(), ViewModelStoreOwner {
         super.onCreate()
         templateApp = this
 
+        // spike V1：验证 Chaquopy 运行时（只记录日志，失败不阻断启动）
+        ChaquopySpike.run(this)
+
         if (!isUserUnlocked()) {
             return
         }

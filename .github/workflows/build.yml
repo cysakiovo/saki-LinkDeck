@@ -7,15 +7,75 @@ on:
   pull_request:
   workflow_dispatch:
 
+# spike V1：Actions 日志未认证无法下载，需要把构建报告回写到分支
+permissions:
+  contents: write
+
 concurrency:
   group: build-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  apk:
-    name: 构建 Debug APK
+  baseline:
+    name: 基线 APK（probe/kit-toolchain，无 Chaquopy）
     runs-on: ubuntu-latest
     timeout-minutes: 60
+
+    steps:
+      - name: 检出基线分支
+        uses: actions/checkout@v4
+        with:
+          ref: probe/kit-toolchain
+
+      - name: 安装 JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: 定位预装 Android SDK 的 sdkmanager
+        run: |
+          SDKMANAGER="$(command -v sdkmanager || true)"
+          if [ -z "$SDKMANAGER" ]; then
+            SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+            SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          test -x "$SDKMANAGER"
+          echo "sdkmanager=$SDKMANAGER" >> "$GITHUB_ENV"
+          "$SDKMANAGER" --version
+
+      - name: 安装 SDK 平台与构建工具
+        run: |
+          yes | "$sdkmanager" --licenses > /dev/null || true
+          "$sdkmanager" --install "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
+
+      - name: 缓存 Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-baseline-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', '**/libs.versions.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
+      - name: 构建基线 Debug APK
+        run: ./gradlew :app:assembleDebug --no-daemon --console=plain
+
+      - name: 上传基线 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: baseline-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  apk:
+    name: 构建 Debug APK（Chaquopy spike）
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    needs: baseline
+    if: ${{ !cancelled() }}
 
     steps:
       - name: 检出代码
@@ -26,6 +86,11 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+
+      - name: 安装 Python 3.13（Chaquopy buildPython 要求次版本一致）
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
 
       - name: 定位预装 Android SDK 的 sdkmanager
         run: |
@@ -61,13 +126,66 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gradle-
 
-      - name: 构建 Debug APK
-        run: ./gradlew :app:assembleDebug --no-daemon --console=plain
+      - name: 构建 Debug APK（失败也继续，便于采集报错）
+        id: build
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleDebug --no-daemon --console=plain 2>&1 | tee /tmp/build.log
+
+      - name: 下载基线 APK
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: baseline-apk
+          path: /tmp/baseline
+
+      - name: 分析产物并生成报告
+        if: always()
+        run: |
+          APK_PATH="$(ls app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1 || true)"
+          BASE_PATH="$(ls /tmp/baseline/*.apk 2>/dev/null | head -1 || true)"
+          python3 .github/spike_analyze.py \
+            --apk "$APK_PATH" \
+            --baseline "$BASE_PATH" \
+            --build-log /tmp/build.log \
+            --out /tmp/spike-report.md || {
+              echo "分析脚本异常，改用最小报告"
+              {
+                echo "# Chaquopy V1 spike 构建报告（分析脚本异常）"
+                echo ""
+                echo "- Gradle 日志末尾:"
+                echo '```'
+                tail -60 /tmp/build.log 2>/dev/null || true
+                echo '```'
+              } > /tmp/spike-report.md
+            }
+          cat /tmp/spike-report.md
+          {
+            echo "### Chaquopy V1 spike 报告"
+            cat /tmp/spike-report.md
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: 上传 APK
+        if: ${{ steps.build.outcome == 'success' }}
         uses: actions/upload-artifact@v4
         with:
           name: saki-LinkDeck-debug-${{ github.sha }}
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: 回写报告到分支（[skip ci]）
+        if: always() && github.event_name != 'pull_request'
+        run: |
+          if [ ! -f /tmp/spike-report.md ]; then
+            echo "没有报告可回写"
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p spike-report
+          cp /tmp/spike-report.md spike-report/spike-report.md
+          git add spike-report/spike-report.md
+          git commit -m "spike: 回写 Chaquopy V1 构建报告 [skip ci]" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}"
