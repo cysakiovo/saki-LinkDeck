@@ -386,3 +386,41 @@
 6. A11 完整性校验不覆盖 AVI / ASF / RealMedia（Media3 Extractor 不支持），已在 UI 明示。是否需要额外覆盖，或维持明示即可？
 7. 单测已写（src/test），但 CI 当前只跑 :app:assembleDebug，不编译 test 源码，本 Slice 单测未执行。是否需要新增 test job（.github/workflows/** 在本任务禁区内，未改动）？
 8. media3-transformer 的调试/诊断开关（setUsePlatformDiagnostics）未开启；如真机排查导出问题需要，是否允许在 debug 构建开启？
+## 四、M5 修图 Slice 3 追加（m5-photo3 分支，2026-12-08）
+
+### 已做决定（供追溯）
+
+- Must 12「一键设为 App 背景」：空 OpLog 也走同一条导出路径（不复用源 Uri），统一为 JPEG q92、最长边 4096 px、StripAll EXIF。理由：EXIF 方向与编辑器预览一致、分辨率与体积可控、背景文件不带 GPS。
+- Must 12 不调用 imageStore.delete 删除旧背景：任务书要求删除只归「我的 → 个性化」管；只在本次导入成功但写主题失败时回收自己刚导入的那一份。
+- 取色器取色不写入 OpLog（非破坏性操作），不参与撤销 / 重做与导出。
+- Q64 选 A（已有标记层时拒绝几何操作，1.1 再评估 B）；Q65 选 A（补纯 Kotlin 单元测试，不新增依赖）。
+
+### Q89 解码不应用 EXIF 方向
+- 现状：SafeBitmapDecoder 解码不按 TAG_ORIENTATION 旋转（exif/ExifTools.kt 只读取方向），编辑器预览、导出与设为背景三者像素一致，但相机竖拍照片会侧躺。
+- 选项：A 在 SafeBitmapDecoder 统一按方向旋转（预览 / 导出 / 背景一起改，需回归修图前两片与 cropper）；B 只在导出与设为背景时旋转；C 维持现状。
+- 影响：选 A 会改变既有导出像素方向，需要重新验证导出、裁剪与标记坐标。
+
+### Q90 旧背景文件不清理
+- 现状：每次「设为 App 背景」都会在 filesDir/theme/bg 新增一份文件，旧背景文件只由个性化页在导入新图时删除，本入口不删（任务书约束）。
+- 选项：A 在个性化页加「清理未引用背景」；B 主题侧记录引用计数；C 维持现状。
+- 影响：长期使用会累积文件（每份约 1–6 MB）。
+
+### Q91 背景导出的格式与参数
+- 现状：固定 JPEG q92、最长边 4096 px、StripAll EXIF；确认框只给模糊 / 压暗 / 亮度 / 饱和度四项，未提供个性化页的缩放 scale 与焦点 focusX / focusY。
+- 选项：A 保持固定口径；B 增加 WebP 或保留 EXIF 选项；C 确认框补 scale 与 focus 两项。
+- 影响：B 会增加导出分支并改变体积口径；C 需要在确认框里做裁切预览。
+
+### Q92 取色器取的是预览位图
+- 现状：取色在不超过 2 MP 的预览位图上取（预览可能已降采样），与全分辨率原图同一点的颜色可能有细微差异，长按 3×3 均值同样基于预览像素。
+- 选项：A 维持（快、无额外解码）；B 记录归一化坐标后在全分辨率上重新取样（需二次解码，受 MemoryBudget 约束）。
+- 影响：选 B 取色更准，但每次取色都要解码原图，交互成本高。
+
+### Q93 一次性撤销只存在内存
+- 现状：「恢复之前的背景」把上一份 BackgroundSpec 记在 PhotoViewModel 内存里，进程重启后丢失，且只保留一份。
+- 选项：A 维持；B 把上一份背景持久化到 DataStore（需在 core/data 加键，属本片禁区）。
+- 影响：选 B 可跨进程撤销，但要改 core/data。
+
+### Q94 单元测试覆盖范围与 CI 门禁
+- 现状：交付 C 的 7 个测试类只覆盖纯数值层（ColorMatrixMath / Lut3D / LutFilters / ToneProgram / Pipeline / MarkupGeometry / ColorPickerMath），MarkupRenderer / ToneRenderer / BitmapOps 等依赖 android.* 的渲染层未覆盖；CI 的 testDebugUnitTest 目前是观察期步骤（失败不拦门）。
+- 选项：A 维持观察期；B 升为拦门步骤；C 另加 Robolectric（需新依赖，违反硬约束）。
+- 影响：选 B 能在合入后持续保证测试可编译可运行，但会拉长 CI 时长。
