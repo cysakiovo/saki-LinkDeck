@@ -319,3 +319,59 @@
 - 现状：标记坐标按宽高分别归一化，线宽按 min(w, h) 缩放；批量套到长宽比不同的图片时，圆 / 箭头 / 文字会按比例拉伸，位置相对不变。
 - 选项：A 保持（与主流修图 App 的批量行为一致）；B 批量时只应用调色链，跳过标记层；C 用等比缩放 + 居中映射。
 - 影响：A 零改动；B 需要在 applyToAll 里过滤 Markup 步骤；C 需要在 MarkupGeometry 增加目标尺寸参数。
+
+## 三、M5 追加（2026-12-08）
+
+### M5 已做决定（已落地，供追溯）
+
+- `.github/workflows/build.yml` 的「按需安装 NDK 与 CMake」条件由 lead 授权增加 `[ -f native/enhance/src/main/cpp/CMakeLists.txt ]`（仅此一行），使 CI 真的编出 `libenhance.so`；见 `docs/ADR-tools-native-implementation.md` §2.5。
+- `:native:enhance` 的 externalNativeBuild 采用探测式启用（`-PenhanceNative=true|false|auto`，默认 auto 时要求 SDK 目录下同时存在 `ndk/26.1.10909125` 与 `cmake/3.22.1`），探测结果写入 `BuildConfig.ENHANCE_NATIVE_BUILT`。
+
+### Q67 Real-ESRGAN 权重许可未核对
+
+- 现状：`realesr-general-x4v3`（`model.param` 6,339 字节 + `model.bin` 2,435,272 字节）按需下载，不随 APK。`feature/tools/src/main/assets/enhance_models.json` 里 `licenseSpdx=NOASSERTION`、`licenseVerified=false`，模型管理页在下载前弹窗展示许可与来源并提示「该权重许可尚未核对，仅记录事实」。事实：上游 README 无 License 段；DIV2K / Flickr2K / OST 训练数据许可未核；`native/enhance/src/main/cpp/THIRD_PARTY_LICENSES.md`（随旧项目迁入）把它记为 BSD-3-Clause。`docs/licenses-audit.md` §4.1 的口径是「许可未声明，核清前不打包」，本次不打包。
+- 选项：A 核清上游与训练数据许可后再开放下载；B 维持现状（不打包、按需下载、下载前确认）；C 暂不提供该权重下载。
+- 影响：只记录事实，不下结论；需要 lead 拍板是否允许在许可未核清时提供按需下载。
+- 备注：Practical-RIFE 权重 `rife-v4.6` 许可为 MIT（hzwer/Practical-RIFE），已核对。
+
+### Q68 模型下载 URL 为占位，上线前必须替换
+
+- 现状：`enhance_models.json` 两个模型的 `url` 指向 GitHub Release（cysakiovo/saki-LinkDeck，tag `models-v1`）占位地址，`fallbackUrls` 为阿里云 OSS 占位，`placeholder=true` 并带 `todo` 字段；`sha256` 与 `sizeBytes` 是旧项目真实模型文件的值（`model.bin` 8fdd6052f8931091164a570ee7b5c5b2d1dcd991112d464eb9ae1a5b52ece553 / 2,435,272；`model.param` 2611415cdfc93813ca61e3375301139710f02171db991dfd3074a56a960db1d3 / 6,339；`flownet.bin` f334ed2260149ce0188a6dcf049844e8b0cdd912e01cbcfb63553157d2508958 / 10,614,320；`flownet.param` 724569596bcd1e7b9fa50455c604777ebed99746d2ef40aa86e31b5725f1053c / 16,532）。
+- 选项：A 上传模型到 GitHub Release 并回填 url；B 用阿里云 OSS 作主源、GitHub 作备源；C 两者都配。
+- 影响：占位期间下载必然失败（界面显示失败原因，工具显示「需要先下载模型」）；回填后必须重新核对 sha256 与 sizeBytes。
+
+### Q69 内存预算仍是推算值，线程数与 FP16 未接设置（A16）
+
+- 现状：`EnhanceGuard.ENHANCE_DEFAULT_BUDGET_BYTES` = 384 MB（384 * 1024 * 1024）是旧项目的推算值，管线与图片通路都用它做 `fitsUpscaleBudget` / `fitsInterpolateBudget` 前置检查；`EnhanceTuning` 的线程选项与 FP16 开关尚未接入设置页（`threadOptions`、`normalizeThreadChoice`、`fp16Effective` 已就位）。
+- 选项：A Slice 2 按真机实测重写预算（按机型分档）；B 保持 384 MB 并在超预算时提示；C 接入设置页暴露线程数 / FP16。
+- 影响：预算过小会拒绝本可处理的大图，过大可能 OOM（原生侧 std::bad_alloc 被吃掉并返回 false，只表现为失败）。
+
+### Q70 Slice 2 完成度与验收口径
+
+- 现状：A12 工具条目 `enhance.interpolate` 已登记并指向视频 Tab，管线已支持 targetFps 补帧（≤120），但未按 Slice 2 完整验收；A14 局部预览增强未实现；A20 已按 Photo Picker / SAF 实现；A21 的 `GallerySaver` 接口与 `MediaStoreSaver` 实现已就位（`com.saki.linkdeck.feature.tools.save`），修图 Tab 尚未接入（`feature/photo` 是本片禁区）。
+- 选项：A Slice 1 只验收 A13 / A17，A12 / A14 留到 Slice 2；B 在 Slice 1 里补 A12 验收。
+- 影响：需要 lead 确认 Slice 1 的验收口径，以及 feature/photo 接入 `GallerySaver` 的时机。
+
+### Q71 前台服务 onTimeout 降级续跑未真机验证
+
+- 现状：`EnhanceService` 同时 override `onTimeout(int)` 与 `onTimeout(int, int)`，收到时限后 `stopForeground(STOP_FOREGROUND_DETACH)` 并继续跑，任务状态标记 degraded，完成时用普通通知收尾。
+- 选项：A 真机（targetSdk 37）验证时限触发与续跑；B 时限后改为暂停并等待用户重新启动。
+- 影响：detach 后进程被回收的风险与续跑是否被系统允许需实测；本机无法验证。
+
+### Q72 ncnn 与 glslang 预编译库的上游 commit 未记录
+
+- 现状：`third_party/ncnn/arm64-v8a/lib/libncnn.a` 等预编译静态库取自 `ncnn-20261020-android-vulkan.zip`（版本号 20261020），未记录发行包 sha256 与上游 commit；`libglslang.a`（6,551,502 字节，41 个目标文件）与 `libglslang-default-resource-limits.a`（52,654 字节）同包。
+- 选项：A 记录发行包 sha256 与上游 commit；B 改为从源码构建（CI 构建时间与成本上升）。
+- 影响：可复现性；分发时需要能指明这些二进制的来源与许可（许可全文已随源码保留）。
+
+### Q73 内存预算改为运行时推导，每像素系数仍为推算值
+
+- 现状：Slice 2 新增 `EnhanceBudget`（`feature/tools/src/main/java/com/saki/linkdeck/feature/tools/enhance/EnhanceBudget.kt`），预算从固定 384 MB 改为 `ActivityManager.getMemoryInfo().availMem * 0.35` 并夹在 96 MB–384 MB 之间；`EnhancePipelineImpl` 的三处预算检查（`fitsUpscaleBudget`、`fitsInterpolateBudget`、`suggestTileSize`）与 `ImageUpscaler` 的单图检查均改用该值。`EnhanceGuard` 里的每像素字节系数（UPSCALE_NATIVE_BIG 48、KOTLIN_SRC 6、KOTLIN_UPWORK 12、INTERPOLATE_NATIVE 9、INTERPOLATE_NCNN 36、INTERPOLATE_KOTLIN 12）仍是旧项目的推算值。
+- 选项：A 真机实测峰值内存后按模型重写系数；B 保留推算系数，只调比例 0.35。
+- 影响：系数偏大则浪费可用分辨率（分块变多、变慢），偏小则在低内存设备上 OOM（原生侧 `std::bad_alloc` 被吃掉返回 false，表现为任务失败）。需真机实测，见 ADR §5。
+
+### Q74 Slice 2 完成度与修图 Tab 接入
+
+- 现状：A12 目标帧率预设已改为 0 / 60 / 90 / 120（管线约束 ≤120）；A14 局部预览已加开关（`previewSeconds = 5`，`EnhanceService.runVideo` 已透传给 `EnhanceJob`）；A16 线程数与 FP16 已接设置页 `enhance.settings`（`EnhanceSettings` + `EnhanceSettingsScreen`，在 `EnhanceNative.init()` 前后调用 `applyTuning()`）；A20 图片与视频均提供 Photo Picker 与 SAF 两条入口；A21 视频结果已支持「保存到相册」（`MediaStoreSaver.saveVideo` → Movies/LinkDeck）与 SAF 另存为（`CreateDocument("video/mp4")`）。修图 Tab 仍未接入 `GallerySaver`（`feature/photo` 是本片禁区）。
+- 选项：A 由 lead 在修图 Tab 接入 `com.saki.linkdeck.feature.tools.save.GallerySaver`；B 保持两套落盘实现。
+- 影响：接入后图片/视频落盘逻辑可复用，避免重复实现；本片不越界修改。

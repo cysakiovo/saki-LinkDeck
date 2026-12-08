@@ -83,6 +83,27 @@ M1 起已随 APK 打包：Coil 3.6.3、AndroidX DataStore（datastore-preference
 - `androidx.media3:media3-exoplayer` 1.11.1、`androidx.media3:media3-exoplayer-hls` 1.11.1（传递引入 `media3-common / -container / -datasource / -database / -decoder / -extractor`）：Apache-2.0，来源 https://github.com/androidx/media ；仅 `:feature:live` 使用，用于直播 HLS / FLV 播放。
 - `com.squareup.okhttp3:okhttp` 5.5.0（经 `okhttp-bom` 锁定，传递引入 `okio`）：Apache-2.0；`:feature:live` 自建 OkHttpClient，不依赖 `:core:network`。
 - 未引入任何第三方直播项目代码；各平台接口实现全部按 `docs/live-feasibility.md` 的自拟设计编写（见 `docs/ADR-live-implementation.md`）。
-## 6. M3 增量（2026-12-08）
+## 7. M3 增量（2026-12-08）
 - WorkManager 2.12.0（androidx.work:work-runtime-ktx）已随 M3「文件/网盘」打包，许可 Apache-2.0，见 §1 新增行；§2 中「DataStore / WorkManager / Room」一行的 WorkManager 部分已落地，DataStore 与 Room 仍未引入。
 - M3 未引入其它第三方依赖（未引入 Room、Tink、BouncyCastle 与 Mega 官方 SDK）；OkHttp 5.5.0、kotlinx-serialization-json 1.11.0、activity-compose、material-icons-extended 为仓库已有依赖，仅在 :feature:files 内新增引用。
+
+## 8. M5 新增：随 APK 分发的原生组件（2026-12-08）
+
+第 2 节里标注「M5 引入」的组件，其**代码部分**自本次起随 APK 分发（编译进 `lib/arm64-v8a/libenhance.so`）；**模型权重不随 APK 分发**，按需下载到应用私有目录 `context.filesDir/models/`（见 `docs/ADR-tools-native-implementation.md` §2.6）。
+
+| 组件 | 版本 | 许可 | 保留义务落点 | 来源 |
+| --- | --- | --- | --- | --- |
+| ncnn | 20261020（预编译静态库 `libncnn.a` 与头文件，取自 `ncnn-20261020-android-vulkan.zip`） | BSD-3-Clause | `native/enhance/src/main/cpp/third_party/ncnn/LICENSE.txt` | https://github.com/Tencent/ncnn |
+| glslang | 随 ncnn 20261020 发行包（`libglslang.a`、`libglslang-default-resource-limits.a`、`include/glslang`） | BSD-3-Clause 主体 / BSD-2-Clause / MIT / Apache-2.0 混合 | `native/enhance/src/main/cpp/third_party/glslang-LICENSE.txt` | https://github.com/KhronosGroup/glslang |
+| SPIRV-Tools | 随 ncnn 发行包（仅占位桩 `libSPIRV.a`，单个 `stub.cpp.o`） | Apache-2.0 | `native/enhance/src/main/cpp/THIRD_PARTY_LICENSES.md` | https://github.com/KhronosGroup/SPIRV-Tools |
+| rife-ncnn-vulkan（代码） | 取用日期 2026-12-08 | MIT，Copyright (c) 2020 nihui | `native/enhance/src/main/cpp/third_party/rife-ncnn-vulkan/LICENSE` | https://github.com/nihui/rife-ncnn-vulkan |
+| Real-ESRGAN-ncnn-vulkan | 仅参考分块思路，未复制代码 | MIT | 本文件 | https://github.com/xinntao/Real-ESRGAN-ncnn-vulkan |
+| Practical-RIFE 权重 `rife-v4.6`（`flownet.param` / `flownet.bin`） | 按需下载，不随 APK | MIT | 本文件；下载前弹窗展示许可与来源 | https://github.com/hzwer/Practical-RIFE |
+| Real-ESRGAN 权重 `realesr-general-x4v3`（`model.param` / `model.bin`） | 按需下载，不随 APK | **未核对**（清单 `licenseSpdx=NOASSERTION`、`licenseVerified=false`） | 本文件；`docs/OPEN_QUESTIONS.md` Q26 | https://github.com/xinntao/Real-ESRGAN |
+
+说明：
+
+- 本工程对上游源码的改动只有两处，均在 `native/enhance/src/main/cpp/third_party/rife-ncnn-vulkan/`：`rife.cpp` 给 `RIFE::load` 的 `set_vulkan_device(vkdev)` 加 `if (vkdev)` 守卫（ncnn 20261020 不再容忍空指针）；`warp.cpp` 移除 `Option` 的 `use_shader_pack8`，改为无条件尝试 pack8、失败置空，并在 elempack==8 且 pipeline 为空时返回 -100 由自检回退 CPU。
+- `native/enhance/src/main/cpp/realesrgan.cpp` / `realesrgan.h` 是本工程独立精简实现（裸 RGB888 输入输出，不用 Vulkan pipeline），参考了 Real-ESRGAN-ncnn-vulkan 的分块思路，未复制其代码。
+- 事实差异（只记录，不下结论）：`native/enhance/src/main/cpp/THIRD_PARTY_LICENSES.md`（随旧项目迁入）把 Real-ESRGAN 权重记为 BSD-3-Clause；而上游 README 无 License 段、训练数据（DIV2K / Flickr2K / OST）许可未核，因此本文件与模型清单都记为「未核对」。
+- 许可全文汇总另见 `native/enhance/src/main/cpp/THIRD_PARTY_LICENSES.md`。

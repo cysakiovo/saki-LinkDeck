@@ -162,6 +162,8 @@ dependencies {
     implementation(project(":feature:tools"))
     implementation(project(":feature:photo"))
     implementation(project(":feature:me"))
+    implementation(project(":feature:tools:media"))
+    implementation(project(":native:enhance"))
     implementation(libs.androidx.activity.compose)
 
     implementation(platform(libs.androidx.compose.bom))

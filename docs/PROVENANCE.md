@@ -254,3 +254,53 @@
 | lib/gesture/src/main/java/com/t8rin/gesture/PointerMotionModifier.kt | feature/photo/src/main/java/com/saki/linkdeck/photo/gesture/PointerMotionModifier.kt | feature/photo | Apache-2.0 | 是 | 包名 com.t8rin.gesture -> com.saki.linkdeck.photo.gesture | 9c3833ae0251748a44d4c9a38b8ea908897b61cbf82429f86584d566a68406f3 | b0c3240175e7f53c0dc3b4e7d81c0aefafaed96f92d6ecbab46ced25b15aace4 |
 | lib/gesture/src/main/java/com/t8rin/gesture/TransformGesture.kt | feature/photo/src/main/java/com/saki/linkdeck/photo/gesture/TransformGesture.kt | feature/photo | Apache-2.0 | 是 | 包名 com.t8rin.gesture -> com.saki.linkdeck.photo.gesture | de24d0d28794a1aea2beaf30c40353d4cf038697deb47ccbb4aa0931d4557e7a | 91a00bea54737a788189b3cc4af37843c9f45b939e090769ddf59bde937fd24e |
 
+
+## M5 工具 Tab（feature/tools 与 native/enhance）来源登记
+
+| 项目 | 内容 |
+| --- | --- |
+| 上游来源（用户自有项目） | /root/app开发/saki-videocut 的 `app/src/main/java/com/saki/videocut/enhance/` 与 `app/src/main/cpp/`（原生部分经 origin/probe/ncnn-toolchain 迁入） |
+| 取用日期 | 2026-12-08 |
+| 许可 | 本项目 GPL-3.0-only；引入的第三方组件见 M5.3 |
+| 实现说明 | docs/ADR-tools-native-implementation.md |
+
+### M5.1 移植自用户自有项目 saki-videocut 的 Kotlin 文件
+
+| 本项目文件 | 上游来源 | 是否修改 | 许可 | 修改说明 |
+| --- | --- | --- | --- | --- |
+| `feature/tools/src/main/java/com/saki/linkdeck/feature/tools/enhance/EnhanceTypes.kt` | `app/src/main/java/com/saki/videocut/enhance/EnhanceTypes.kt` | 是 | GPL-3.0-only | 首行加 Modified by 标记；package 改为 com.saki.linkdeck.feature.tools.enhance；无其它改动 |
+| `feature/tools/src/main/java/com/saki/linkdeck/feature/tools/enhance/EnhanceTuning.kt` | `app/src/main/java/com/saki/videocut/enhance/EnhanceTuning.kt` | 是 | GPL-3.0-only | 首行加 Modified by 标记；package 改为 com.saki.linkdeck.feature.tools.enhance；无其它改动 |
+| `feature/tools/src/main/java/com/saki/linkdeck/feature/tools/enhance/EnhanceConcurrency.kt` | `app/src/main/java/com/saki/videocut/enhance/EnhanceConcurrency.kt` | 是 | GPL-3.0-only | 首行加 Modified by 标记；package 改为 com.saki.linkdeck.feature.tools.enhance；R 改用本模块；R.string.vm_bench_reject_enhance_running / vm_bench_reject_task_active 改为 R.string.enhance_reject_running / enhance_reject_task_active |
+| `feature/tools/src/main/java/com/saki/linkdeck/feature/tools/enhance/EnhanceWakeLock.kt` | `app/src/main/java/com/saki/videocut/enhance/EnhanceWakeLock.kt` | 是 | GPL-3.0-only | 首行加 Modified by 标记；package 改为 com.saki.linkdeck.feature.tools.enhance；无其它改动 |
+| `feature/tools/src/main/java/com/saki/linkdeck/feature/tools/enhance/EnhanceGuard.kt` | `app/src/main/java/com/saki/videocut/enhance/EnhanceGuard.kt` | 是 | GPL-3.0-only | 首行加 Modified by 标记；package 改为 com.saki.linkdeck.feature.tools.enhance；无其它改动 |
+| `feature/tools/src/main/java/com/saki/linkdeck/feature/tools/enhance/ForegroundTypes.kt` | `app/src/main/java/com/saki/videocut/enhance/ForegroundTypes.kt` | 是 | GPL-3.0-only | 首行加 Modified by 标记；package 改为 com.saki.linkdeck.feature.tools.enhance；无其它改动 |
+| `feature/tools/src/main/java/com/saki/linkdeck/feature/tools/enhance/PixelConvert.kt` | `app/src/main/java/com/saki/videocut/enhance/PixelConvert.kt` | 是 | GPL-3.0-only | 首行加 Modified by 标记；package 改为 com.saki.linkdeck.feature.tools.enhance；EnhanceException 改从 :native:enhance 导入 |
+| `feature/tools/src/main/java/com/saki/linkdeck/feature/tools/enhance/SceneDetector.kt` | `app/src/main/java/com/saki/videocut/enhance/SceneDetector.kt` | 是 | GPL-3.0-only | 首行加 Modified by 标记；package 改为 com.saki.linkdeck.feature.tools.enhance；EnhanceException 改从 :native:enhance 导入 |
+| `feature/tools/src/main/java/com/saki/linkdeck/feature/tools/enhance/VideoDecoder.kt` | `app/src/main/java/com/saki/videocut/enhance/VideoDecoder.kt` | 是 | GPL-3.0-only | 首行加 Modified by 标记；package 改为 com.saki.linkdeck.feature.tools.enhance；EnhanceException 改从 :native:enhance 导入 |
+| `feature/tools/src/main/java/com/saki/linkdeck/feature/tools/enhance/VideoEncoder.kt` | `app/src/main/java/com/saki/videocut/enhance/VideoEncoder.kt` | 是 | GPL-3.0-only | 首行加 Modified by 标记；package 改为 com.saki.linkdeck.feature.tools.enhance；EnhanceException 改从 :native:enhance 导入 |
+| `feature/tools/src/main/java/com/saki/linkdeck/feature/tools/enhance/EnhancePipelineImpl.kt` | `app/src/main/java/com/saki/videocut/enhance/EnhancePipelineImpl.kt` | 是 | GPL-3.0-only | 首行加 Modified by 标记；package 改为 com.saki.linkdeck.feature.tools.enhance；LocalStore 改为 EnhanceFiles；ModelInstaller 改为 ModelStore；EnhanceNative 与 EnhanceException 改从 :native:enhance 导入；文案「请重新安装模型」改为「请先下载模型」 |
+
+### M5.2 本项目新增文件（不来自任何上游）
+
+- `feature/tools/src/main/java/com/saki/linkdeck/feature/tools/ToolsScreen.kt`（重写占位）、`feature/tools/src/main/java/com/saki/linkdeck/feature/tools/ToolsViewModel.kt`（重写占位）、`feature/tools/src/main/java/com/saki/linkdeck/feature/tools/ToolsAppContext.kt`
+- `feature/tools/src/main/java/com/saki/linkdeck/feature/tools/provider/EnhanceToolProvider.kt`
+- `feature/tools/src/main/java/com/saki/linkdeck/feature/tools/enhance/EnhanceFiles.kt`、`ModelStore.kt`、`ModelCatalog.kt`、`ModelDownloader.kt`、`ImageUpscaler.kt`、`EnhanceTask.kt`、`InputFiles.kt`、`EnhanceService.kt`
+- `feature/tools/src/main/java/com/saki/linkdeck/feature/tools/enhance/ui/EnhanceScreen.kt`、`ModelScreen.kt`、`EnhanceTasksScreen.kt`
+- `feature/tools/src/main/java/com/saki/linkdeck/feature/tools/save/MediaStoreSaver.kt`
+- `native/enhance/src/main/java/com/saki/linkdeck/enhance/EnhanceNative.kt`、`EnhanceException.kt`
+- 资源与清单：`feature/tools/src/main/assets/enhance_models.json`、`feature/tools/src/main/res/values/strings.xml`、`feature/tools/src/main/resources/META-INF/services/com.saki.linkdeck.feature.tools.registry.ToolProvider`、`feature/tools/src/main/AndroidManifest.xml`
+- 原生源码（移植自旧项目 `app/src/main/cpp/`，改动：首行标记、JNI 符号 `Java_com_saki_videocut_enhance_EnhanceNative_*` 改为 `Java_com_saki_linkdeck_enhance_EnhanceNative_*`、CMake 加 16 KB 页对齐链接参数）：`native/enhance/src/main/cpp/` 下的 `CMakeLists.txt`、`gen_shader_header.cmake`、`enhance_core.h`、`enhance_core.cpp`、`enhance_jni.cpp`、`enhance_log.h`、`realesrgan.h`、`realesrgan.cpp`、`libcxx_hash_memory_shim.cpp`、`enhance_host_test.cpp`、`enhance_golden_test.cpp`
+- `scripts/verify-so-alignment.sh`
+- Slice 2（2026-12-08）：`feature/tools/src/main/java/com/saki/linkdeck/feature/tools/enhance/EnhanceBudget.kt`、`EnhanceSettings.kt`、`feature/tools/src/main/java/com/saki/linkdeck/feature/tools/enhance/ui/EnhanceSettingsScreen.kt`
+
+### M5.3 引入的第三方原生组件
+
+| 上游组件 | 本项目落点 | 许可 | 是否修改 | 备注 |
+| --- | --- | --- | --- | --- |
+| ncnn 20261020（预编译静态库与头文件，取自 `ncnn-20261020-android-vulkan.zip`） | `native/enhance/src/main/cpp/third_party/ncnn/` | BSD-3-Clause | 否 | LICENSE.txt 随源码保留 |
+| glslang（随 ncnn 发行包） | `native/enhance/src/main/cpp/third_party/glslang-LICENSE.txt` 与 `third_party/ncnn/arm64-v8a/lib/libglslang*.a`、`include/glslang` | BSD-3-Clause 主体 / BSD-2-Clause / MIT / Apache-2.0 混合 | 否 | 许可说明见 glslang-LICENSE.txt |
+| SPIRV-Tools（随 ncnn 发行包） | `native/enhance/src/main/cpp/third_party/ncnn/arm64-v8a/lib/libSPIRV.a` | Apache-2.0 | 否 | 仅占位桩 |
+| rife-ncnn-vulkan | `native/enhance/src/main/cpp/third_party/rife-ncnn-vulkan/` | MIT | 是 | `rife.cpp` 与 `warp.cpp` 两处改动，见 THIRD_PARTY_NOTICES.md §6 |
+| Real-ESRGAN-ncnn-vulkan | 无（仅参考分块思路） | MIT | 否 | 未复制代码 |
+| Practical-RIFE 权重 `rife-v4.6` | 按需下载到 `context.filesDir/models/rife-v4.6/` | MIT | 否 | 不随 APK 分发 |
+| Real-ESRGAN 权重 `realesr-general-x4v3` | 按需下载到 `context.filesDir/models/realesr-general-x4v3/` | 未核对（NOASSERTION） | 否 | 不随 APK 分发；见 docs/OPEN_QUESTIONS.md Q26 |

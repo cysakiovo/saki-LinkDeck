@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by saki-LinkDeck, 2026-12-08: 新增模块 -->
+<resources>
+    <string name="enhance_reject_running">增强任务正在运行，请稍后再试</string>
+    <string name="enhance_reject_task_active">已有任务在进行，请稍后再试</string>
+</resources>
