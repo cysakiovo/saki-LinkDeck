@@ -36,7 +36,6 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import com.saki.linkdeck.core.ui.R
 import com.saki.linkdeck.data.repository.SettingsRepositoryImpl
-import com.saki.linkdeck.ui.LocalMainPagerState
 
 @Composable
 fun NavigationRailMaterial(

@@ -1,70 +1,111 @@
-# 待决问题（OPEN QUESTIONS）
+# 待决问题与已做决定
 
-记录 M0 阶段发现、但没有擅自决定的问题。每个问题给出选项与影响，供后续里程碑或主人裁决。
+> 记录 M0 阶段发现但没有擅自决定的问题，以及已经执行的决定（供 M1+ 追溯）。
+> 更新日期：2026-12-08
 
-## 1. docs/licenses-audit.md 里仍是旧包路径
+## 一、已做决定（已落地，供追溯）
 
-- 现象：自检 `grep -rn "kernelsustyleuikit" --include='*' . | grep -v '^./.git/'` 只命中 `docs/licenses-audit.md`（另一代理正在写的文件），`app/`、`gradle/`、构建脚本与资源里已无残留。
-- 选项：A 由该文档作者把路径同步为 `com.saki.linkdeck`；B 自检时排除 `docs/`。
-- 结论（lead 已确认，2026-12-08）：这是文档里引用旧包名的正常现象，**仅文档引用**，不需要改；代码、资源与构建脚本里无残留。本条保留作记录。
+| 事项 | 决定 | 理由 |
+|---|---|---|
+| kit 首页模板 | 删除 `ui/screen/home/**`（HomeScreen / HomeMaterial / HomeMiuix / HomeUiState / HomeUtils）、`ui/viewmodel/HomeViewModel.kt`、`ui/viewmodel/SearchViewModelHelper.kt`，以及 `test/ui/screen/home/**`、`androidTest/ui/screen/home/**` | 这些页面是 KernelSU 模板的权限模板 / 更新卡片，与 LinkDeck 无关；M0 底栏已不含首页；`SearchViewModelHelper` 的三个顶层函数（`launchSearchQueryCollector` / `searchLoadingStatusFor` / `searchResultStatusFor`）全仓无引用 |
+| `ui/util/LogEvent.kt` | 保留（放在 `:core:ui`），只删掉对已删除 `home.getAppVersion` 的依赖 | `getBugreportFile` 被 `SendLogDialog.kt` 与 `SendLogBottomSheet.kt` 引用（阶段2 第 3 轮 CI 因删掉它而编译失败）；版本信息改用 `com.saki.linkdeck.core.common.BuildConfig.APP_VERSION_NAME/APP_VERSION_CODE`，bugreport 文件名前缀改为 `saki-LinkDeck_bugreport_` |
+| `LocalMainPagerState` | 从 `app` 的 `ui/MainActivity.kt` 移到 `:core:ui` 的 `ui/component/bottombar/LocalMainPagerState.kt` | 四个底栏组件（`BottomBarMaterial` / `BottomBarMiuix` / `NavigationRailMaterial` / `NavigationRailMiuix`）在 `:core:ui`，不能反向依赖 `:app`（阶段2 第 3 轮 CI 的另一类编译错误） |
+| `:core:theme` | 独立成模块（namespace `com.saki.linkdeck.core.theme`），不并入 `:core:ui` | 按 lead 指令与 `docs/ADR-theme-background.md` 第 7 节；M1 要在此放 ThemeState / GlassParams / ThemeRepository |
+| 主题旧键 | 保留 `color_mode` / `key_color` / `color_style` / `color_spec` / `enable_blur` / `miuix_monet`，一个都没删 | M1 要做 v0→v1 映射，删了会丢用户设置 |
+| 版本目录 | `gradle/libs.versions.toml` 只新增 `agp-library` 插件别名，其余条目未动；技术基线版本全部未降级 | 计划书硬约束 |
+| 修改说明 | 5 个 Apache-2.0 文件加 `Modified by saki-LinkDeck, 2026-12-08: renamed package`；取自 kit 的 GPL-3.0 `.kt` 文件首行加同一行说明 | 保留原文件头 + 标注修改 |
 
-## 2. kit 的首页（ui/screen/home/**）保留为死代码
+## 二、待决问题
 
-- 现象：`HomePager` / `HomeUiState` / `HomeUtils` / `HomeViewModel` 与 5 个相关测试源仍在仓库里，`MainActivity` 已不再引用（仅留一条未使用 import）。
-- 选项：A 保留到 M1/M6 改造时一并处理（M0 采用，零编译风险）；B 现在删除，同时删除对应测试源与 viewmodel。
-- 影响：B 可减少死代码，但会让 kit 现有的权限模板、更新卡片实现一并消失，若 M1 需要参考需从 `probe/kit-toolchain` 重新取。
+### Q1 关于页的源代码链接仍指向上游 kit
+- 现状：`feature/me/src/main/java/com/saki/linkdeck/ui/screen/about/AboutScreen.kt` 用 `R.string.about_source_link`，链接是 `https://github.com/chenaizhang/KernelSU-Style-UI-Kit`。
+- 选项：A 改为本仓库 `https://github.com/cysakiovo/saki-LinkDeck`；B 保留上游链接并另加本项目链接。
+- 影响：GPL-3.0 要求向分发者提供修改后完整源码，指向本仓库更合规；建议 M6 重写关于页时处理。
 
-## 3. 关于页的源代码链接仍指向上游 kit
+### Q2 宽屏导航栏模式下左上角头像可能与 rail 展开按钮重叠
+- 现状：`MainActivity.kt` 的 `MeAvatarEntry` 以 overlay 方式固定在 `Alignment.TopStart`；宽屏（widthDp>=840 或 >=600 且高宽比<1.2）时改用 `SideRail`，rail 自身在 header 有一个展开/收起按钮。
+- 选项：A 宽屏时把头像入口移进 rail 的 header；B 宽屏时隐藏 overlay；C 保持现状。
+- 影响：未在真机/模拟器上验证宽屏布局，可能出现两个按钮叠在一起。需真机确认。
 
-- 现象：`about_source_link` 仍是 `https://github.com/chenaizhang/KernelSU-Style-UI-Kit`。
-- 选项：A 改为本仓库地址；B 保留上游链接并追加 saki-LinkDeck 仓库链接；C 保留现状。
-- 影响：品牌一致性与 GPL-3.0 出处说明的清晰度。GPL 要求保留上游出处，建议 B。
+### Q3 设置页作为二级页打开时底部留白未验证
+- 现状：`entry<Route.Settings>` 改为 `SettingPager(navigator, bottomInnerPadding = 0.dp)`（原本它是一级底栏页，带底栏内边距）。
+- 选项：A 保持 0；B 给一个固定底部内边距。
+- 影响：真机上设置页底部可能贴边或留白过多，需真机确认。
 
-## 4. 宽屏导航栏模式下头像入口的位置
+### Q4 底栏五项的图标与文案是占位
+- 现状：`core/ui/src/main/java/com/saki/linkdeck/ui/component/bottombar/MainDestinations.kt` 用 `Videocam / Folder / LiveTv / Build / Photo`（Filled/Outlined 各一套），文案为 `tab_video / tab_files / tab_live / tab_tools / tab_photo`。
+- 选项：M1 各 Tab 落地后按实际功能调整图标与文案。
+- 影响：纯观感，不影响构建。
 
-- 现象：宽窗（宽度 ≥ 840dp，或 ≥ 600dp 且高宽比 < 1.2）走 `SideRail` 导航栏，头像 overlay 仍在内容区左上角，可能与 rail 头部的展开/收起按钮视觉冲突。
-- 选项：A 宽屏时把头像放进 rail 的 header；B 保持 overlay；C 宽屏时隐藏头像，改为在 rail 底部放「我的」项。
-- 影响：平板/折叠屏观感，需真机确认后才能定。
+### Q5 公告与免责声明只有入口占位
+- 现状：「我的」页有「公告」「免责声明」两个入口，点击进占位页（显示「开发中」）。
+- 计划（lead 已定，M6 实现）：公告从仓库 `announcements.json` 拉取，`raw.githubusercontent.com` + jsDelivr 双源，失败用本地缓存，已读状态存 DataStore；免责声明用 assets 内置 markdown，首次启动弹确认，记录同意时间与文案版本号。
+- 影响：M0 不阻塞；`docs/DISCLAIMER.md`、`announcements.json`、`docs/announcements.md` 已在仓库中。
 
-## 5. 设置页改为二级页后的底部留白
+### Q6 上游仓库自身的 commit hash 未记录
+- 现状：`docs/PROVENANCE.md` 记录的是本仓库 `probe/kit-toolchain` 快照的 commit `6fbf3d6b68440aa3881d59f1da617ff237f51042`。
+- 选项：A 到上游 GitHub 查对应 commit 并补记；B 只保留本地快照 hash。
+- 影响：追溯上游改动时需要上游 hash；不影响许可合规（快照已完整入库）。
 
-- 现象：`entry<Route.Settings>` 直接渲染 `SettingPager(navigator, bottomInnerPadding = 0.dp)`；原先它在主 Pager 里时带底栏留白。
-- 选项：A 保持 0.dp；B 给固定底部内边距。
-- 影响：设置页列表最后一项是否被手势导航条遮挡，需真机确认。
+### Q7 `assets/webview/` 10 个文件来源与许可未核清，但仍在随 APK 分发
+- 现状：`core/ui/src/main/assets/webview/`（10 个文件，58,270 字节）中 `syntax_dark.css` 自述来自 `primer/github-syntax-dark`；`docs/licenses-audit.md` 判定来源不明。
+- 为什么没删：`ui/component/dialog/DialogMiuix.kt` 与 `DialogMaterial.kt` 引用 `MarkdownContent` → `GithubMarkdown` → assets，删除会破坏对话框的 markdown 渲染。
+- 选项：A 核清来源与许可后保留；B 改用纯 Compose 渲染 markdown 后移除 assets；C 保留但在 release 打包前替换。
+- 影响：release 分发前必须决策，否则存在许可风险。
 
-## 6. 底栏五项的图标与文案是占位
+### Q8 commonmark-java 0.30.0 及 4 个扩展的许可未核对
+- 现状：`commonmark`、`commonmark-ext-gfm-tables`、`-gfm-strikethrough`、`-autolink`、`-task-list-items` 已在 `:core:ui` 依赖中，`docs/licenses-audit.md` 未逐条核对。
+- 选项：A 核对（预期 BSD-2-Clause）并写入 `THIRD_PARTY_NOTICES.md`；B 保持待核。
+- 影响：BSD-2 与 GPL-3.0 兼容，风险低，但 NOTICE 应补全。
 
-- 现象：`MainDestination` 用 Videocam / Folder / LiveTv / Build / Photo 与「视频/文件/直播/工具/修图」。
-- 选项：M1 起按各 feature 的实际语义替换图标或文案。
-- 影响：仅观感，不影响架构。
+### Q9 `org.lsposed.lsplugin.apksign` 1.4 未找到官方许可声明
+- 现状：只在 `app/build.gradle.kts` 的 release 签名流程用到，debug 构建不触发。
+- 选项：A 找到上游许可后登记；B 换成 Android Gradle Plugin 自带签名配置。
+- 影响：release 打包前必须决策。
 
-## 7. 公告与免责声明 M0 只留入口
+### Q10 miuix/effect 7 个文件声明来源但没有许可标识
+- 现状：`core/ui/src/main/java/com/saki/linkdeck/ui/component/miuix/effect/{BgEffectPainter, OS3BgFrag, BgEffectModifier, ColorBlendToken, DeviceType, BgEffectBackground, BgEffectConfig}.kt` 前两行是 `Modified by saki-LinkDeck...` 与 `// Mirrored from compose-miuix-ui example.`，没有 SPDX/Apache 标识。
+- 现状处理：`scripts/check-license-headers.sh` 对这类文件只输出 `::warning::`，不判失败（不代为声明上游许可）。
+- 选项：A 向 miuix 上游确认后补许可标识；B 保持现状。
+- 影响：当前构建不阻塞；核清后应把脚本的 warning 升级为 error。
 
-- 现象：我的页有「公告」「免责声明」两项，点击进占位页（写明开发中）；`announcements.json` 的 `announcements` 为空数组。
-- 计划：M6 实现（公告 raw.githubusercontent.com + jsDelivr 双源、失败用本地缓存、已读状态存 DataStore；免责声明 assets 内置 markdown、首次启动弹确认、记录同意时间与文案版本号）。
-- 影响：M6 前用户点进去只看到「开发中」。
+### Q11 迁移后的测试源没有在 CI 中编译过
+- 现状：测试源已按模块迁移（`:core:ui`、`:core:common`、`:core:data`、`:feature:me`），但 CI 只跑 `./gradlew :app:assembleDebug`，不编译 `test` / `androidTest`。
+- 选项：A CI 增加 `testDebugUnitTest`（会拉长构建）；B 保持现状，M1 统一补。
+- 影响：迁移后的测试可能存在编译错误而未被发现。
 
-## 8. 上游仓库自身的 commit hash 未记录
+### Q12 版本号在两处声明
+- 现状：`:app` 的 `versionCode/versionName` 与 `:core:common` 的 `buildConfigField APP_VERSION_CODE/APP_VERSION_NAME` 都读 root `build.gradle.kts` 的 `extra["managerVersionCode"]` / `["managerVersionName"]`。
+- 选项：A 保持（已同源）；B 改用 manifest placeholders。
+- 影响：同源后不会漂移，但两处都要记得改。
 
-- 现象：`docs/PROVENANCE.md` 记录的是本仓库 `probe/kit-toolchain` 的快照 commit `6fbf3d6b68440aa3881d59f1da617ff237f51042`。
-- 选项：A 查上游仓库历史补上对应 commit；B 以快照 commit 为准（当前采用）。
-- 影响：溯源精度。
+### Q13 为获得 `androidx.core` 而引入 `activity-compose`
+- 现状：`:core:common`、`:core:data`、`:core:ui` 都需要 `androidx.core`（`ContextCompat` / `PermissionChecker` / `toUri` / `FileProvider` / `WindowInsetsControllerCompat` / `content.edit`），而 version catalog 没有 `androidx.core` 别名；已验证只有 `activity-compose` 链到 `androidx.core:core-ktx`，所以三个模块各自显式声明了 `implementation(libs.androidx.activity.compose)`。
+- 选项：A 在 version catalog 加 `androidx-core-ktx` 别名并改为显式依赖；B 保持现状。
+- 影响：依赖图不够直观；`activity-compose` 还会带来 activity 依赖到 core 层。
 
-## 9. kit 的更新检查相关工具类仍在
+### Q14 `:core:theme` 目前只有数据类与内存版仓库
+- 现状：`ThemeState`（只含 `schemaVersion` / `glass` / `darkMode`）、`GlassParams`（ADR §2.2 的 12 个字段，无默认值）、`ThemeRepository` 接口与 `InMemoryThemeRepository`；`:core:data` 的 `data/theme/` 包只有 `.gitkeep`。
+- 待做：M1 实现 `GlassLevelResolver`、`ThemeState` 补 background / color / font / shape、DataStore 版仓库与 v0→v1 映射。
+- 影响：M0 不阻塞；`GlassParams` 无默认值是刻意的（由 resolver 计算）。
 
-- 现象：`ui/util/Downloader.kt`、`LatestVersionInfo.kt`、`Network.kt` 与设置页「检查更新」开关仍来自 kit（指向 KernelSU 风格的版本检查语义）。
-- 选项：A 保留，M1/M6 重写；B 现在删除并移除开关。
-- 影响：B 会让设置页少一项且需同步删字符串与测试；A 保持现状但存在与本项目无关的代码。
+### Q15 `:app` 必须自带 `res/resources.properties`
+- 现状：app 的 `androidResources { generateLocaleConfig = true }` 要求 app 模块自己的 res 目录有 `resources.properties`（已补，内容 `unqualifiedResLocale=en-US`），尽管全部资源已移到 `:core:ui`。
+- 影响：这是 AGP 的限制，保留即可；删掉会重现 `No resources.properties file found`。
 
-## 10. 阶段 2 模块化的前置缺口
+### Q16 库模块的 `AndroidManifest.xml` 是空壳
+- 现状：11 个库模块各有一个 `<manifest />`（AGP 9 不再需要 `package` 属性）。
+- 影响：后续某模块要加 provider / 权限 / queries 时需注意 manifest 合并。
 
-- `gradle/libs.versions.toml` 没有 `com.android.library` 插件别名，拆模块前需新增（AGP 为 Apache-2.0，许可兼容）。
-- CI 只执行 `:app:assembleDebug`，不编译 `src/test` 与 `src/androidTest`；kit 自带测试引用了已改动的 `HomeUiState` 等，阶段 2 若启用单元测试需同步迁移测试源。
-- `:core:theme` 与 `:core:ui` 职责重叠：kit 的 `ui/theme/**`（TemplateTheme、Material/Miuix 主题、Colors）目前被 `ui/component/**` 与各 screen 共同依赖，拆成两个模块会形成 ui → theme 的单向依赖；建议阶段 2 只保留 `:core:ui`（含 theme），理由是 kit 的主题切换（Material/Miuix 双主题 + LocalUiMode 等 CompositionLocal）与组件强耦合，拆开收益低、风险高。
-- 本机禁止执行 `./gradlew`（7.3G 内存），所有构建验证只能靠 GitHub Actions；模块拆分每轮失败都要等一次 CI。
+### Q17 AGP 9 下 `com.android.library` 必须在根工程声明
+- 现状：根 `build.gradle.kts` 的 `plugins` 块已加 `alias(libs.plugins.agp.library) apply false`。
+- 影响：不加会报 `The request for this plugin could not be satisfied because the plugin is already on the classpath with an unknown version`（阶段2 第 1 轮 CI 失败原因）。
 
-## 11. debug APK 文件名
+### Q18 kit 的更新检查工具类目前无人调用
+- 现状：`ui/util/Downloader.kt`、`ui/util/LatestVersionInfo.kt`、`ui/util/Network.kt` 已在 `:core:network`，`GithubMarkdown.kt` 用 `HttpClient`；首页删除后 `Downloader` / `LatestVersionInfo` 没有调用方。
+- 选项：A 保留给 M1 的更新检查；B 现在删除。
+- 影响：保留只是几十行死代码，删除可减少面。
 
-- 现象：`base.archivesName` 改为 `saki-LinkDeck_v${managerVersionName}_${managerVersionCode}`，实际产物名由 CI 验证；若带版本后缀，`out/` 里会同时存在阶段 1 与阶段 2 的两个文件。
-- 选项：A 两个阶段都保留；B 阶段 2 覆盖阶段 1。
-- 影响：仅取包管理。
+### Q19 `out/` 目录的产物管理
+- 现状：`out/` 被 `.gitignore` 忽略；阶段 1 与阶段 2 的 debug APK 都取到 `out/`。
+- 决定：清理 `probe/kit-toolchain` 留下的陈旧产物 `out/artifact-16129523211/` 与 `out/artifact-16129523211.zip`，只保留本分支的 APK。

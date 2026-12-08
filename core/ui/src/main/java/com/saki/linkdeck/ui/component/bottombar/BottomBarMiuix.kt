@@ -22,7 +22,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.saki.linkdeck.core.ui.R
-import com.saki.linkdeck.ui.LocalMainPagerState
 import com.saki.linkdeck.ui.component.FloatingBottomBar
 import com.saki.linkdeck.ui.component.FloatingBottomBarItem
 import com.saki.linkdeck.ui.theme.LocalEnableFloatingBottomBar

@@ -36,7 +36,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -58,6 +57,7 @@ import com.saki.linkdeck.feature.live.LiveScreen
 import com.saki.linkdeck.feature.photo.PhotoScreen
 import com.saki.linkdeck.feature.tools.ToolsScreen
 import com.saki.linkdeck.feature.video.VideoScreen
+import com.saki.linkdeck.ui.component.bottombar.LocalMainPagerState
 import com.saki.linkdeck.ui.component.bottombar.BottomBar
 import com.saki.linkdeck.ui.component.bottombar.MainPagerState
 import com.saki.linkdeck.ui.component.bottombar.SideRail
@@ -208,7 +208,6 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-val LocalMainPagerState = staticCompositionLocalOf<MainPagerState> { error("LocalMainPagerState not provided") }
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
