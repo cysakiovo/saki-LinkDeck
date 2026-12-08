@@ -17,6 +17,7 @@ import com.saki.linkdeck.feature.photo.session.Pipeline
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import kotlin.math.roundToInt
 
 data class ExportRequest(
     val sourceUri: Uri,
@@ -26,7 +27,9 @@ data class ExportRequest(
     val targetBytes: Long?,
     val exifPolicy: ExifPolicy,
     val exifOverrides: Map<String, String?>,
-    val baseName: String
+    val baseName: String,
+    /** 最长边封顶（像素）；null = 不封顶。「设为 App 背景」用 4096。 */
+    val maxLongEdgePx: Int? = null
 )
 
 data class ExportResult(
@@ -61,9 +64,24 @@ object ExportPipeline {
         )
         try {
             onProgress(0.15f, "处理")
-            val result = BitmapOps.applyAll(decoded.bitmap, Pipeline.renderable(request.ops), { p ->
+            var result = BitmapOps.applyAll(decoded.bitmap, Pipeline.renderable(request.ops), { p ->
                 onProgress(0.15f + p * 0.45f, "处理")
             })
+            val cap = request.maxLongEdgePx
+            if (cap != null && cap > 0) {
+                val longEdge = maxOf(result.width, result.height)
+                if (longEdge > cap) {
+                    val scale = cap.toFloat() / longEdge.toFloat()
+                    val cappedW = (result.width * scale).roundToInt().coerceAtLeast(1)
+                    val cappedH = (result.height * scale).roundToInt().coerceAtLeast(1)
+                    onProgress(0.62f, "缩放")
+                    val before = result
+                    result = BitmapOps.resize(before, cappedW, cappedH) { p ->
+                        onProgress(0.62f + p * 0.06f, "缩放")
+                    }
+                    if (before !== result && before !== decoded.bitmap) before.recycle()
+                }
+            }
             val width = result.width
             val height = result.height
             val quality = request.targetBytes?.takeIf { it > 0 }?.let { bytes ->

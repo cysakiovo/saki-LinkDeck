@@ -11,7 +11,10 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.saki.linkdeck.core.theme.BackgroundSpec
 import com.saki.linkdeck.core.ui.R
+import com.saki.linkdeck.feature.photo.background.AppBackground
+import com.saki.linkdeck.feature.photo.background.BackgroundImageParams
 import com.saki.linkdeck.feature.photo.decode.ImageSize
 import com.saki.linkdeck.feature.photo.decode.MemoryBudget
 import com.saki.linkdeck.feature.photo.decode.SafeBitmapDecoder
@@ -64,7 +67,9 @@ data class PhotoUiState(
     val exifPolicy: ExifPolicy = ExifPolicy.Keep,
     val exifOverrides: Map<String, String?> = emptyMap(),
     val exifRemoved: Set<String> = emptySet(),
-    val lastExport: ExportResult? = null
+    val lastExport: ExportResult? = null,
+    /** 是否可以「恢复之前的背景」（一次性撤销）。 */
+    val canRestoreBackground: Boolean = false
 )
 
 /**
@@ -422,6 +427,41 @@ class PhotoViewModel : ViewModel() {
 
     fun clearMessage() {
         _uiState.value = _uiState.value.copy(message = null)
+    }
+
+    // ---------- Must 12：设为 App 背景 ----------
+
+    /** 上一份背景，只记在内存里做一次性撤销；绝不删除旧背景文件（删除只归个性化页管）。 */
+    private var previousBackground: BackgroundSpec? = null
+
+    /** 把当前图片（含全部已应用操作）导出为 JPEG 后登记为 App 背景。 */
+    fun setAsAppBackground(context: Context, params: BackgroundImageParams) {
+        val uri = currentUri ?: return
+        val app = context.applicationContext
+        launchBusy {
+            val before = AppBackground.current()
+            AppBackground.applyImage(app, uri, log.ops, baseName(app, uri), params) { value, label ->
+                progress(value, "背景 " + label)
+            }
+            previousBackground = before
+            _uiState.value = _uiState.value.copy(
+                canRestoreBackground = true,
+                message = "已设为 App 背景，可在「我的 → 个性化」里继续调整"
+            )
+        }
+    }
+
+    /** 一次性撤销：把上一份背景写回主题。 */
+    fun restorePreviousBackground() {
+        val previous = previousBackground ?: return
+        previousBackground = null
+        launchBusy {
+            AppBackground.restore(previous)
+            _uiState.value = _uiState.value.copy(
+                canRestoreBackground = false,
+                message = "已恢复之前的背景"
+            )
+        }
     }
 
     private fun progress(value: Float, label: String) {
