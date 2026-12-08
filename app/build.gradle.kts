@@ -27,6 +27,8 @@ apksign {
 
 android {
     namespace = "com.example.kernelsustyleuikit"
+    // 补帧 / 超分原生模块（libenhance.so：ncnn + RIFE v4.6 + Real-ESRGAN）
+    ndkVersion = "26.1.10909125"
     val isPrBuild = project.findProperty("IS_PR_BUILD")?.toString()?.toBoolean() ?: false
 
     buildTypes {
@@ -72,6 +74,13 @@ android {
     }
     buildToolsVersion = androidBuildToolsVersion
 
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
+
     defaultConfig {
         applicationId = "com.example.kernelsustyleuikit"
         minSdk = androidMinSdkVersion
@@ -79,6 +88,20 @@ android {
         versionCode = managerVersionCode
         versionName = managerVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        ndk {
+            // 预编译 ncnn 只带了 arm64-v8a
+            abiFilters += listOf("arm64-v8a")
+        }
+
+        externalNativeBuild {
+            cmake {
+                // debug 构建默认 -O0，推理会慢到不可用，这里强制开优化
+                cppFlags += "-O2"
+                arguments += "-DENHANCE_ENABLE_VULKAN=OFF"
+                arguments += "-DENHANCE_LINK_VULKAN=OFF"
+            }
+        }
 
         buildConfigField("boolean", "IS_PR_BUILD", isPrBuild.toString())
     }
