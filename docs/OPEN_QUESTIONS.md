@@ -47,27 +47,22 @@
 - 选项：A 到上游 GitHub 查对应 commit 并补记；B 只保留本地快照 hash。
 - 影响：追溯上游改动时需要上游 hash；不影响许可合规（快照已完整入库）。
 
-### Q7 `assets/webview/` 10 个文件来源与许可未核清，但仍在随 APK 分发
-- 现状：`core/ui/src/main/assets/webview/`（10 个文件，58,270 字节）中 `syntax_dark.css` 自述来自 `primer/github-syntax-dark`；`docs/licenses-audit.md` 判定来源不明。
-- 为什么没删：`ui/component/dialog/DialogMiuix.kt` 与 `DialogMaterial.kt` 引用 `MarkdownContent` → `GithubMarkdown` → assets，删除会破坏对话框的 markdown 渲染。
-- 选项：A 核清来源与许可后保留；B 改用纯 Compose 渲染 markdown 后移除 assets；C 保留但在 release 打包前替换。
-- 影响：release 分发前必须决策，否则存在许可风险。
+### Q7（已关闭 2026-12-08）`assets/webview/` 10 个文件来源与许可
+- 结论：上游核定为 tiann/KernelSU（GPL-3.0，main 分支 `manager/app/src/main/assets/webview`，目录最后修改 commit `bb5f9faaa846b7beb833d3f5303cff7ac2aaedcf`），与本项目许可相同，可随正式版分发。
+- 取证：7 个文件与上游 main 逐字节一致（sha256 比对）；markdown.js、template.html、template_dark.html 为 kit 修改版，差异与本地 sha256 记在 `docs/PROVENANCE.md` 的备注列。已排除 JingMatrix/Vector（其仓库无任何 webview/css/html/js 资产）。
+- 落点：`THIRD_PARTY_NOTICES.md` §4 与 §1 kit 行；`docs/PROVENANCE.md` webview 十条备注。
 
-### Q8 commonmark-java 0.30.0 及 4 个扩展的许可未核对
-- 现状：`commonmark`、`commonmark-ext-gfm-tables`、`-gfm-strikethrough`、`-autolink`、`-task-list-items` 已在 `:core:ui` 依赖中，`docs/licenses-audit.md` 未逐条核对。
-- 选项：A 核对（预期 BSD-2-Clause）并写入 `THIRD_PARTY_NOTICES.md`；B 保持待核。
-- 影响：BSD-2 与 GPL-3.0 兼容，风险低，但 NOTICE 应补全。
+### Q8（已关闭 2026-12-08）commonmark-java 0.30.0 及 4 个扩展的许可
+- 结论：`org.commonmark:commonmark:0.30.0` POM 声明 BSD-2-Clause；4 个扩展 POM 无 `<licenses>`，父 POM `org.commonmark:commonmark-parent:0.30.0` 声明 BSD-2-Clause。
+- 落点：`THIRD_PARTY_NOTICES.md` §1 commonmark 行与 §4；许可全文 `docs/licenses/BSD-2-Clause-commonmark.txt`（取自上游 `LICENSE.txt`，sha256 `db0ca9fbe898f07ba8a637e6f7b53ce7f8669c67673a8edcf30562e62935e8bb`）。
 
-### Q9 `org.lsposed.lsplugin.apksign` 1.4 未找到官方许可声明
-- 现状：只在 `app/build.gradle.kts` 的 release 签名流程用到，debug 构建不触发。
-- 选项：A 找到上游许可后登记；B 换成 Android Gradle Plugin 自带签名配置。
-- 影响：release 打包前必须决策。
+### Q9（已关闭 2026-12-08）`org.lsposed.lsplugin.apksign` 1.4
+- 结论：选 B（换用 Android Gradle Plugin 自带签名配置）。integration/v1.0.0 的 commit `5640a6a` 已在 `app/build.gradle.kts` 用 `signingConfigs` + 环境变量密钥库实现 release 签名；全仓 `*.kts` / `*.toml` 已无 apksign 引用，未使用、不随 APK 分发。
 
-### Q10 miuix/effect 7 个文件声明来源但没有许可标识
-- 现状：`core/ui/src/main/java/com/saki/linkdeck/ui/component/miuix/effect/{BgEffectPainter, OS3BgFrag, BgEffectModifier, ColorBlendToken, DeviceType, BgEffectBackground, BgEffectConfig}.kt` 前两行是 `Modified by saki-LinkDeck...` 与 `// Mirrored from compose-miuix-ui example.`，没有 SPDX/Apache 标识。
-- 现状处理：`scripts/check-license-headers.sh` 对这类文件只输出 `::warning::`，不判失败（不代为声明上游许可）。
-- 选项：A 向 miuix 上游确认后补许可标识；B 保持现状。
-- 影响：当前构建不阻塞；核清后应把脚本的 warning 升级为 error。
+### Q10（已关闭 2026-12-08）miuix/effect 7 个文件声明来源但没有许可标识
+- 结论：上游规范仓库 compose-miuix-ui/miuix（`miuix-kotlin-multiplatform/miuix` 会 301 跳转到它）根 LICENSE 为 Apache-2.0，example 目录无独立 LICENSE，由根 LICENSE 覆盖；7 个文件已补 `License: Apache-2.0` 与 `SPDX-License-Identifier: Apache-2.0` 文件头，`scripts/check-license-headers.sh` 的 4b 告警归零。
+- 保留事实：文件为改名包后的镜像，未与上游 example 源做逐字节比对。
+
 
 ### Q11 迁移后的测试源没有在 CI 中编译过
 - 现状：测试源已按模块迁移（`:core:ui`、`:core:common`、`:core:data`、`:feature:me`），但 CI 只跑 `./gradlew :app:assembleDebug`，不编译 `test` / `androidTest`。

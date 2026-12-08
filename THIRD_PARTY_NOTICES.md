@@ -14,6 +14,8 @@
 | kit 内 5 个文件：`FloatingBottomBar.kt`、`liquid/CombinedBackdrop.kt`、`liquid/InnerShadow.kt`、`liquid/Lens.kt`、`liquid/Vibrancy.kt` | 同上 | Apache-2.0（上游文件头声明，另带 kit 整体 GPL-3.0） | 必须保留文件头的上游来源注释、许可标识与本项目修改说明；CI 由 `scripts/check-license-headers.sh` 校验 | 同上；片段上游为 compose-miuix-ui 示例与 https://github.com/Kyant0/AndroidLiquidGlass |
 | Gradle Wrapper（`gradlew`、`gradlew.bat`、`gradle/wrapper/*`） | Gradle 9.7.1 | Apache-2.0 | 保留文件内 SPDX-License-Identifier 行 | https://github.com/gradle/gradle |
 | miuix（ui / icons / nav / preference / blur） | 0.9.4 | Apache-2.0 | 保留上游 LICENSE（随 AAR 元数据分发） | https://github.com/miuix-kotlin-multiplatform/miuix |
+| miuix example 中的 7 个 effect 文件：`BgEffectBackground.kt`、`BgEffectConfig.kt`、`BgEffectModifier.kt`、`BgEffectPainter.kt`、`ColorBlendToken.kt`、`DeviceType.kt`、`OS3BgFrag.kt`（`core/ui/src/main/java/com/saki/linkdeck/ui/component/miuix/effect/`，改名包后的镜像） | 随 kit 快照 commit `6fbf3d6b68440aa3881d59f1da617ff237f51042` | Apache-2.0（上游仓库根 LICENSE；example 目录无独立 LICENSE） | 文件头保留上游来源注释、`License: Apache-2.0` 与 `SPDX-License-Identifier: Apache-2.0` 及本项目修改说明；许可全文见 `third_party/licenses/Apache-2.0.txt` | https://github.com/miuix-kotlin-multiplatform/miuix（301 跳转到 compose-miuix-ui/miuix） |
+| commonmark-java 及 4 个扩展（commonmark、ext-gfm-tables、ext-gfm-strikethrough、ext-autolink、ext-task-list-items） | 0.30.0 | BSD-2-Clause（`commonmark` POM 声明；扩展由父 POM `commonmark-parent:0.30.0` 覆盖） | 保留版权声明与许可全文，见 `docs/licenses/BSD-2-Clause-commonmark.txt` | https://github.com/commonmark/commonmark-java |
 | materialKolor | 5.0.1 | MIT | 保留 MIT 版权声明与许可全文 | https://github.com/jordond/materialkolor |
 | OkHttp | 5.5.0 | Apache-2.0 | 保留 LICENSE.txt | https://github.com/square/okhttp |
 | HiddenApiBypass | 6.1 | Apache-2.0 | 保留 LICENSE | https://github.com/LSPosed/HiddenApiBypass |
@@ -60,11 +62,12 @@ M1 起已随 APK 打包：Coil 3.6.3、AndroidX DataStore（datastore-preference
 - PureLive（AGPL-3.0）：不取任何代码或资源（`docs/licenses-audit.md` §2.3）。
 - Real-ESRGAN 权重（`*.pth` 及 ncnn 转换权重）：许可未声明，核清前不打包（`docs/licenses-audit.md` §4.1）。
 
-## 4. 待核清（已登记到 `docs/OPEN_QUESTIONS.md`）
+## 4. 已核清（2026-12-08，原「待核清」条目）
 
-- kit 的 `assets/webview/` 10 个文件（现位于 `core/ui/src/main/assets/webview/`）：来源注释指向 primer / github-syntax-dark 等，许可未核清；M0 的 debug APK 仍包含这些资产（被 `dialog/DialogMiuix.kt`、`dialog/DialogMaterial.kt` 的 markdown 渲染引用，删除会破坏功能），核清前不要随正式版分发。
-- commonmark-java 0.30.0 及 4 个扩展（gfm-tables、gfm-strikethrough、autolink、task-list-items）：许可未在 `docs/licenses-audit.md` 中逐条核对。
-- `org.lsposed.lsplugin.apksign` 1.4：未找到官方仓库与许可声明；仅构建期 Gradle 插件，不随 APK 分发。
+- kit 的 `assets/webview/` 10 个文件（现位于 `core/ui/src/main/assets/webview/`）：**上游已核定为 tiann/KernelSU**（GPL-3.0，默认分支 main，路径 `manager/app/src/main/assets/webview`，该目录最后修改 commit `bb5f9faaa846b7beb833d3f5303cff7ac2aaedcf`，2026-10-30 "manager: add File interface to WebUI (#3732)"）。与本项目许可相同（GPL-3.0），**可随正式版分发**。逐文件 sha256 比对上游 main：7 个逐字节一致（colors_dark.css、colors_light.css、font.css、markdown.css、suggested_changes.css、syntax_dark.css、syntax_light.css）；3 个为 kit 修改版（markdown.js 把硬编码 "Commit" 改为读 `data-commit-label`；template.html、template_dark.html 的 html 标签加 `data-commit-label="@commit_label@"` 并删掉内联 `<style>@style@</style>`）。上游 main 该目录另有 download.js，本项目未取用。逐文件登记（含本地 sha256 与上游 git blob）见 `docs/PROVENANCE.md`。已排除的错误线索：JingMatrix/Vector（GPL-3.0）仓库内无任何 webview/css/html/js 资产。
+- commonmark-java 0.30.0 及 4 个扩展（gfm-tables、gfm-strikethrough、autolink、task-list-items）：`org.commonmark:commonmark:0.30.0` 的 POM 声明 **BSD-2-Clause**（<https://opensource.org/licenses/BSD-2-Clause>）；4 个扩展的 POM 无 `<licenses>`，其 `<parent>` `org.commonmark:commonmark-parent:0.30.0` 声明 BSD-2-Clause。许可全文取自上游仓库 `LICENSE.txt`（Copyright (c) 2015, Robin Stocker），存于 `docs/licenses/BSD-2-Clause-commonmark.txt`（1296 B，sha256 `db0ca9fbe898f07ba8a637e6f7b53ce7f8669c67673a8edcf30562e62935e8bb`）。
+- `org.lsposed.lsplugin.apksign` 1.4：**未使用**。全仓 `*.kts` / `*.toml` 已无 apksign 引用（release 签名改用 Android Gradle Plugin 自带 `signingConfigs`，见 `app/build.gradle.kts`），不随 APK 分发，无需核清许可。
+
 
 ## 5. 保留义务在本仓库的落点
 
