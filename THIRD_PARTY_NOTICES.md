@@ -19,6 +19,10 @@
 | HiddenApiBypass | 6.1 | Apache-2.0 | 保留 LICENSE | https://github.com/LSPosed/HiddenApiBypass |
 | AndroidX（activity、compose、lifecycle、navigationevent、webkit、core） | 见 `gradle/libs.versions.toml` | Apache-2.0 | 保留 LICENSE | https://github.com/androidx/androidx |
 | JetBrains Kotlin / kotlinx-coroutines / kotlinx-serialization | 2.4.20 / 1.11.0 / 1.11.0 | Apache-2.0 | 保留 LICENSE | https://github.com/JetBrains/kotlin |
+| Coil（coil-compose / coil / coil-core） | 3.6.3 | Apache-2.0 | 保留上游 LICENSE：https://github.com/coil-kt/coil/blob/main/LICENSE | https://github.com/coil-kt/coil |
+| AndroidX DataStore（datastore-preferences / datastore-core） | 1.3.0 | Apache-2.0 | 保留上游 LICENSE：https://github.com/androidx/androidx/blob/androidx-main/LICENSE.txt | https://github.com/androidx/androidx |
+| AndroidX Palette（palette-ktx / palette） | 1.1.0 | Apache-2.0 | 保留上游 LICENSE：https://github.com/androidx/androidx/blob/androidx-main/LICENSE.txt | https://github.com/androidx/androidx |
+| okio（Coil 3.6.3 传递依赖 okio-jvm） | 3.18.1 | Apache-2.0 | 保留上游 LICENSE：https://github.com/square/okio/blob/master/LICENSE.md | https://github.com/square/okio |
 
 说明：上表各组件的许可文本随其 Maven 产物（AAR/JAR 元数据与 LICENSE 文件）分发；本文件只做汇总与登记，不替代各组件的许可全文。
 
@@ -38,6 +42,8 @@
 | haze | Apache-2.0 | 模糊背景 |
 | AndroidLiquidGlass | Apache-2.0 | 本项目已在 `liquid/*` 文件头标注片段来源 |
 | DataStore / WorkManager / Room | Apache-2.0 | M1 起替换 SharedPreferences 与后台任务 |
+
+M1 起已随 APK 打包：Coil 3.6.3、AndroidX DataStore（datastore-preferences）1.3.0、AndroidX Palette（palette-ktx / palette）1.1.0，见 §1；上表中的 WorkManager / Room 仍未引入。
 
 ## 3. 明确不取用
 
