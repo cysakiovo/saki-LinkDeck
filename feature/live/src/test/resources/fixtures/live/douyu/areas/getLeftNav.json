@@ -1,0 +1,48 @@
+{
+  "code": 0,
+  "msg": "",
+  "data": {
+    "cateList": [
+      {
+        "id": 1,
+        "stn1": "cate_0001",
+        "cn1": "cate_0001",
+        "relId": 1,
+        "isCate1": 1,
+        "list": [
+          {
+            "cid1": 4,
+            "cid2": 1,
+            "cn2": "area_0001",
+            "stn2": "area_0001",
+            "url": "https://example.invalid/directory/area_0001"
+          },
+          {
+            "cid1": 4,
+            "cid2": 2,
+            "cn2": "area_0002",
+            "stn2": "area_0002",
+            "url": "https://example.invalid/directory/area_0002"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "stn1": "cate_0002",
+        "cn1": "cate_0002",
+        "relId": 2,
+        "isCate1": 1,
+        "list": [
+          {
+            "cid1": 5,
+            "cid2": 3,
+            "cn2": "area_0003",
+            "stn2": "area_0003",
+            "url": "https://example.invalid/directory/area_0003"
+          }
+        ]
+      }
+    ],
+    "matchList": []
+  }
+}

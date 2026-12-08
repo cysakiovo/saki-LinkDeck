@@ -1,0 +1,712 @@
+{
+  "version": 1,
+  "sanitizeRulesVersion": 1,
+  "generatedAt": "2026-12-08",
+  "note": "全部为合成脱敏样例：结构取自公开可观测的字段名与层级，值一律为占位符；仓库内不含任何真实账号、Cookie、令牌、签名或可播放地址。",
+  "notImplemented": {
+    "bilibili": [
+      "searchRemote"
+    ],
+    "huya": [
+      "hlsPlayback"
+    ],
+    "douyu": [
+      "search",
+      "playUrls",
+      "danmaku"
+    ],
+    "douyin": [
+      "all"
+    ],
+    "kuaishou": [
+      "all"
+    ],
+    "youtube": [
+      "all"
+    ]
+  },
+  "fixtures": [
+    {
+      "path": "bilibili/recommend/getMoreRecList.page1.json",
+      "platform": "bilibili",
+      "capability": "recommend",
+      "source": "https://api.live.bilibili.com/xlive/web-interface/v1/webMain/getMoreRecList?platform=web&web_location=333.1007",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "data.top_room_id",
+        "data.recommend_room_list[].roomid",
+        "data.recommend_room_list[].uname"
+      ]
+    },
+    {
+      "path": "bilibili/areas/areaList.json",
+      "platform": "bilibili",
+      "capability": "areas",
+      "source": "https://api.live.bilibili.com/room/v1/Area/getList",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "data[].id",
+        "data[].name",
+        "data[].list[].id",
+        "data[].list[].name"
+      ]
+    },
+    {
+      "path": "bilibili/areas/roomList.parent9.cate0.page1.json",
+      "platform": "bilibili",
+      "capability": "areas",
+      "source": "https://api.live.bilibili.com/room/v1/area/getRoomList?parent_area_id=9&cate_id=0&page=1&page_size=30",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "data[].roomid",
+        "data[].title",
+        "data[].uname",
+        "data[].online"
+      ]
+    },
+    {
+      "path": "bilibili/roomDetail/get_info.live.json",
+      "platform": "bilibili",
+      "capability": "roomDetail",
+      "source": "https://api.live.bilibili.com/room/v1/Room/get_info?room_id=10000001",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "data.room_id",
+        "data.uid",
+        "data.live_status",
+        "data.title",
+        "data.area_name"
+      ]
+    },
+    {
+      "path": "bilibili/roomDetail/get_info.offline.json",
+      "platform": "bilibili",
+      "capability": "roomDetail",
+      "source": "https://api.live.bilibili.com/room/v1/Room/get_info?room_id=10000001",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "data.room_id",
+        "data.live_status"
+      ]
+    },
+    {
+      "path": "bilibili/roomDetail/getRoomPlayInfo.live.json",
+      "platform": "bilibili",
+      "capability": "roomDetail",
+      "source": "https://api.live.bilibili.com/xlive/web-room/v2/index/getRoomPlayInfo?room_id=10000001&protocol=0,1&format=0,1,2&codec=0,1&qn=10000&platform=web&ptype=8&dolby=5&panorama=1",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "data.room_id",
+        "data.live_status",
+        "data.encrypted",
+        "data.pwd_verified",
+        "data.playurl_info.playurl.stream[].protocol_name"
+      ]
+    },
+    {
+      "path": "bilibili/roomDetail/getRoomPlayInfo.locked.json",
+      "platform": "bilibili",
+      "capability": "roomDetail",
+      "source": "https://api.live.bilibili.com/xlive/web-room/v2/index/getRoomPlayInfo?room_id=10000001&protocol=0,1&format=0,1,2&codec=0,1&qn=10000&platform=web&ptype=8&dolby=5&panorama=1",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "data.encrypted",
+        "data.pwd_verified",
+        "data.live_status"
+      ]
+    },
+    {
+      "path": "bilibili/playUrls/getRoomPlayInfo.flv.avc.qn250.json",
+      "platform": "bilibili",
+      "capability": "playUrls",
+      "source": "https://api.live.bilibili.com/xlive/web-room/v2/index/getRoomPlayInfo?room_id=10000001&protocol=0,1&format=0,1,2&codec=0,1&qn=10000&platform=web&ptype=8&dolby=5&panorama=1",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "data.playurl_info.playurl.g_qn_desc[].qn",
+        "data.playurl_info.playurl.stream[].format[].codec[].base_url",
+        "data.playurl_info.playurl.stream[].format[].codec[].url_info[].host",
+        "data.playurl_info.playurl.stream[].format[].codec[].url_info[].extra"
+      ]
+    },
+    {
+      "path": "bilibili/playUrls/getRoomPlayInfo.hls.hevc.qn10000.json",
+      "platform": "bilibili",
+      "capability": "playUrls",
+      "source": "https://api.live.bilibili.com/xlive/web-room/v2/index/getRoomPlayInfo?room_id=10000001&protocol=0,1&format=0,1,2&codec=0,1&qn=10000&platform=web&ptype=8&dolby=5&panorama=1",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "data.playurl_info.playurl.stream[].format[].codec[].codec_name",
+        "data.playurl_info.playurl.stream[].format[].codec[].url_info[].stream_ttl"
+      ]
+    },
+    {
+      "path": "bilibili/playUrls/playUrl.v1.json",
+      "platform": "bilibili",
+      "capability": "playUrls",
+      "source": "https://api.live.bilibili.com/room/v1/Room/playUrl?cid=10000001&platform=web&quality=4",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "data.current_qn",
+        "data.quality_description[].qn",
+        "data.durl[].url"
+      ]
+    },
+    {
+      "path": "bilibili/danmaku/getDanmuInfo.anon.json",
+      "platform": "bilibili",
+      "capability": "danmaku",
+      "source": "https://api.live.bilibili.com/xlive/web-room/v1/index/getDanmuInfo?id=10000001&type=0",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "data.token",
+        "data.host_list[].host",
+        "data.host_list[].wss_port"
+      ]
+    },
+    {
+      "path": "bilibili/errors/search.-412.json",
+      "platform": "bilibili",
+      "capability": "errors",
+      "source": "https://api.bilibili.com/x/web-interface/wbi/search/type?search_type=live&keyword=title_0001&page=1",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "code"
+      ]
+    },
+    {
+      "path": "bilibili/errors/playUrl.-400.json",
+      "platform": "bilibili",
+      "capability": "errors",
+      "source": "https://api.live.bilibili.com/room/v1/Room/playUrl?cid=10000001&platform=web&quality=4",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "code"
+      ]
+    },
+    {
+      "path": "bilibili/errors/get_info.19002003.json",
+      "platform": "bilibili",
+      "capability": "errors",
+      "source": "https://api.live.bilibili.com/room/v1/Room/get_info?room_id=10000001",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "code"
+      ]
+    },
+    {
+      "path": "huya/areas/getGameList.json",
+      "platform": "huya",
+      "capability": "areas",
+      "source": "https://www.huya.com/cache.php?m=Game&do=getGameList",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "gameList[].gid",
+        "gameList[].gameFullName",
+        "gameList[].totalCount"
+      ]
+    },
+    {
+      "path": "huya/areas/getLiveListByPage.gid1663.page1.json",
+      "platform": "huya",
+      "capability": "areas",
+      "source": "https://www.huya.com/cache.php?m=LiveList&do=getLiveListByPage&gameId=1663&tagAll=0&page=1",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "data.datas[].profileRoom",
+        "data.datas[].privateHost",
+        "data.datas[].nick",
+        "data.datas[].roomName",
+        "data.datas[].totalCount"
+      ]
+    },
+    {
+      "path": "huya/search/getSearchContent.json",
+      "platform": "huya",
+      "capability": "search",
+      "source": "https://search.cdn.huya.com/?m=Search&do=getSearchContent&q=title_0001&uid=0&v=4&typ=-5&livestate=0&rows=20&start=0",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "response.1.docs[].room_id",
+        "response.1.docs[].game_nick",
+        "response.1.docs[].live_intro",
+        "response.1.docs[].gameLiveOn"
+      ]
+    },
+    {
+      "path": "huya/roomDetail/profileRoom.live.json",
+      "platform": "huya",
+      "capability": "roomDetail",
+      "source": "https://mp.huya.com/cache.php?m=Live&do=profileRoom&roomid=10000001&showSecret=1",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "data.liveStatus",
+        "data.realLiveStatus",
+        "data.liveData.profileRoom",
+        "data.liveData.uid",
+        "data.liveData.roomName"
+      ]
+    },
+    {
+      "path": "huya/roomDetail/profileRoom.offline.json",
+      "platform": "huya",
+      "capability": "roomDetail",
+      "source": "https://mp.huya.com/cache.php?m=Live&do=profileRoom&roomid=10000001&showSecret=1",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "data.liveStatus",
+        "data.realLiveStatus"
+      ]
+    },
+    {
+      "path": "huya/roomDetail/profileRoom.replay.json",
+      "platform": "huya",
+      "capability": "roomDetail",
+      "source": "https://mp.huya.com/cache.php?m=Live&do=profileRoom&roomid=10000001&showSecret=1",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "data.liveData.introduction"
+      ]
+    },
+    {
+      "path": "huya/roomDetail/profileRoom.paid.json",
+      "platform": "huya",
+      "capability": "roomDetail",
+      "source": "https://mp.huya.com/cache.php?m=Live&do=profileRoom&roomid=10000001&showSecret=1",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "data.isRoomPay",
+        "data.liveData.isRoomPay"
+      ]
+    },
+    {
+      "path": "huya/roomDetail/profileRoom.422.json",
+      "platform": "huya",
+      "capability": "roomDetail",
+      "source": "https://mp.huya.com/cache.php?m=Live&do=profileRoom&roomid=10000001&showSecret=1",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "status",
+        "message"
+      ]
+    },
+    {
+      "path": "huya/playUrls/stream.flv.rateArray.json",
+      "platform": "huya",
+      "capability": "playUrls",
+      "source": "https://mp.huya.com/cache.php?m=Live&do=profileRoom&roomid=10000001&showSecret=1",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "data.stream.flv.multiLine[].url",
+        "data.stream.flv.multiLine[].cdnType",
+        "data.stream.flv.multiLine[].webPriorityRate",
+        "data.stream.flv.rateArray[].iBitRate",
+        "data.stream.flv.rateArray[].sDisplayName"
+      ]
+    },
+    {
+      "path": "huya/playUrls/stream.hls.ratio2000.json",
+      "platform": "huya",
+      "capability": "playUrls",
+      "source": "https://mp.huya.com/cache.php?m=Live&do=profileRoom&roomid=10000001&showSecret=1",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "data.stream.hls.multiLine[].url",
+        "data.stream.hls.rateArray[].iBitRate"
+      ]
+    },
+    {
+      "path": "huya/errors/liveList.status500.json",
+      "platform": "huya",
+      "capability": "errors",
+      "source": "https://www.huya.com/cache.php?m=LiveList&do=getLiveListByPage&gameId=1663&tagAll=0&page=1",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "status",
+        "message"
+      ]
+    },
+    {
+      "path": "douyu/areas/getLeftNav.json",
+      "platform": "douyu",
+      "capability": "areas",
+      "source": "https://www.douyu.com/wgapi/live/liveweb/getLeftNav",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "data.cateList[].id",
+        "data.cateList[].cn1",
+        "data.cateList[].list[].cid2",
+        "data.cateList[].list[].cn2"
+      ]
+    },
+    {
+      "path": "douyu/areas/mixList.0_0.page1.json",
+      "platform": "douyu",
+      "capability": "areas",
+      "source": "https://www.douyu.com/gapi/rkc/directory/mixList/0_0/1",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "data.rl[].rid",
+        "data.rl[].rn",
+        "data.rl[].nn",
+        "data.rl[].ol",
+        "data.pgcnt"
+      ]
+    },
+    {
+      "path": "douyu/areas/mixList.2_1.page1.json",
+      "platform": "douyu",
+      "capability": "areas",
+      "source": "https://www.douyu.com/gapi/rkc/directory/mixList/2_1/1",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "data.rl[].rid",
+        "data.rl[].cid2"
+      ]
+    },
+    {
+      "path": "douyu/roomDetail/betard.live.json",
+      "platform": "douyu",
+      "capability": "roomDetail",
+      "source": "https://www.douyu.com/betard/10000001",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "room.room_id",
+        "room.owner_uid",
+        "room.show_status",
+        "room.status",
+        "room.room_name",
+        "room.nickname",
+        "room.pwd"
+      ]
+    },
+    {
+      "path": "douyu/roomDetail/betard.offline.json",
+      "platform": "douyu",
+      "capability": "roomDetail",
+      "source": "https://www.douyu.com/betard/10000001",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "room.show_status",
+        "room.status"
+      ]
+    },
+    {
+      "path": "douyu/roomDetail/betard.paid.json",
+      "platform": "douyu",
+      "capability": "roomDetail",
+      "source": "https://www.douyu.com/betard/10000001",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "room.pwd"
+      ]
+    },
+    {
+      "path": "douyu/openapi/game.json",
+      "platform": "douyu",
+      "capability": "openapi",
+      "source": "https://open.douyucdn.cn/api/RoomApi/game",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "data[].cate_id",
+        "data[].game_name",
+        "data[].short_name"
+      ]
+    },
+    {
+      "path": "douyu/openapi/live.cid1.page1.json",
+      "platform": "douyu",
+      "capability": "openapi",
+      "source": "https://open.douyucdn.cn/api/RoomApi/live/1?limit=30&page=1",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "data[].room_id",
+        "data[].room_name",
+        "data[].nickname",
+        "data[].online",
+        "data[].owner_uid"
+      ]
+    },
+    {
+      "path": "douyu/openapi/room.json",
+      "platform": "douyu",
+      "capability": "openapi",
+      "source": "https://open.douyucdn.cn/api/RoomApi/room/10000001",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "data.room_id",
+        "data.room_name",
+        "data.nickname",
+        "data.room_status"
+      ]
+    },
+    {
+      "path": "douyu/errors/mixList.error.json",
+      "platform": "douyu",
+      "capability": "errors",
+      "source": "https://www.douyu.com/gapi/rkc/directory/mixList/2_1/1",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "code",
+        "msg"
+      ]
+    },
+    {
+      "path": "bilibili/danmaku/frames/auth.bin",
+      "platform": "bilibili",
+      "capability": "danmaku",
+      "source": "wss://danmaku.invalid:443/sub（合成帧）",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "binary": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "header.op=7",
+        "header.version=1",
+        "body.protover=2"
+      ]
+    },
+    {
+      "path": "bilibili/danmaku/frames/heartbeat.bin",
+      "platform": "bilibili",
+      "capability": "danmaku",
+      "source": "wss://danmaku.invalid:443/sub（合成帧）",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "binary": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "header.op=2",
+        "header.version=1"
+      ]
+    },
+    {
+      "path": "bilibili/danmaku/frames/auth_reply.bin",
+      "platform": "bilibili",
+      "capability": "danmaku",
+      "source": "wss://danmaku.invalid:443/sub（合成帧）",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "binary": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "header.op=8",
+        "body.code=0"
+      ]
+    },
+    {
+      "path": "bilibili/danmaku/frames/heartbeat_reply.bin",
+      "platform": "bilibili",
+      "capability": "danmaku",
+      "source": "wss://danmaku.invalid:443/sub（合成帧）",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "binary": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "header.op=3",
+        "body.popularity"
+      ]
+    },
+    {
+      "path": "bilibili/danmaku/frames/danmu_msg.zlib.bin",
+      "platform": "bilibili",
+      "capability": "danmaku",
+      "source": "wss://danmaku.invalid:443/sub（合成帧）",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "binary": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "header.op=5",
+        "header.version=2",
+        "payload.DANMU_MSG",
+        "payload.INTERACT_WORD"
+      ]
+    },
+    {
+      "path": "bilibili/danmaku/frames/interact_word.brotli.bin",
+      "platform": "bilibili",
+      "capability": "danmaku",
+      "source": "wss://danmaku.invalid:443/sub（合成帧）",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "binary": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "header.op=5",
+        "header.version=3",
+        "placeholder: brotli 未实现，解析器按设计跳过"
+      ]
+    },
+    {
+      "path": "huya/danmaku/frames/wup_getLivingInfo.bin",
+      "platform": "huya",
+      "capability": "danmaku",
+      "source": "wss://danmaku.invalid:443（合成帧）",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "binary": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "cmd=3",
+        "wup.servant=huyaliveui",
+        "wup.function=getLivingInfo"
+      ]
+    },
+    {
+      "path": "huya/danmaku/frames/wup_doLaunch.bin",
+      "platform": "huya",
+      "capability": "danmaku",
+      "source": "wss://danmaku.invalid:443（合成帧）",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "binary": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "cmd=3",
+        "wup.servant=liveui",
+        "wup.function=doLaunch"
+      ]
+    },
+    {
+      "path": "huya/danmaku/frames/registerGroup.bin",
+      "platform": "huya",
+      "capability": "danmaku",
+      "source": "wss://danmaku.invalid:443（合成帧）",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "binary": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "cmd=16",
+        "group=live:{uid},chat:{uid}"
+      ]
+    },
+    {
+      "path": "huya/danmaku/frames/heartbeat.bin",
+      "platform": "huya",
+      "capability": "danmaku",
+      "source": "wss://danmaku.invalid:443（合成帧）",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "binary": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "cmd=5"
+      ]
+    },
+    {
+      "path": "huya/danmaku/frames/msgPush_messageNotice.bin",
+      "platform": "huya",
+      "capability": "danmaku",
+      "source": "wss://danmaku.invalid:443（合成帧）",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "binary": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "cmd=7",
+        "MessageNotice → Chat",
+        "sContent=danmaku_0001"
+      ]
+    },
+    {
+      "path": "huya/danmaku/frames/msgPush_attendeeCount.bin",
+      "platform": "huya",
+      "capability": "danmaku",
+      "source": "wss://danmaku.invalid:443（合成帧）",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "binary": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "cmd=7",
+        "AttendeeCountNotice → Online"
+      ]
+    },
+    {
+      "path": "huya/danmaku/frames/msgPush_unknown.bin",
+      "platform": "huya",
+      "capability": "danmaku",
+      "source": "wss://danmaku.invalid:443（合成帧）",
+      "collectedAt": "2026-12-08",
+      "synthetic": true,
+      "binary": true,
+      "sanitizeRulesVersion": 1,
+      "asserts": [
+        "cmd=7",
+        "无法识别 → null"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "keys": [
+        "room_id",
+        "roomid",
+        "rid",
+        "short_id",
+        "web_rid",
+        "profileRoom",
+        "privateHost",
+        "id_str",
+        "principalId",
+        "lPresenterUid",
+        "yyid",
+        "roomId"
+      ],
+      "replace": "fixed-placeholder",
+      "values": [
+        "10000001",
+        "10000002",
+        "20000002",
+        "30000003"
+      ]
+    },
+    {
+      "keys": [
+        "uid",
+        "owner_uid",
+        "lPresenterUid"
+      ],
+      "replace": "fixed-placeholder",
+      "values": [
+        "20000002"
+      ]
+    },
+    {
+      "keys": [
+        "uname",
+        "nick",
+        "nn",
+        "nickname",
+        "game_nick"
+      ],
+      "replace": "user_NNNN"
+    },
+    {
+      "keys": [
+        "face",
+        "avatar",
+        "avatar180",
+        "av",
+        "game_avatarUrl180",
+        "game_avatarUrl52"
+      ],
+      "replace": "https://example.invalid/avatar/NNNN.png"
+    },
+    {
+      "keys": [
+        "title",
+        "roomName",
+        "rn",
+        "room_name",
+        "live_intro",
+        "video_title",
+        "introduction",
+        "description"
+      ],
+      "replace": "title_NNNN / intro_NNNN"
+    },
+    {
+      "keys": [
+        "online",
+        "totalCount",
+        "ol",
+        "hot",
+        "numFound",
+        "aliveNum",
+        "userCount",
+        "hn",
+        "game_activityCount"
+      ],
+      "replace": "fixed-number"
+    },
+    {
+      "keys": [
+        "live_time",
+        "startTime",
+        "cst",
+        "tt",
+        "wsTime",
+        "expire",
+        "expires",
+        "deadline",
+        "iat",
+        "exp",
+        "time",
+        "updateCacheTime",
+        "enc_time",
+        "show_time",
+        "cache_time",
+        "rec_live_time"
+      ],
+      "replace": "fixed-base-epoch",
+      "base": 1700000000
+    },
+    {
+      "keys": [
+        "wsSecret",
+        "wsAuth",
+        "auth",
+        "enc_data",
+        "rand_str",
+        "key",
+        "token",
+        "signature",
+        "a_bogus",
+        "X-Bogus",
+        "kwscode",
+        "kwssectoken",
+        "sFlvAntiCode",
+        "sHlsAntiCode",
+        "sP2pAntiCode",
+        "ttwid",
+        "SESSDATA",
+        "buvid3",
+        "passToken",
+        "api_st",
+        "api_ph",
+        "did",
+        "session",
+        "oi",
+        "upsig",
+        "site",
+        "fm"
+      ],
+      "replace": "REDACTED"
+    },
+    {
+      "keys": [
+        "host",
+        "base_url",
+        "url",
+        "link",
+        "cover",
+        "screenshot",
+        "room_src",
+        "keyframe",
+        "pic"
+      ],
+      "replace": "https://stream.invalid/... 或 https://example.invalid/...（保留路径结构，查询串只留参数名、值全 REDACTED）"
+    },
+    {
+      "keys": [
+        "sContent",
+        "message",
+        "text"
+      ],
+      "replace": "danmaku_NNNN"
+    },
+    {
+      "keys": [
+        "Cookie",
+        "Authorization",
+        "Set-Cookie"
+      ],
+      "replace": "删除（fixtures 内不得出现）"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "response": {
+    "1": {
+      "numFound": 2,
+      "start": 0,
+      "docs": [
+        {
+          "aid": 1,
+          "gameLiveOn": false,
+          "game_activityCount": 500,
+          "game_avatarUrl180": "https://example.invalid/avatar/0001.png",
+          "game_avatarUrl52": "https://example.invalid/avatar/0001_52.png",
+          "game_channel": "channel_0001",
+          "game_id": 1663,
+          "game_level": 1,
+          "game_liveLink": "https://example.invalid/live/10000002",
+          "game_longChannel": "channel_long_0001",
+          "game_name": "game_0001",
+          "game_nick": "user_0002",
+          "game_profileLink": "https://example.invalid/profile/20000002",
+          "game_recommendStatus": 0,
+          "game_subChannel": "channel_sub_0001",
+          "live_intro": "title_0002",
+          "rec_game_name": "game_0001",
+          "rec_live_time": 1700000000,
+          "recommended_text": "",
+          "room_id": 10000002,
+          "sTagName": "",
+          "screen_type": 0,
+          "uid": 20000002,
+          "yyid": "30000003"
+        },
+        {
+          "aid": 1,
+          "gameLiveOn": true,
+          "game_activityCount": 1000,
+          "game_avatarUrl180": "https://example.invalid/avatar/0001.png",
+          "game_avatarUrl52": "https://example.invalid/avatar/0001_52.png",
+          "game_channel": "channel_0001",
+          "game_id": 1663,
+          "game_level": 1,
+          "game_liveLink": "https://example.invalid/live/10000001",
+          "game_longChannel": "channel_long_0001",
+          "game_name": "game_0001",
+          "game_nick": "user_0001",
+          "game_profileLink": "https://example.invalid/profile/20000002",
+          "game_recommendStatus": 0,
+          "game_subChannel": "channel_sub_0001",
+          "live_intro": "title_0001",
+          "rec_game_name": "game_0001",
+          "rec_live_time": 1700000000,
+          "recommended_text": "",
+          "room_id": 10000001,
+          "sTagName": "",
+          "screen_type": 0,
+          "uid": 20000002,
+          "yyid": "30000003"
+        }
+      ]
+    },
+    "1024": {
+      "numFound": 0,
+      "start": 0,
+      "docs": []
+    }
+  },
+  "responseHeader": {
+    "status": 0,
+    "QTime": 1
+  }
+}

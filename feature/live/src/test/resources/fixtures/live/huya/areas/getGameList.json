@@ -1,0 +1,20 @@
+{
+  "status": 200,
+  "total": 2,
+  "gameList": [
+    {
+      "gid": 1664,
+      "totalCount": 500,
+      "profileNum": 50,
+      "gameFullName": "game_0002"
+    },
+    {
+      "gid": 1663,
+      "totalCount": 1000,
+      "profileNum": 100,
+      "gameFullName": "game_0001"
+    }
+  ],
+  "bussTypeGameList": [],
+  "bussType": 1
+}

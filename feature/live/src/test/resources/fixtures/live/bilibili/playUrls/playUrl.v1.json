@@ -1,0 +1,37 @@
+{
+  "code": 0,
+  "message": "ok",
+  "ttl": 1,
+  "data": {
+    "current_quality": 4,
+    "accept_quality": [
+      4,
+      3,
+      2
+    ],
+    "current_qn": 10000,
+    "quality_description": [
+      {
+        "qn": 10000,
+        "desc": "原画"
+      },
+      {
+        "qn": 400,
+        "desc": "蓝光"
+      },
+      {
+        "qn": 250,
+        "desc": "超清"
+      }
+    ],
+    "durl": [
+      {
+        "url": "http://stream.invalid/live-bvc/000000/live_00000001_0000000.flv?expires=1700003600&oi=REDACTED&upsig=REDACTED",
+        "length": 0,
+        "order": 1,
+        "stream_type": 0,
+        "p2p_type": 0
+      }
+    ]
+  }
+}

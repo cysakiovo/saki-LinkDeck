@@ -1,0 +1,21 @@
+{
+  "code": 0,
+  "message": "ok",
+  "ttl": 1,
+  "data": {
+    "group": "live",
+    "business_id": 0,
+    "refresh_row_factor": 0,
+    "refresh_rate": 100,
+    "max_delay": 5000,
+    "token": "REDACTED",
+    "host_list": [
+      {
+        "host": "danmaku.invalid",
+        "port": 2243,
+        "wss_port": 443,
+        "ws_port": 2243
+      }
+    ]
+  }
+}
