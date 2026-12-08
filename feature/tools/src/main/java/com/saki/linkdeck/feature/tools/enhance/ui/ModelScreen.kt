@@ -136,7 +136,7 @@ fun ModelScreen(onBack: () -> Unit) {
                         )
                         if (!model.licenseVerified) {
                             Text(
-                                text = "该权重许可尚未核对，仅记录事实",
+                                text = "该权重许可尚未核对，暂不提供下载",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.error
                             )
@@ -175,7 +175,7 @@ fun ModelScreen(onBack: () -> Unit) {
                             } else {
                                 Button(
                                     onClick = { pending = model },
-                                    enabled = downloading == null
+                                    enabled = downloading == null && model.licenseVerified
                                 ) {
                                     Text(if (isReady) "重新下载" else "下载")
                                 }
@@ -231,7 +231,7 @@ fun ModelScreen(onBack: () -> Unit) {
                     Text("大小：" + (confirmModel.totalBytes / 1024L / 1024L).toString() + " MB")
                     if (!confirmModel.licenseVerified) {
                         Text(
-                            text = "该权重许可尚未核对，请自行确认后再下载。",
+                            text = "该权重许可尚未核对，v1.0.0 暂不提供下载。",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.error
                         )
@@ -251,7 +251,10 @@ fun ModelScreen(onBack: () -> Unit) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = { startDownload(confirmModel) }) { Text("同意并下载") }
+                TextButton(
+                    onClick = { startDownload(confirmModel) },
+                    enabled = confirmModel.licenseVerified
+                ) { Text(if (confirmModel.licenseVerified) "同意并下载" else "许可未核对，暂不可下载") }
             },
             dismissButton = {
                 TextButton(onClick = { pending = null }) { Text("取消") }

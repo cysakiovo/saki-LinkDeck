@@ -329,9 +329,9 @@
 
 ### Q67 Real-ESRGAN 权重许可未核对
 
-- 现状：`realesr-general-x4v3`（`model.param` 6,339 字节 + `model.bin` 2,435,272 字节）按需下载，不随 APK。`feature/tools/src/main/assets/enhance_models.json` 里 `licenseSpdx=NOASSERTION`、`licenseVerified=false`，模型管理页在下载前弹窗展示许可与来源并提示「该权重许可尚未核对，仅记录事实」。事实：上游 README 无 License 段；DIV2K / Flickr2K / OST 训练数据许可未核；`native/enhance/src/main/cpp/THIRD_PARTY_LICENSES.md`（随旧项目迁入）把它记为 BSD-3-Clause。`docs/licenses-audit.md` §4.1 的口径是「许可未声明，核清前不打包」，本次不打包。
+- 现状：`realesr-general-x4v3`（`model.param` 6,339 字节 + `model.bin` 2,435,272 字节）按需下载，不随 APK。`feature/tools/src/main/assets/enhance_models.json` 里 `licenseSpdx=NOASSERTION`、`licenseVerified=false`，模型管理页在下载前弹窗展示许可与来源并提示「该权重许可尚未核对，暂不提供下载」。事实：上游 README 无 License 段；DIV2K / Flickr2K / OST 训练数据许可未核；`native/enhance/src/main/cpp/THIRD_PARTY_LICENSES.md`（随旧项目迁入）把它记为 BSD-3-Clause。`docs/licenses-audit.md` §4.1 的口径是「许可未声明，核清前不打包」，本次不打包。
 - 选项：A 核清上游与训练数据许可后再开放下载；B 维持现状（不打包、按需下载、下载前确认）；C 暂不提供该权重下载。
-- 影响：只记录事实，不下结论；需要 lead 拍板是否允许在许可未核清时提供按需下载。
+- 决定（lead，2026-12-08）：选 C——许可核清前**不提供**该权重下载。已落地：`feature/tools/src/main/java/com/saki/linkdeck/feature/tools/enhance/ui/ModelScreen.kt` 在 `licenseVerified == false` 时禁用「下载 / 重新下载」按钮与确认弹窗的「同意并下载」，文案改为「该权重许可尚未核对，暂不提供下载」「许可未核对，暂不可下载」。因此 v1.0.0 的 A13 超分（工具 Tab 与修图 Tab）在 Real-ESRGAN 权重许可核清并把 `licenseVerified` 置 true 之前不可用；RIFE 补帧（A12）不受影响。核清后只需把清单里 `licenseVerified` 改 true 并回填真实 URL（见 Q68），无需改代码。
 - 备注：Practical-RIFE 权重 `rife-v4.6` 许可为 MIT（hzwer/Practical-RIFE），已核对。
 
 ### Q68 模型下载 URL 为占位，上线前必须替换
