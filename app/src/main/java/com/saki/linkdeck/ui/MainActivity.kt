@@ -1,3 +1,4 @@
+// Modified by saki-LinkDeck, 2026-12-08: renamed package
 package com.saki.linkdeck.ui
 
 import android.annotation.SuppressLint
@@ -284,11 +285,11 @@ fun MainScreen(
                         PlaceholderPager(titleRes = titleRes, bottomInnerPadding = bottomInnerPadding)
                     }
                 }
+                MeAvatarEntry(
+                    onClick = dropUnlessResumed { navController.push(Route.Me) },
+                    modifier = Modifier.align(Alignment.TopStart),
+                )
             }
-            MeAvatarEntry(
-                onClick = dropUnlessResumed { navController.push(Route.Me) },
-                modifier = Modifier.align(Alignment.TopStart),
-            )
         }
 
         if (useNavigationRail) {

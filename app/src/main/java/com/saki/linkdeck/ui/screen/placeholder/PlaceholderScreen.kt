@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.saki.linkdeck.R
@@ -74,6 +75,7 @@ private fun PlaceholderMiuix(
                 navigationIcon = {
                     if (onBack != null) {
                         MiuixIconButton(onClick = onBack) {
+                            val layoutDirection = LocalLayoutDirection.current
                             MiuixIcon(
                                 imageVector = MiuixIcons.Back,
                                 contentDescription = null,

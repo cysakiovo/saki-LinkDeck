@@ -6,7 +6,7 @@
 
 - 现象：自检 `grep -rn "kernelsustyleuikit" --include='*' . | grep -v '^./.git/'` 只命中 `docs/licenses-audit.md`（另一代理正在写的文件），`app/`、`gradle/`、构建脚本与资源里已无残留。
 - 选项：A 由该文档作者把路径同步为 `com.saki.linkdeck`；B 自检时排除 `docs/`。
-- 影响：任务书要求的「grep 必须为空」严格来说尚未满足；不影响构建与运行时。
+- 结论（lead 已确认，2026-12-08）：这是文档里引用旧包名的正常现象，**仅文档引用**，不需要改；代码、资源与构建脚本里无残留。本条保留作记录。
 
 ## 2. kit 的首页（ui/screen/home/**）保留为死代码
 

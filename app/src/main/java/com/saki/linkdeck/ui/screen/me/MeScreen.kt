@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.dropUnlessResumed
@@ -137,6 +138,7 @@ private fun MeScreenMiuix(actions: MeScreenActions) {
                     title = stringResource(R.string.me_title),
                     navigationIcon = {
                         MiuixIconButton(onClick = actions.onBack) {
+                            val layoutDirection = LocalLayoutDirection.current
                             MiuixIcon(
                                 imageVector = MiuixIcons.Back,
                                 contentDescription = null,
