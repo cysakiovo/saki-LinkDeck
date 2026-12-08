@@ -11,6 +11,9 @@ M0 可量化基线，供后续里程碑（M1–M6）对比。采集日期：2026
 | M2 视频下载 | `622aa59239ccc303589b400ef19cd08f0b151610` | 47998966511 | `out/m2/saki-LinkDeck_v1.0.0_1-debug.apk` | 52,527,098 | 50.09 |
 | M1 主题与背景 | `86148f5a6215780e63be4db8b3e8116eb585679c` | 47999749589 | `out/m1/saki-LinkDeck_v1.0.0_1-debug.apk` | 25,028,432 | 23.87 |
 | M4 直播 Slice 1 | `b01ee8386ab82535a44118cab548eddc8b823f40` | 48006093596 | `out/m4-slice1/saki-LinkDeck_v1.0.0_1-debug.apk` | 26,919,095 | 25.67 |
+| M6 我的 / 更新 / 发布 Slice 1 | `676b4ca5ef714e4a5e5ec8961259b65b04d13356` | 48012319142 | `out/m6-slice1/saki-LinkDeck_v1.0.0_1-debug.apk` | 54,528,791 | 52.00 |
+
+M6（我的 / 更新 / 发布）在基线 6edce72 上新增公告、免责声明、应用内更新、设置页、关于页与推广位骨架（零新增依赖）：APK 54,528,791 B，比开工时 integration/v1.0.0 最新成功产物（run 48008304600，commit `4c52dee436d17dbc8174de9b56fe0bd9e5f30445`，实测 54,306,889 B）大 221,902 B（+0.41%），比 M0 基线 23,837,916 B 大 30,690,875 B（+128.75%）。
 
 两阶段 applicationId、versionCode、versionName 相同，APK 文件名相同；`out/` 下按 `phase1/`、`phase2/` 分目录存放，避免覆盖。阶段 2 比阶段 1 小 48,667 B（-0.20%）。
 
