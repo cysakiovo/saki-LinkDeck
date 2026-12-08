@@ -40,7 +40,7 @@ chaquopy {
         pip {
             install("yt-dlp==2026.12.6")
             install("yt-dlp-ejs==0.9.0")
-            install("certifi")
+            install("certifi==2026.11.20")
         }
     }
 }

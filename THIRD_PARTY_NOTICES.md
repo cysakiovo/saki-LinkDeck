@@ -19,6 +19,14 @@
 | HiddenApiBypass | 6.1 | Apache-2.0 | 保留 LICENSE | https://github.com/LSPosed/HiddenApiBypass |
 | AndroidX（activity、compose、lifecycle、navigationevent、webkit、core） | 见 `gradle/libs.versions.toml` | Apache-2.0 | 保留 LICENSE | https://github.com/androidx/androidx |
 | JetBrains Kotlin / kotlinx-coroutines / kotlinx-serialization | 2.4.20 / 1.11.0 / 1.11.0 | Apache-2.0 | 保留 LICENSE | https://github.com/JetBrains/kotlin |
+| Chaquopy（Gradle 插件 + Android 运行时） | 17.2.0 | MIT | 上游 `LICENSE.txt` 全文见 `docs/licenses/chaquopy-17.2.0-MIT.txt`；APK 内未随附许可文本 | https://github.com/chaquo/chaquopy |
+| Python（CPython 解释器与标准库，由 Chaquopy 构建） | 3.13 | PSF-2.0 | 上游 `LICENSE` 全文见 `docs/licenses/python-3.13-PSF-2.0.txt`；`stdlib-*.imy` 内只有 `.pyc`，未随附许可文本 | https://www.python.org/ |
+| yt-dlp | 2026.12.6 | Unlicense | 无保留义务；许可文本随 APK：`assets/chaquopy/requirements-common.imy` 内 `yt_dlp-2026.12.6.dist-info/licenses/LICENSE` | https://github.com/yt-dlp/yt-dlp |
+| yt-dlp-ejs | 0.9.0 | Unlicense AND MIT AND ISC | 许可文本随 APK：`requirements-common.imy` 内 `yt_dlp_ejs-0.9.0.dist-info/licenses/LICENSE`（Unlicense 全文）与 `yt_dlp_ejs/yt/solver/lib.min.js` 文件头（MIT：Copyright (c) 2015, David Bonnet；ISC：Copyright (c) 2019 and later, KFlash and others） | https://github.com/yt-dlp/ejs |
+| certifi | 2026.11.20 | MPL-2.0 | 许可文本随 APK：`requirements-common.imy` 内 `certifi-2026.11.20.dist-info/licenses/LICENSE`；未修改上游文件 | https://github.com/certifi/python-certifi |
+| setuptools（Chaquopy bootstrap 内） | 68.2.2 | MIT | 许可文本随 APK：`assets/chaquopy/bootstrap.imy` 内 `setuptools-68.2.2.dist-info/LICENSE` | https://github.com/pypa/setuptools |
+| pyelftools（Chaquopy bootstrap 内，`java/_vendor`） | 0.26 | Public domain | `METADATA` 声明 `License: Public domain`，无保留义务；`LICENSE.txt` 随 `bootstrap.imy` | https://github.com/eliben/pyelftools |
+| Media3（transformer / exoplayer / common） | 1.11.1 | Apache-2.0 | AAR 与 APK 内均未随附许可文本，全文见 `docs/licenses/media3-1.11.1-Apache-2.0.txt` | https://github.com/androidx/media |
 
 说明：上表各组件的许可文本随其 Maven 产物（AAR/JAR 元数据与 LICENSE 文件）分发；本文件只做汇总与登记，不替代各组件的许可全文。
 
@@ -33,7 +41,6 @@
 | Real-ESRGAN-ncnn-vulkan | MIT | 超分封装 |
 | ONNX Runtime | MIT | 须保留 LICENSE 与仓库根 `ThirdPartyNotices.txt`（>100 KB，M1 引入时逐条核对） |
 | Coil | Apache-2.0 | 图片加载 |
-| Media3 ExoPlayer | Apache-2.0 | 播放 |
 | ZXing | Apache-2.0 | 同一 LICENSE 尾部附 jai-imageio 段，必须整份保留 |
 | haze | Apache-2.0 | 模糊背景 |
 | AndroidLiquidGlass | Apache-2.0 | 本项目已在 `liquid/*` 文件头标注片段来源 |
