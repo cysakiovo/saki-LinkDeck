@@ -102,3 +102,24 @@ CI：解包 APK 后对 `lib/arm64-v8a/libenhance.so` 运行 `scripts/verify-so-a
 4. 模型下载：真实 URL、许可弹窗、断点续传、sha256 校验失败与重试。
 5. 前台服务：通知栏进度、取消、onTimeout 降级后的续跑与收尾通知、唤醒锁释放。
 6. 工具 shell：分组、搜索、进入与返回、不可用项置灰与原因、宽屏布局。
+
+## 6. Slice 2 补充（2026-12-08）
+
+### 6.1 内存预算：运行时推导
+
+- 新增 `EnhanceBudget`：`availMem * 0.35`，夹在 96 MB–384 MB；无 `ActivityManager` 或读取异常时取 384 MB。
+- `EnhancePipelineImpl`（`fitsUpscaleBudget` / `fitsInterpolateBudget` / `suggestTileSize`）与 `ImageUpscaler` 均改用 `EnhanceBudget.current(context)`；`EnhanceGuard.ENHANCE_DEFAULT_BUDGET_BYTES` 保留定义但不再被引用。
+- 每像素字节系数仍是旧项目的推算值，未做真机实测（见 docs/OPEN_QUESTIONS.md Q32）。
+
+### 6.2 线程数与 FP16 走设置（A16）
+
+- `EnhanceSettings` 用 SharedPreferences `enhance_settings` 保存 `threads`（0 = 自动）与 `fp16`；`applyTuning(context)` 在原生库可用时调用 `EnhanceNative.setThreadsSafe(EnhanceTuning.normalizeThreadChoice(...))` 与 `EnhanceNative.setFp16Safe(requested && fp16SupportedSafe())`。
+- 管线与单图通路在 `EnhanceNative.init()` 前后各调用一次 `applyTuning()`。
+- 工具条目 `enhance.settings`（系统组）指向 `EnhanceSettingsScreen`，显示当前预算与「每像素系数仍为推算值」。
+
+### 6.3 A12 / A14 / A21
+
+- A12：视频 Tab 目标帧率预设改为 0 / 60 / 90 / 120（管线约束 ≤120）。
+- A14：视频 Tab 新增「局部预览（只处理前 5 秒）」开关，开启时 `EnhanceService.Request.previewSeconds = 5`，由 `runVideo` 透传给 `EnhanceJob`。
+- A21：视频结果新增「保存到相册」（`MediaStoreSaver.saveVideo` → `Movies/LinkDeck`）与 SAF 另存为（`CreateDocument("video/mp4")`）；图片结果保持自动写入 `Pictures/LinkDeck` 与 SAF 另存为。
+- 修图 Tab 尚未接入 `GallerySaver`（`feature/photo` 为禁区），见 docs/OPEN_QUESTIONS.md Q33。

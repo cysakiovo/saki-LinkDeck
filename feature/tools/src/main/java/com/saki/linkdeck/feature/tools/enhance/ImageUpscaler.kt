@@ -97,12 +97,13 @@ object ImageUpscaler {
         val outW = (w * scale).roundToInt().coerceAtLeast(1)
         val outH = (h * scale).roundToInt().coerceAtLeast(1)
         if (max(outW, outH) > MAX_OUTPUT_SIDE) throw EnhanceException("输出单边超过 " + MAX_OUTPUT_SIDE + " 像素上限")
-        if (!fitsUpscaleBudget(w, h, scale, ENHANCE_DEFAULT_BUDGET_BYTES)) {
+        if (!fitsUpscaleBudget(w, h, scale, EnhanceBudget.current(context))) {
             val peakMb = upscalePeakBytes(w, h, scale) / (1024L * 1024L)
             throw EnhanceException("图片过大，超出当前内存预算（预计峰值 " + peakMb + " MB）")
         }
 
         if (!EnhanceNative.init()) throw EnhanceException(EnhanceNative.lastError() ?: "原生增强库不可用")
+        EnhanceSettings.applyToNative(context)
         val root = ModelStore.root(context)
         val subdir = EnhanceNative.UPSCALE_SUBDIR
         if (!ModelStore.modelFilesReady(root, subdir)) throw EnhanceException("需要先下载模型")

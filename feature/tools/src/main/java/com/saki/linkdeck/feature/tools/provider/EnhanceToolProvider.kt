@@ -6,11 +6,13 @@ import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.PendingActions
 import androidx.compose.material.icons.rounded.SlowMotionVideo
+import androidx.compose.material.icons.rounded.Tune
 import com.saki.linkdeck.enhance.EnhanceNative
 import com.saki.linkdeck.feature.tools.ToolsAppContext
 import com.saki.linkdeck.feature.tools.enhance.ModelStore
 import com.saki.linkdeck.feature.tools.enhance.ui.EnhanceScreen
 import com.saki.linkdeck.feature.tools.enhance.ui.EnhanceTasksScreen
+import com.saki.linkdeck.feature.tools.enhance.ui.EnhanceSettingsScreen
 import com.saki.linkdeck.feature.tools.enhance.ui.ModelScreen
 import com.saki.linkdeck.feature.tools.registry.ToolEntry
 import com.saki.linkdeck.feature.tools.registry.ToolGroup
@@ -67,6 +69,14 @@ class EnhanceToolProvider : ToolProvider {
                 group = ToolGroup.SYSTEM,
                 icon = Icons.Rounded.Download,
                 content = { onBack -> ModelScreen(onBack = onBack) }
+            ),
+            ToolEntry(
+                id = "enhance.settings",
+                title = "增强设置",
+                summary = "线程数、FP16 与内存预算",
+                group = ToolGroup.SYSTEM,
+                icon = Icons.Rounded.Tune,
+                content = { onBack -> EnhanceSettingsScreen(onBack = onBack) }
             )
         )
     }

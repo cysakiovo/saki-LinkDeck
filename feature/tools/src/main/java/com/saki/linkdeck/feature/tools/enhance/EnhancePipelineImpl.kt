@@ -29,6 +29,14 @@ import kotlinx.coroutines.withContext
  */
 class EnhancePipelineImpl(private val context: Context) : EnhancePipeline {
 
+    /** 任务开始时按设备实测可用内存推导的预算（见 EnhanceBudget）。 */
+    private val budgetBytes: Long by lazy { EnhanceBudget.current(context) }
+
+    /** 把设置页的线程数 / FP16 选择应用到原生层。 */
+    private fun applyTuning() {
+        EnhanceSettings.applyToNative(context)
+    }
+
     @Volatile
     private var cancelled = false
 
@@ -149,6 +157,7 @@ class EnhancePipelineImpl(private val context: Context) : EnhancePipeline {
             } catch (e: IOException) {
                 return failBenchmark("模型文件准备失败：" + (e.message ?: "未知错误"))
             }
+            applyTuning()
             if (!EnhanceNative.init()) {
                 return failBenchmark("原生推理库加载失败：" + (EnhanceNative.lastError() ?: "未知原因"))
             }
@@ -353,13 +362,13 @@ class EnhancePipelineImpl(private val context: Context) : EnhancePipeline {
         // 原生内存预算守卫：超分会额外分配 4x 的整图 u8 中间缓冲（1080p 约 99.5MB）外加 ncnn blob，
         // 补帧会分配三张 padded 帧；超预算时在 native 层 std::bad_alloc / SIGSEGV，Kotlin catch 不住，
         // 所以必须在分配之前拒绝。
-        if (scale > 0f && !fitsUpscaleBudget(rotW, rotH, scale, ENHANCE_DEFAULT_BUDGET_BYTES)) {
+        if (scale > 0f && !fitsUpscaleBudget(rotW, rotH, scale, budgetBytes)) {
             throw EnhanceException(
                 "视频分辨率过高，建议先降到 720P 再增强（" + rotW + "x" + rotH +
                     " × " + scale + "x 超出内存预算）"
             )
         }
-        if (interpolate && !fitsInterpolateBudget(rotW, rotH, ENHANCE_DEFAULT_BUDGET_BYTES)) {
+        if (interpolate && !fitsInterpolateBudget(rotW, rotH, budgetBytes)) {
             throw EnhanceException(
                 "视频分辨率过高，建议先降到 720P 再补帧（" + rotW + "x" + rotH + " 超出内存预算）"
             )
@@ -393,6 +402,7 @@ class EnhancePipelineImpl(private val context: Context) : EnhancePipeline {
             } catch (e: IOException) {
                 throw EnhanceException("模型文件准备失败：" + (e.message ?: "未知错误"))
             }
+            applyTuning()
             if (!EnhanceNative.init()) {
                 throw EnhanceException("原生推理库加载失败：" + (EnhanceNative.lastError() ?: "未知原因"))
             }
@@ -407,7 +417,7 @@ class EnhancePipelineImpl(private val context: Context) : EnhancePipeline {
             // 显式设置推理分块：原生默认 256，但只有显式设置才能让上面的预算模型成立。
             if (scale > 0f) {
                 EnhanceNative.setTileSizeSafe(
-                    suggestTileSize(rotW, rotH, scale, ENHANCE_DEFAULT_BUDGET_BYTES)
+                    suggestTileSize(rotW, rotH, scale, budgetBytes)
                 )
             }
 

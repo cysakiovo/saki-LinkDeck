@@ -184,3 +184,15 @@
 - 现状：`third_party/ncnn/arm64-v8a/lib/libncnn.a` 等预编译静态库取自 `ncnn-20261020-android-vulkan.zip`（版本号 20261020），未记录发行包 sha256 与上游 commit；`libglslang.a`（6,551,502 字节，41 个目标文件）与 `libglslang-default-resource-limits.a`（52,654 字节）同包。
 - 选项：A 记录发行包 sha256 与上游 commit；B 改为从源码构建（CI 构建时间与成本上升）。
 - 影响：可复现性；分发时需要能指明这些二进制的来源与许可（许可全文已随源码保留）。
+
+### Q32 内存预算改为运行时推导，每像素系数仍为推算值
+
+- 现状：Slice 2 新增 `EnhanceBudget`（`feature/tools/src/main/java/com/saki/linkdeck/feature/tools/enhance/EnhanceBudget.kt`），预算从固定 384 MB 改为 `ActivityManager.getMemoryInfo().availMem * 0.35` 并夹在 96 MB–384 MB 之间；`EnhancePipelineImpl` 的三处预算检查（`fitsUpscaleBudget`、`fitsInterpolateBudget`、`suggestTileSize`）与 `ImageUpscaler` 的单图检查均改用该值。`EnhanceGuard` 里的每像素字节系数（UPSCALE_NATIVE_BIG 48、KOTLIN_SRC 6、KOTLIN_UPWORK 12、INTERPOLATE_NATIVE 9、INTERPOLATE_NCNN 36、INTERPOLATE_KOTLIN 12）仍是旧项目的推算值。
+- 选项：A 真机实测峰值内存后按模型重写系数；B 保留推算系数，只调比例 0.35。
+- 影响：系数偏大则浪费可用分辨率（分块变多、变慢），偏小则在低内存设备上 OOM（原生侧 `std::bad_alloc` 被吃掉返回 false，表现为任务失败）。需真机实测，见 ADR §5。
+
+### Q33 Slice 2 完成度与修图 Tab 接入
+
+- 现状：A12 目标帧率预设已改为 0 / 60 / 90 / 120（管线约束 ≤120）；A14 局部预览已加开关（`previewSeconds = 5`，`EnhanceService.runVideo` 已透传给 `EnhanceJob`）；A16 线程数与 FP16 已接设置页 `enhance.settings`（`EnhanceSettings` + `EnhanceSettingsScreen`，在 `EnhanceNative.init()` 前后调用 `applyTuning()`）；A20 图片与视频均提供 Photo Picker 与 SAF 两条入口；A21 视频结果已支持「保存到相册」（`MediaStoreSaver.saveVideo` → Movies/LinkDeck）与 SAF 另存为（`CreateDocument("video/mp4")`）。修图 Tab 仍未接入 `GallerySaver`（`feature/photo` 是本片禁区）。
+- 选项：A 由 lead 在修图 Tab 接入 `com.saki.linkdeck.feature.tools.save.GallerySaver`；B 保持两套落盘实现。
+- 影响：接入后图片/视频落盘逻辑可复用，避免重复实现；本片不越界修改。

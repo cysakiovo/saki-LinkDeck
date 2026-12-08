@@ -291,6 +291,7 @@
 - 资源与清单：`feature/tools/src/main/assets/enhance_models.json`、`feature/tools/src/main/res/values/strings.xml`、`feature/tools/src/main/resources/META-INF/services/com.saki.linkdeck.feature.tools.registry.ToolProvider`、`feature/tools/src/main/AndroidManifest.xml`
 - 原生源码（移植自旧项目 `app/src/main/cpp/`，改动：首行标记、JNI 符号 `Java_com_saki_videocut_enhance_EnhanceNative_*` 改为 `Java_com_saki_linkdeck_enhance_EnhanceNative_*`、CMake 加 16 KB 页对齐链接参数）：`native/enhance/src/main/cpp/` 下的 `CMakeLists.txt`、`gen_shader_header.cmake`、`enhance_core.h`、`enhance_core.cpp`、`enhance_jni.cpp`、`enhance_log.h`、`realesrgan.h`、`realesrgan.cpp`、`libcxx_hash_memory_shim.cpp`、`enhance_host_test.cpp`、`enhance_golden_test.cpp`
 - `scripts/verify-so-alignment.sh`
+- Slice 2（2026-12-08）：`feature/tools/src/main/java/com/saki/linkdeck/feature/tools/enhance/EnhanceBudget.kt`、`EnhanceSettings.kt`、`feature/tools/src/main/java/com/saki/linkdeck/feature/tools/enhance/ui/EnhanceSettingsScreen.kt`
 
 ### M5.3 引入的第三方原生组件
 

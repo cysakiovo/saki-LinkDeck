@@ -1,6 +1,9 @@
 // Modified by saki-LinkDeck, 2026-12-08: 新增模块
 package com.saki.linkdeck.feature.tools.enhance.ui
 
+import com.saki.linkdeck.feature.tools.save.GallerySaver
+import com.saki.linkdeck.feature.tools.save.MediaStoreSaver
+
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -82,6 +85,7 @@ fun EnhanceScreen(onBack: () -> Unit, initialTab: Int = 0) {
     var probeText by remember { mutableStateOf<String?>(null) }
     var targetFps by rememberSaveable { mutableFloatStateOf(0f) }
     var videoScale by rememberSaveable { mutableFloatStateOf(0f) }
+    var previewOnly by rememberSaveable { mutableStateOf(false) }
     var preparing by remember { mutableStateOf(false) }
     var localError by remember { mutableStateOf<String?>(null) }
 
@@ -118,6 +122,16 @@ fun EnhanceScreen(onBack: () -> Unit, initialTab: Int = 0) {
         }
     }
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/jpeg")) { uri: Uri? ->
+        val path = task.outputPath
+        if (uri != null && !path.isNullOrEmpty()) {
+            scope.launch {
+                val ok = InputFiles.copyFileToUri(context, File(path), uri)
+                localError = if (ok) null else "另存失败"
+            }
+        }
+    }
+
+    val videoExportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("video/mp4")) { uri: Uri? ->
         val path = task.outputPath
         if (uri != null && !path.isNullOrEmpty()) {
             scope.launch {
@@ -166,7 +180,8 @@ fun EnhanceScreen(onBack: () -> Unit, initialTab: Int = 0) {
                 mode = EnhanceTask.Mode.VIDEO,
                 input = file.absolutePath,
                 scale = videoScale,
-                targetFps = targetFps
+                targetFps = targetFps,
+                previewSeconds = if (previewOnly) 5 else 0
             )
         )
     }
@@ -305,7 +320,7 @@ fun EnhanceScreen(onBack: () -> Unit, initialTab: Int = 0) {
                         }
                         Text("目标帧率", style = MaterialTheme.typography.titleSmall)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf(0f, 30f, 60f).forEach { fps ->
+                            listOf(0f, 60f, 90f, 120f).forEach { fps ->
                                 FilterChip(
                                     selected = targetFps == fps,
                                     onClick = { targetFps = fps },
@@ -327,6 +342,11 @@ fun EnhanceScreen(onBack: () -> Unit, initialTab: Int = 0) {
                                 )
                             }
                         }
+                        FilterChip(
+                            selected = previewOnly,
+                            onClick = { previewOnly = !previewOnly },
+                            label = { Text("局部预览（只处理前 5 秒）") }
+                        )
                         if (targetFps > 0f && !rifeReady) {
                             Text(
                                 text = "补帧需要先下载 RIFE 模型（工具 → 模型管理）",
@@ -435,14 +455,37 @@ fun EnhanceScreen(onBack: () -> Unit, initialTab: Int = 0) {
                             }
                             val outputPath = task.outputPath
                             if (!task.running && !outputPath.isNullOrEmpty()) {
+                                val isVideo = task.mode == EnhanceTask.Mode.VIDEO
                                 Button(
                                     onClick = {
-                                        exportLauncher.launch(
-                                            "enhance_" + System.currentTimeMillis().toString() + ".jpg"
-                                        )
+                                        val name = "enhance_" + System.currentTimeMillis().toString() +
+                                            if (isVideo) ".mp4" else ".jpg"
+                                        if (isVideo) {
+                                            videoExportLauncher.launch(name)
+                                        } else {
+                                            exportLauncher.launch(name)
+                                        }
                                     }
                                 ) {
                                     Text("另存为")
+                                }
+                                if (isVideo) {
+                                    OutlinedButton(
+                                        onClick = {
+                                            scope.launch {
+                                                val name = "enhance_" + System.currentTimeMillis().toString() + ".mp4"
+                                                val saved = MediaStoreSaver.saveVideo(
+                                                    context,
+                                                    File(outputPath),
+                                                    name,
+                                                    GallerySaver.MIME_MP4
+                                                )
+                                                localError = if (saved != null) null else "保存到相册失败"
+                                            }
+                                        }
+                                    ) {
+                                        Text("保存到相册")
+                                    }
                                 }
                             }
                         }
