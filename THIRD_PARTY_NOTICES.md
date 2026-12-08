@@ -19,6 +19,7 @@
 | HiddenApiBypass | 6.1 | Apache-2.0 | 保留 LICENSE | https://github.com/LSPosed/HiddenApiBypass |
 | AndroidX（activity、compose、lifecycle、navigationevent、webkit、core） | 见 `gradle/libs.versions.toml` | Apache-2.0 | 保留 LICENSE | https://github.com/androidx/androidx |
 | JetBrains Kotlin / kotlinx-coroutines / kotlinx-serialization | 2.4.20 / 1.11.0 / 1.11.0 | Apache-2.0 | 保留 LICENSE | https://github.com/JetBrains/kotlin |
+| WorkManager（androidx.work:work-runtime-ktx，M3「文件/网盘」下载调度） | 2.12.0 | Apache-2.0 | 保留 LICENSE | https://github.com/androidx/androidx |
 
 说明：上表各组件的许可文本随其 Maven 产物（AAR/JAR 元数据与 LICENSE 文件）分发；本文件只做汇总与登记，不替代各组件的许可全文。
 
@@ -57,4 +58,9 @@
 3. `docs/PROVENANCE.md`：取自上游 kit 的文件逐条登记（上游 URL、commit hash、取用日期、是否修改、对应本项目路径）。
 4. 文件头注释：5 个 Apache-2.0 文件保留上游来源与许可标识；全部取自 kit 的源文件带 `Modified by saki-LinkDeck, 2026-12-08: ...` 修改说明。
 5. CI 校验：`scripts/check-license-headers.sh`，由 `.github/workflows/build.yml` 的「检查许可证文件头」步骤执行。
+
+## 6. M3 增量（2026-12-08）
+
+- WorkManager 2.12.0（androidx.work:work-runtime-ktx）已随 M3「文件/网盘」打包，许可 Apache-2.0，见 §1 新增行；§2 中「DataStore / WorkManager / Room」一行的 WorkManager 部分已落地，DataStore 与 Room 仍未引入。
+- M3 未引入其它第三方依赖（未引入 Room、Tink、BouncyCastle 与 Mega 官方 SDK）；OkHttp 5.5.0、kotlinx-serialization-json 1.11.0、activity-compose、material-icons-extended 为仓库已有依赖，仅在 :feature:files 内新增引用。
 6. 应用内「关于」页：M6 计划加入开源许可列表；当前仍显示上游 kit 的仓库链接（见 `docs/OPEN_QUESTIONS.md`）。

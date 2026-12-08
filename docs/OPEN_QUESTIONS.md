@@ -109,3 +109,34 @@
 ### Q19 `out/` 目录的产物管理
 - 现状：`out/` 被 `.gitignore` 忽略；阶段 1 与阶段 2 的 debug APK 都取到 `out/`。
 - 决定：清理 `probe/kit-toolchain` 留下的陈旧产物 `out/artifact-16129523211/` 与 `out/artifact-16129523211.zip`，只保留本分支的 APK。
+
+### Q20 Mega 匿名接口的长期可用性
+- 现状：M3 自研实现依赖 g.api.mega.co.nz 的公开协议（动作名、字段名、错误码），行为事实来自 docs/pandl-behavior.md §3.5；fixtures 里的向量是自生成的，不含真实响应。
+- 影响：接口字段或错误码变化时需要更新 MegaApiClient / MegaErrorMapper 与 fixtures，本机无法预判。
+- 选项：A 真机回归后把脱敏的真实响应补进 fixtures；B 保持只测自生成向量。
+
+### Q21 任务 JSON 持久化了 Mega 分享与节点密钥
+- 现状：DownloadTask.nodeMeta 会写入 filesDir/downloads/tasks/<id>.json，其中包含 Mega 分享密钥与节点密钥（文件夹内节点续传必须重建节点密钥）；日志、通知与 UI 均不出现（UI 用 ProviderHttp.redact 去掉 query 与 fragment）。
+- 影响：应用私有目录被导出（备份、root）时密钥会随之泄露；删除任务会同时删除 JSON 与 .part。
+- 选项：A 增加「清除任务记录」入口；B 备份时排除该目录；C 不落盘、续传时重新解析链接（需重新拉文件夹树）。
+
+### Q22 Android 15 dataSync 前台服务 6 小时上限的真机实测
+- 现状：targetSdk 37，dataSync 前台服务 24 小时内累计 6 小时上限适用；Worker 内用 ForegroundBudget（5h45m）主动降级为普通后台 Work 续传。
+- 影响：阈值是否足够、后台续传是否被系统进一步限制，只有真机能确认。
+- 待验证：见 docs/ADR-files-implementation.md §9 第 6 项。
+
+### Q23 MediaStore Downloads 落盘的重名与崩溃清理
+- 现状：publish 用 MediaStore.Downloads + RELATIVE_PATH=Download + IS_PENDING，查重后重名追加 " (1)"；写入失败会删除脏 Uri。
+- 影响：部分 OEM 的重名探测可能与实际写入竞争；IS_PENDING 期间进程被杀可能留下占位条目。
+- 待验证：真机重名、杀进程后残留条目清理。
+
+### Q24 gradle/libs.versions.toml 的 M3 增量
+- 现状：M3 在 [versions] 追加 work = "2.12.0"，在 [libraries] 追加 androidx-work-runtime-ktx；未加 plugin 别名，未改已有条目。
+- 影响：其它分支（m2-video 等）若同时改 catalog，合并时可能冲突。
+- 建议：lead 合并时只保留本分支新增的两行。
+
+### Q25 单元测试未纳入 CI 门禁
+- 现状：.github/workflows/build.yml 只执行 :app:assembleDebug，不执行任何 test 任务；M3 的 15 个测试类 / 68 个用例由本机 kotlinc + JUnitCore 验证通过。
+- 影响：后续改动可能让单测编译或断言失效而不被 CI 发现。
+- 选项：A 后续里程碑给 CI 加 test 任务（需 lead 决定是否改 workflow）；B 保持现状，测试仅作本机自证。
+
