@@ -222,6 +222,17 @@ fun PhotoEditor(bottomInnerPadding: Dp, modifier: Modifier = Modifier) {
                 panel = if (panel == EditorPanel.Exif) null else EditorPanel.Exif
             }
         }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            PhotoChip(text = "调色滤镜", selected = panel == EditorPanel.Tone) {
+                panel = if (panel == EditorPanel.Tone) null else EditorPanel.Tone
+            }
+            if (state.queue.size > 1) {
+                PhotoChip(text = "应用到全部") { viewModel.applyToAll(context) }
+            }
+        }
 
         val currentPanel = panel
         if (currentPanel != null && currentPanel != EditorPanel.Crop) {
@@ -262,6 +273,18 @@ fun PhotoEditor(bottomInnerPadding: Dp, modifier: Modifier = Modifier) {
                         onOverride = { tag, value -> viewModel.setExifOverride(tag, value) },
                         onRemove = { tag -> viewModel.markExifRemoved(tag) },
                         onRestore = { tag -> viewModel.restoreExif(tag) }
+                    )
+                }
+                if (currentPanel == EditorPanel.Tone) {
+                    TonePanel(
+                        steps = state.toneSteps,
+                        busy = state.busy,
+                        onAdd = { spec -> viewModel.addTone(context, spec) },
+                        onUpdate = { id, spec, enabled ->
+                            viewModel.updateTone(context, id, spec, enabled)
+                        },
+                        onRemove = { id -> viewModel.removeStep(context, id) },
+                        onMove = { id, delta -> viewModel.moveStep(context, id, delta) }
                     )
                 }
             }
