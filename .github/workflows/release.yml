@@ -3,6 +3,8 @@ name: Release APK
 on:
   push:
     tags: ["v*"]
+    # 专用验证分支：未配置签名密钥时用它验证 Release 构建（不会创建 Release）
+    branches: ["release-verify"]
   workflow_dispatch:
 
 permissions:
