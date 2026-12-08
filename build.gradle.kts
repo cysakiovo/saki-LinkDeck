@@ -1,6 +1,7 @@
 // Modified by saki-LinkDeck, 2026-12-08: project name, version and archivesName
 plugins {
     alias(libs.plugins.agp.app) apply false
+    alias(libs.plugins.agp.library) apply false
     alias(libs.plugins.kotlin) apply false
     alias(libs.plugins.compose.compiler) apply false
 }
