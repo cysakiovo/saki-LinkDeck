@@ -35,6 +35,10 @@ jobs:
         if: steps.probe.outputs.has_project == 'true'
         run: bash scripts/check-license-headers.sh
 
+      - name: 检查第三方来源台账
+        if: steps.probe.outputs.has_project == 'true'
+        run: python3 scripts/check-provenance.py
+
       - name: 安装 JDK 21
         if: steps.probe.outputs.has_project == 'true'
         uses: actions/setup-java@v4
