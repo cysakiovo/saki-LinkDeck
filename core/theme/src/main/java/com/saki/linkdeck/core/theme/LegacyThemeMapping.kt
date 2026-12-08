@@ -8,7 +8,7 @@ import androidx.compose.ui.graphics.toArgb
  * v0 SharedPreferences("settings") 里的主题相关旧键快照（docs/ADR-theme-background.md §2.4）。
  */
 data class LegacyThemeValues(
-    val colorModeValue: Int = MODE_SYSTEM,
+    val colorModeValue: Int = LegacyThemeMapping.MODE_SYSTEM,
     val keyColor: Int = 0,
     val colorStyle: String = "",
     val colorSpec: String = "",
