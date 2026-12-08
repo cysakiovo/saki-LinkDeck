@@ -1,0 +1,87 @@
+{
+  "schema": "saki-linkdeck/m3-fixture/1",
+  "kind": "direct-probe-headers",
+  "dependsOnExternalResource": false,
+  "note": "Content-Disposition 文件名解析与落盘文件名安全化的期望值；纯本地，不发请求",
+  "dispositionCases": [
+    {
+      "name": "quoted",
+      "input": "attachment; filename=\"report.pdf\"",
+      "expect": "report.pdf"
+    },
+    {
+      "name": "unquoted",
+      "input": "attachment; filename=notes.txt",
+      "expect": "notes.txt"
+    },
+    {
+      "name": "extended",
+      "input": "attachment; filename*=UTF-8''%E6%8A%A5%E5%91%8A.pdf",
+      "expect": "报告.pdf"
+    },
+    {
+      "name": "traversal",
+      "input": "attachment; filename=\"../../etc/passwd\"",
+      "expect": "_.._etc_passwd"
+    },
+    {
+      "name": "inline",
+      "input": "inline",
+      "expect": null
+    },
+    {
+      "name": "empty-quoted",
+      "input": "attachment; filename=\"\"",
+      "expect": null
+    },
+    {
+      "name": "null-header",
+      "input": null,
+      "expect": null
+    }
+  ],
+  "sanitizeCases": [
+    {
+      "name": "dots",
+      "input": "..hidden..",
+      "expect": "hidden"
+    },
+    {
+      "name": "blank",
+      "input": "   ",
+      "expect": "download.bin"
+    },
+    {
+      "name": "reserved",
+      "input": "a:b*c?d\"e<f>g|h.bin",
+      "expect": "a_b_c_d_e_f_g_h.bin"
+    },
+    {
+      "name": "separators",
+      "input": "a/b\\c",
+      "expect": "a_b_c"
+    }
+  ],
+  "urlNameCases": [
+    {
+      "name": "root",
+      "input": "https://example.com/",
+      "expect": null
+    },
+    {
+      "name": "trailing-slash",
+      "input": "https://example.com/a/b/",
+      "expect": null
+    },
+    {
+      "name": "plain",
+      "input": "https://example.com/path/report.pdf",
+      "expect": "report.pdf"
+    },
+    {
+      "name": "encoded",
+      "input": "https://example.com/path/%E6%8A%A5%E5%91%8A.pdf",
+      "expect": "报告.pdf"
+    }
+  ]
+}

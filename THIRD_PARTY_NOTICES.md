@@ -36,6 +36,7 @@
 | AndroidX DataStore（datastore-preferences / datastore-core） | 1.3.0 | Apache-2.0 | 保留上游 LICENSE：https://github.com/androidx/androidx/blob/androidx-main/LICENSE.txt | https://github.com/androidx/androidx |
 | AndroidX Palette（palette-ktx / palette） | 1.1.0 | Apache-2.0 | 保留上游 LICENSE：https://github.com/androidx/androidx/blob/androidx-main/LICENSE.txt | https://github.com/androidx/androidx |
 | okio（Coil 3.6.3 传递依赖 okio-jvm） | 3.18.1 | Apache-2.0 | 保留上游 LICENSE：https://github.com/square/okio/blob/master/LICENSE.md | https://github.com/square/okio |
+| WorkManager（androidx.work:work-runtime-ktx，M3「文件/网盘」下载调度） | 2.12.0 | Apache-2.0 | 保留 LICENSE | https://github.com/androidx/androidx |
 
 说明：上表各组件的许可文本随其 Maven 产物（AAR/JAR 元数据与 LICENSE 文件）分发；本文件只做汇总与登记，不替代各组件的许可全文。
 
@@ -55,7 +56,7 @@
 | AndroidLiquidGlass | Apache-2.0 | 本项目已在 `liquid/*` 文件头标注片段来源 |
 | DataStore / WorkManager / Room | Apache-2.0 | M1 起替换 SharedPreferences 与后台任务 |
 
-M1 起已随 APK 打包：Coil 3.6.3、AndroidX DataStore（datastore-preferences）1.3.0、AndroidX Palette（palette-ktx / palette）1.1.0，见 §1；上表中的 WorkManager / Room 仍未引入。
+M1 起已随 APK 打包：Coil 3.6.3、AndroidX DataStore（datastore-preferences）1.3.0、AndroidX Palette（palette-ktx / palette）1.1.0，见 §1；上表中的 WorkManager 已随 M3「文件/网盘」引入（2.12.0，见 §1），Room 仍未引入。
 
 ## 3. 明确不取用
 
@@ -82,3 +83,6 @@ M1 起已随 APK 打包：Coil 3.6.3、AndroidX DataStore（datastore-preference
 - `androidx.media3:media3-exoplayer` 1.11.1、`androidx.media3:media3-exoplayer-hls` 1.11.1（传递引入 `media3-common / -container / -datasource / -database / -decoder / -extractor`）：Apache-2.0，来源 https://github.com/androidx/media ；仅 `:feature:live` 使用，用于直播 HLS / FLV 播放。
 - `com.squareup.okhttp3:okhttp` 5.5.0（经 `okhttp-bom` 锁定，传递引入 `okio`）：Apache-2.0；`:feature:live` 自建 OkHttpClient，不依赖 `:core:network`。
 - 未引入任何第三方直播项目代码；各平台接口实现全部按 `docs/live-feasibility.md` 的自拟设计编写（见 `docs/ADR-live-implementation.md`）。
+## 6. M3 增量（2026-12-08）
+- WorkManager 2.12.0（androidx.work:work-runtime-ktx）已随 M3「文件/网盘」打包，许可 Apache-2.0，见 §1 新增行；§2 中「DataStore / WorkManager / Room」一行的 WorkManager 部分已落地，DataStore 与 Room 仍未引入。
+- M3 未引入其它第三方依赖（未引入 Room、Tink、BouncyCastle 与 Mega 官方 SDK）；OkHttp 5.5.0、kotlinx-serialization-json 1.11.0、activity-compose、material-icons-extended 为仓库已有依赖，仅在 :feature:files 内新增引用。

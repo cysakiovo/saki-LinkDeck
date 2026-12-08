@@ -10,4 +10,7 @@
    <include domain="sharedpref" path="."/>
    <exclude domain="sharedpref" path="device.xml"/>
 -->
+    <!-- Modified by saki-LinkDeck, 2026-12-08: 排除 M3 下载任务 JSON（含 Mega 分享/节点密钥）与分片文件（体积大、可重建） -->
+    <exclude domain="file" path="downloads/tasks"/>
+    <exclude domain="file" path="downloads/parts"/>
 </full-backup-content>

@@ -5,15 +5,13 @@
 -->
 <data-extraction-rules>
     <cloud-backup>
-        <!-- TODO: Use <include> and <exclude> to control what is backed up.
-        <include .../>
-        <exclude .../>
-        -->
+        <!-- Modified by saki-LinkDeck, 2026-12-08: 排除 M3 下载任务 JSON（含 Mega 分享/节点密钥）与分片文件（体积大、可重建） -->
+        <exclude domain="file" path="downloads/tasks"/>
+        <exclude domain="file" path="downloads/parts"/>
     </cloud-backup>
-    <!--
     <device-transfer>
-        <include .../>
-        <exclude .../>
+        <!-- 同上：设备转移也不带任务 JSON 与分片文件 -->
+        <exclude domain="file" path="downloads/tasks"/>
+        <exclude domain="file" path="downloads/parts"/>
     </device-transfer>
-    -->
 </data-extraction-rules>

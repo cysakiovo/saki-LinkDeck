@@ -183,8 +183,8 @@
 | `app/src/main/res/values/colors.xml` | `core/ui/src/main/res/values/colors.xml` | `core/ui` | GPL-3.0 | 否 |  |
 | `app/src/main/res/values/strings.xml` | `core/ui/src/main/res/values/strings.xml` | `core/ui` | GPL-3.0 | 是 | 阶段 1/2 调整，见 git diff；同名文件多处，见路径 |
 | `app/src/main/res/values/themes.xml` | `core/ui/src/main/res/values/themes.xml` | `core/ui` | GPL-3.0 | 否 | 同名文件多处，见路径 |
-| `app/src/main/res/xml/backup_rules.xml` | `core/ui/src/main/res/xml/backup_rules.xml` | `core/ui` | GPL-3.0 | 否 |  |
-| `app/src/main/res/xml/data_extraction_rules.xml` | `core/ui/src/main/res/xml/data_extraction_rules.xml` | `core/ui` | GPL-3.0 | 否 |  |
+| `app/src/main/res/xml/backup_rules.xml` | `core/ui/src/main/res/xml/backup_rules.xml` | `core/ui` | GPL-3.0 | 是 | 2026-12-08 新增 `files/downloads/{tasks,parts}` 排除（M3 任务 JSON 含 Mega 分享/节点密钥；分片可重建），见 OPEN_QUESTIONS Q59 |
+| `app/src/main/res/xml/data_extraction_rules.xml` | `core/ui/src/main/res/xml/data_extraction_rules.xml` | `core/ui` | GPL-3.0 | 是 | 2026-12-08 同上，`cloud-backup` 与 `device-transfer` 都加了排除 |
 | `app/src/main/res/xml/filepaths.xml` | `core/ui/src/main/res/xml/filepaths.xml` | `core/ui` | GPL-3.0 | 否 |  |
 | `app/src/main/res/xml/network_security_config.xml` | `core/ui/src/main/res/xml/network_security_config.xml` | `core/ui` | GPL-3.0 | 否 |  |
 | `app/src/test/java/com/example/kernelsustyleuikit/resources/PublishedTranslationsTest.kt` | `core/ui/src/test/java/com/saki/linkdeck/resources/PublishedTranslationsTest.kt` | `core/ui` | GPL-3.0 | 是 | 改包名（com.example.kernelsustyleuikit -> com.saki.linkdeck）+ 文件头修改说明 |

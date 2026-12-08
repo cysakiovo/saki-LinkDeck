@@ -1,0 +1,86 @@
+{
+  "schema": "saki-linkdeck/m3-fixture/1",
+  "kind": "direct-url-normalize",
+  "dependsOnExternalResource": false,
+  "note": "直链规范化：去片段、补协议、拒绝非 http 协议与内网回环地址；纯本地，不发请求",
+  "cases": [
+    {
+      "name": "strip-fragment",
+      "input": "https://example.com/a/b?x=1#frag",
+      "expectAccepted": true,
+      "expectNormalized": "https://example.com/a/b?x=1"
+    },
+    {
+      "name": "add-scheme",
+      "input": "example.com/file.bin",
+      "expectAccepted": true,
+      "expectNormalized": "https://example.com/file.bin"
+    },
+    {
+      "name": "plain-http",
+      "input": "http://example.org/x",
+      "expectAccepted": true,
+      "expectNormalized": "http://example.org/x"
+    },
+    {
+      "name": "keep-case",
+      "input": "https://EXAMPLE.com/Path",
+      "expectAccepted": true,
+      "expectNormalized": "https://EXAMPLE.com/Path"
+    },
+    {
+      "name": "reject-ftp",
+      "input": "ftp://example.com/x",
+      "expectAccepted": false,
+      "expectNormalized": null
+    },
+    {
+      "name": "reject-file",
+      "input": "file:///etc/passwd",
+      "expectAccepted": false,
+      "expectNormalized": null
+    },
+    {
+      "name": "reject-loopback",
+      "input": "https://127.0.0.1/x",
+      "expectAccepted": false,
+      "expectNormalized": null
+    },
+    {
+      "name": "reject-private-192",
+      "input": "https://192.168.1.10/x",
+      "expectAccepted": false,
+      "expectNormalized": null
+    },
+    {
+      "name": "reject-private-10",
+      "input": "https://10.0.0.5/x",
+      "expectAccepted": false,
+      "expectNormalized": null
+    },
+    {
+      "name": "reject-link-local",
+      "input": "https://169.254.1.1/x",
+      "expectAccepted": false,
+      "expectNormalized": null
+    },
+    {
+      "name": "reject-localhost",
+      "input": "https://localhost/x",
+      "expectAccepted": false,
+      "expectNormalized": null
+    },
+    {
+      "name": "reject-ipv6-loopback",
+      "input": "https://[::1]/x",
+      "expectAccepted": false,
+      "expectNormalized": null
+    },
+    {
+      "name": "reject-malformed",
+      "input": "https://example.net/a b",
+      "expectAccepted": false,
+      "expectNormalized": null
+    }
+  ]
+}

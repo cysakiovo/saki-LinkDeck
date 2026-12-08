@@ -1,0 +1,23 @@
+{
+  "schema": "saki-linkdeck/m3-fixture/1",
+  "kind": "mega-folder-nodes",
+  "dependsOnExternalResource": false,
+  "note": "匿名文件夹节点树；FILE0002D 由目录密钥包裹以覆盖第二轮解包，DECOY0001E 为错误密钥包裹的诱饵",
+  "seed": 20261209,
+  "rootHandle": "ROOT0001A",
+  "shareKeyBase64": "1RsclBsqRjf5140xD-4qcQ",
+  "nodes": [
+    {"h": "ROOT0001A", "t": 1, "a": "PIxofjv1nc278ssQ8JzFoO6MIkM35bsZqrEpeRV-DCw", "s": 0, "ts": 1700000000},
+    {"h": "DIR00001B", "p": "ROOT0001A", "t": 1, "a": "ntPsbac2ICDihsVN5WRo_0etxk3lNsaba5VQjp8GILE", "k": "ROOT0001A:q-4nOoQ7LCfP9NTmWmZlAg", "s": 0, "ts": 1700000100},
+    {"h": "FILE0001C", "p": "ROOT0001A", "t": 0, "a": "9hvYLL8Gt8bBBB0kQGoyxHwYogpcrg5uUdGAVGoVcyI", "k": "ROOT0001A:bmNhA6SJczNjtqzwYm-zIbnkCcl7j-13wXaf8pVnGHI", "s": 4099, "ts": 1700000200},
+    {"h": "FILE0002D", "p": "DIR00001B", "t": 0, "a": "uMw19uS-zvSgoHrZ9QJj1mkP1R1Go3IhX7Ic5VJ37HE", "k": "DIR00001B:CDwjOfOO7ABrzNbIvAMLVjKRguavIrkS2Ag77Pbl0Nc", "s": 17, "ts": 1700000300},
+    {"h": "DECOY0001E", "p": "ROOT0001A", "t": 0, "a": "6JkpaeaRAZr4NJbzyuNgKZphxp32t6zbj8xkaE8GIcc", "k": "ROOT0001A:xVArSwz5d0Jgc5nUWstNOg", "s": 1, "ts": 1700000400}
+  ],
+  "expect": [
+    {"handle": "ROOT0001A", "parentHandle": null, "type": 1, "name": "根目录", "size": 0, "mtime": 1700000000, "keyBase64": "1RsclBsqRjf5140xD-4qcQ"},
+    {"handle": "DIR00001B", "parentHandle": "ROOT0001A", "type": 1, "name": "子目录", "size": 0, "mtime": 1700000100, "keyBase64": "jv5xQUGEa5s89Cyd46VQ0A"},
+    {"handle": "FILE0001C", "parentHandle": "ROOT0001A", "type": 0, "name": "notes.txt", "size": 4099, "mtime": 1700000200, "keyBase64": "xsiTQDe04x_mN3w9TQ55kBS8AXhGw4JXNOqhgX0_DmA"},
+    {"handle": "FILE0002D", "parentHandle": "DIR00001B", "type": 0, "name": "报告.pdf", "size": 17, "mtime": 1700000300, "keyBase64": "gfhegEb9j0UrEPq5HlYyWYAou0WHX5FXpXuFK9_WBE4"},
+    {"handle": "DECOY0001E", "parentHandle": "ROOT0001A", "type": 0, "name": null, "size": 1, "mtime": 1700000400, "keyBase64": null}
+  ]
+}
